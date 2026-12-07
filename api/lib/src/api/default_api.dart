@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 import 'package:dio/dio.dart';
 
 import 'package:built_collection/built_collection.dart';
+import 'package:built_value/json_object.dart';
 import 'package:openapi/src/api_util.dart';
 import 'package:openapi/src/model/add_life_entry_to_couple_document_request.dart';
 import 'package:openapi/src/model/add_motor_to3rd_party_document_request.dart';
@@ -18,6 +19,8 @@ import 'package:openapi/src/model/beneficiary.dart';
 import 'package:openapi/src/model/beneficiary_share.dart';
 import 'package:openapi/src/model/cargo_particulars.dart';
 import 'package:openapi/src/model/cart_item.dart';
+import 'package:openapi/src/model/claim_notice.dart';
+import 'package:openapi/src/model/claimant.dart';
 import 'package:openapi/src/model/create3rd_party_document_request.dart';
 import 'package:openapi/src/model/create_password_request.dart';
 import 'package:openapi/src/model/customer.dart';
@@ -28,13 +31,17 @@ import 'package:openapi/src/model/document.dart';
 import 'package:openapi/src/model/get3rd_party_quote_options200_response.dart';
 import 'package:openapi/src/model/get_business_protect_quote200_response.dart';
 import 'package:openapi/src/model/get_cargo_from_marine_cargo_document200_response.dart';
+import 'package:openapi/src/model/get_claimants200_response_inner.dart';
 import 'package:openapi/src/model/get_house_from_home_protect_plus_document200_response.dart';
+import 'package:openapi/src/model/get_legacy_claim_status200_response.dart';
 import 'package:openapi/src/model/get_lgas200_response_inner.dart';
 import 'package:openapi/src/model/get_logged_in_user200_response.dart';
 import 'package:openapi/src/model/get_motor_from3rd_party_document200_response.dart';
 import 'package:openapi/src/model/get_motor_installments200_response.dart';
 import 'package:openapi/src/model/get_owner_by_id200_response.dart';
 import 'package:openapi/src/model/get_payment_status200_response.dart';
+import 'package:openapi/src/model/get_paystack_key200_response.dart';
+import 'package:openapi/src/model/get_policy_premiums200_response_inner.dart';
 import 'package:openapi/src/model/get_renter_by_id200_response.dart';
 import 'package:openapi/src/model/get_save_premium_quote200_response.dart';
 import 'package:openapi/src/model/health_form.dart';
@@ -52,17 +59,21 @@ import 'package:openapi/src/model/motor_particulars.dart';
 import 'package:openapi/src/model/motor_premium.dart';
 import 'package:openapi/src/model/owner_particulars.dart';
 import 'package:openapi/src/model/pay_entry.dart';
-import 'package:openapi/src/model/pay_for_tenant_protect_plus_document200_response.dart';
 import 'package:openapi/src/model/payment_initialization_response.dart';
 import 'package:openapi/src/model/policy_info.dart';
+import 'package:openapi/src/model/policy_premium_due.dart';
 import 'package:openapi/src/model/problem_detail.dart';
+import 'package:openapi/src/model/register_life_claim_request.dart';
+import 'package:openapi/src/model/register_paystack_payment_request.dart';
 import 'package:openapi/src/model/register_user_without_password_request.dart';
+import 'package:openapi/src/model/remove_claimant_request.dart';
 import 'package:openapi/src/model/renter_particulars.dart';
 import 'package:openapi/src/model/reset_otp_request.dart';
 import 'package:openapi/src/model/rider.dart';
 import 'package:openapi/src/model/save_sum_assured_quote.dart';
 import 'package:openapi/src/model/send_buy_action_to_customer_experience_request.dart';
 import 'package:openapi/src/model/sign_up_user_request.dart';
+import 'package:openapi/src/model/update_claim_status_request.dart';
 import 'package:openapi/src/model/update_customer_request.dart';
 import 'package:openapi/src/model/upload.dart';
 import 'package:openapi/src/model/validate_otp_request.dart';
@@ -1307,6 +1318,83 @@ class DefaultApi {
     return _response;
   }
 
+  /// addBeneficiaryShareToSurgeryCareDocument
+  /// Add beneficiary share to document
+  ///
+  /// Parameters:
+  /// * [documentId] 
+  /// * [beneficiaryId] 
+  /// * [beneficiaryShare] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> addBeneficiaryShareToSurgeryCareDocument({ 
+    required String documentId,
+    required String beneficiaryId,
+    BeneficiaryShare? beneficiaryShare,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/document/{documentId}/surgery-care/beneficiary-share/{beneficiaryId}'.replaceAll('{' r'documentId' '}', encodeQueryParameter(_serializers, documentId, const FullType(String)).toString()).replaceAll('{' r'beneficiaryId' '}', encodeQueryParameter(_serializers, beneficiaryId, const FullType(String)).toString());
+    final _options = Options(
+      method: r'PATCH',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(BeneficiaryShare);
+      _bodyData = beneficiaryShare == null ? null : _serializers.serialize(beneficiaryShare, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
   /// addBeneficiaryShareToTermAssuranceDocument
   /// Add beneficiary share to document
   ///
@@ -1669,6 +1757,83 @@ class DefaultApi {
     try {
       const _type = FullType(AddMotorTo3rdPartyDocumentRequest);
       _bodyData = addMotorTo3rdPartyDocumentRequest == null ? null : _serializers.serialize(addMotorTo3rdPartyDocumentRequest, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
+  /// addClaimant
+  /// Register Claimant
+  ///
+  /// Parameters:
+  /// * [claimId] 
+  /// * [company] 
+  /// * [claimant] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> addClaimant({ 
+    required String claimId,
+    required String company,
+    Claimant? claimant,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/claim/{claimId}/claimant/{company}'.replaceAll('{' r'claimId' '}', encodeQueryParameter(_serializers, claimId, const FullType(String)).toString()).replaceAll('{' r'company' '}', encodeQueryParameter(_serializers, company, const FullType(String)).toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(Claimant);
+      _bodyData = claimant == null ? null : _serializers.serialize(claimant, specifiedType: _type);
 
     } catch(error, stackTrace) {
       throw DioException(
@@ -4122,6 +4287,81 @@ class DefaultApi {
     ProgressCallback? onReceiveProgress,
   }) async {
     final _path = r'/document/{documentId}/smart-school'.replaceAll('{' r'documentId' '}', encodeQueryParameter(_serializers, documentId, const FullType(String)).toString());
+    final _options = Options(
+      method: r'PATCH',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(CustomerId);
+      _bodyData = customerId == null ? null : _serializers.serialize(customerId, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
+  /// addCustomerToSurgeryCareDocument
+  /// Add customer to document
+  ///
+  /// Parameters:
+  /// * [documentId] 
+  /// * [customerId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> addCustomerToSurgeryCareDocument({ 
+    required String documentId,
+    CustomerId? customerId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/document/{documentId}/surgery-care'.replaceAll('{' r'documentId' '}', encodeQueryParameter(_serializers, documentId, const FullType(String)).toString());
     final _options = Options(
       method: r'PATCH',
       headers: <String, dynamic>{
@@ -11216,6 +11456,81 @@ class DefaultApi {
     return _response;
   }
 
+  /// createSurgeryCareDocument
+  /// Create Surgery Care document
+  ///
+  /// Parameters:
+  /// * [documentId] 
+  /// * [deathCover] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> createSurgeryCareDocument({ 
+    required String documentId,
+    DeathCover? deathCover,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/document/{documentId}/surgery-care'.replaceAll('{' r'documentId' '}', encodeQueryParameter(_serializers, documentId, const FullType(String)).toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(DeathCover);
+      _bodyData = deathCover == null ? null : _serializers.serialize(deathCover, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
   /// createTenantProtectBronzeDocument
   /// Create renter document
   ///
@@ -12667,6 +12982,61 @@ class DefaultApi {
     ProgressCallback? onReceiveProgress,
   }) async {
     final _path = r'/document/{documentId}/smart-school/beneficiary-share/{beneficiaryId}'.replaceAll('{' r'documentId' '}', encodeQueryParameter(_serializers, documentId, const FullType(String)).toString()).replaceAll('{' r'beneficiaryId' '}', encodeQueryParameter(_serializers, beneficiaryId, const FullType(String)).toString());
+    final _options = Options(
+      method: r'DELETE',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
+  /// deleteBeneficiaryShareFromSurgeryCareDocument
+  /// Delete beneficiary share from document
+  ///
+  /// Parameters:
+  /// * [documentId] 
+  /// * [beneficiaryId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> deleteBeneficiaryShareFromSurgeryCareDocument({ 
+    required String documentId,
+    required String beneficiaryId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/document/{documentId}/surgery-care/beneficiary-share/{beneficiaryId}'.replaceAll('{' r'documentId' '}', encodeQueryParameter(_serializers, documentId, const FullType(String)).toString()).replaceAll('{' r'beneficiaryId' '}', encodeQueryParameter(_serializers, beneficiaryId, const FullType(String)).toString());
     final _options = Options(
       method: r'DELETE',
       headers: <String, dynamic>{
@@ -15713,6 +16083,61 @@ class DefaultApi {
     return _response;
   }
 
+  /// finalizeClaimSubmission
+  /// Finalize Claim Submission
+  ///
+  /// Parameters:
+  /// * [claimId] 
+  /// * [company] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> finalizeClaimSubmission({ 
+    required String claimId,
+    required String company,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/claim/{claimId}/company/{company}/finalize-submission'.replaceAll('{' r'claimId' '}', encodeQueryParameter(_serializers, claimId, const FullType(String)).toString()).replaceAll('{' r'company' '}', encodeQueryParameter(_serializers, company, const FullType(String)).toString());
+    final _options = Options(
+      method: r'PATCH',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
   /// get3rdPartyDocument
   /// Get 3rd party document with premium and interests
   ///
@@ -17617,6 +18042,89 @@ class DefaultApi {
     );
   }
 
+  /// getAllClaimsPerPolicy
+  /// Get all Claims Per Policy
+  ///
+  /// Parameters:
+  /// * [company] 
+  /// * [eskaPolicyId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [BuiltList<ClaimNotice>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<BuiltList<ClaimNotice>>> getAllClaimsPerPolicy({ 
+    required String company,
+    required num eskaPolicyId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/policy/{eskaPolicyId}/claims/{company}'.replaceAll('{' r'company' '}', encodeQueryParameter(_serializers, company, const FullType(String)).toString()).replaceAll('{' r'eskaPolicyId' '}', encodeQueryParameter(_serializers, eskaPolicyId, const FullType(num)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    BuiltList<ClaimNotice>? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(BuiltList, [FullType(ClaimNotice)]),
+      ) as BuiltList<ClaimNotice>;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<BuiltList<ClaimNotice>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// getBeneficiariesByLoggedInUser
   /// Get a users registered Beneficiaries
   ///
@@ -19105,6 +19613,89 @@ class DefaultApi {
     );
   }
 
+  /// getBeneficiaryShareFromSurgeryCareDocument
+  /// Get beneficiary share of insured person for document
+  ///
+  /// Parameters:
+  /// * [documentId] 
+  /// * [beneficiaryId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [BeneficiaryShare] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<BeneficiaryShare>> getBeneficiaryShareFromSurgeryCareDocument({ 
+    required String documentId,
+    required String beneficiaryId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/document/{documentId}/surgery-care/beneficiary-share/{beneficiaryId}'.replaceAll('{' r'documentId' '}', encodeQueryParameter(_serializers, documentId, const FullType(String)).toString()).replaceAll('{' r'beneficiaryId' '}', encodeQueryParameter(_serializers, beneficiaryId, const FullType(String)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    BeneficiaryShare? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(BeneficiaryShare),
+      ) as BeneficiaryShare;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<BeneficiaryShare>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// getBeneficiaryShareFromTermAssuranceDocument
   /// Get beneficiary share of insured person for document
   ///
@@ -20400,6 +20991,89 @@ class DefaultApi {
     }
 
     return Response<CartItem>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// getClaimants
+  /// Get all Claimants
+  ///
+  /// Parameters:
+  /// * [claimId] 
+  /// * [company] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [BuiltList<GetClaimants200ResponseInner>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<BuiltList<GetClaimants200ResponseInner>>> getClaimants({ 
+    required String claimId,
+    required String company,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/claim/{claimId}/claimant/{company}'.replaceAll('{' r'claimId' '}', encodeQueryParameter(_serializers, claimId, const FullType(String)).toString()).replaceAll('{' r'company' '}', encodeQueryParameter(_serializers, company, const FullType(String)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    BuiltList<GetClaimants200ResponseInner>? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(BuiltList, [FullType(GetClaimants200ResponseInner)]),
+      ) as BuiltList<GetClaimants200ResponseInner>;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<BuiltList<GetClaimants200ResponseInner>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -21769,6 +22443,168 @@ class DefaultApi {
     }
 
     return Response<GetBusinessProtectQuote200Response>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// getEndowmentPremiumQuote
+  /// Get Quote for Sum Assured
+  ///
+  /// Parameters:
+  /// * [premium] 
+  /// * [dob] 
+  /// * [term] 
+  /// * [frequency] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [LifeQuote] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<LifeQuote>> getEndowmentPremiumQuote({ 
+    required num premium,
+    required String dob,
+    required num term,
+    required String frequency,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/endowment/quote-premium/{premium}/{dob}/{term}/{frequency}'.replaceAll('{' r'premium' '}', encodeQueryParameter(_serializers, premium, const FullType(num)).toString()).replaceAll('{' r'dob' '}', encodeQueryParameter(_serializers, dob, const FullType(String)).toString()).replaceAll('{' r'term' '}', encodeQueryParameter(_serializers, term, const FullType(num)).toString()).replaceAll('{' r'frequency' '}', encodeQueryParameter(_serializers, frequency, const FullType(String)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    LifeQuote? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(LifeQuote),
+      ) as LifeQuote;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<LifeQuote>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// getEndowmentSumAssuredQuote
+  /// Get Quote for Premium Payment
+  ///
+  /// Parameters:
+  /// * [sumAssured] 
+  /// * [dob] 
+  /// * [term] 
+  /// * [frequency] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [SaveSumAssuredQuote] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<SaveSumAssuredQuote>> getEndowmentSumAssuredQuote({ 
+    required num sumAssured,
+    required String dob,
+    required num term,
+    required String frequency,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/endowment/quote-assured/{sumAssured}/{dob}/{term}/{frequency}'.replaceAll('{' r'sumAssured' '}', encodeQueryParameter(_serializers, sumAssured, const FullType(num)).toString()).replaceAll('{' r'dob' '}', encodeQueryParameter(_serializers, dob, const FullType(String)).toString()).replaceAll('{' r'term' '}', encodeQueryParameter(_serializers, term, const FullType(num)).toString()).replaceAll('{' r'frequency' '}', encodeQueryParameter(_serializers, frequency, const FullType(String)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    SaveSumAssuredQuote? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(SaveSumAssuredQuote),
+      ) as SaveSumAssuredQuote;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<SaveSumAssuredQuote>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -26545,6 +27381,87 @@ class DefaultApi {
     );
   }
 
+  /// getLegacyClaimStatus
+  /// Get Legacy Claim Policy Status
+  ///
+  /// Parameters:
+  /// * [policyNumber] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [GetLegacyClaimStatus200Response] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<GetLegacyClaimStatus200Response>> getLegacyClaimStatus({ 
+    required String policyNumber,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/legacy-claim/policy/{policyNumber}/is-terminated'.replaceAll('{' r'policyNumber' '}', encodeQueryParameter(_serializers, policyNumber, const FullType(String)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    GetLegacyClaimStatus200Response? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(GetLegacyClaimStatus200Response),
+      ) as GetLegacyClaimStatus200Response;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<GetLegacyClaimStatus200Response>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// getLgas
   /// Get LGA
   ///
@@ -29153,6 +30070,87 @@ class DefaultApi {
     );
   }
 
+  /// getPaystackKey
+  /// Get paystack public key
+  ///
+  /// Parameters:
+  /// * [company] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [GetPaystackKey200Response] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<GetPaystackKey200Response>> getPaystackKey({ 
+    required String company,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/paystack/{company}/key'.replaceAll('{' r'company' '}', encodeQueryParameter(_serializers, company, const FullType(String)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    GetPaystackKey200Response? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(GetPaystackKey200Response),
+      ) as GetPaystackKey200Response;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<GetPaystackKey200Response>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// getPersonFromAccidentBronzeDocument
   /// Get accident interest for document with premium
   ///
@@ -29553,6 +30551,498 @@ class DefaultApi {
     }
 
     return Response<BuiltList<PolicyInfo>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// getPolicyBeneficiariesByEskaPolicyId
+  /// Get Policy Beneficiaries
+  ///
+  /// Parameters:
+  /// * [eskaPolicyId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [JsonObject] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<JsonObject>> getPolicyBeneficiariesByEskaPolicyId({ 
+    required num eskaPolicyId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/policy/{eskaPolicyId}/beneficiary'.replaceAll('{' r'eskaPolicyId' '}', encodeQueryParameter(_serializers, eskaPolicyId, const FullType(num)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    JsonObject? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(JsonObject),
+      ) as JsonObject;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<JsonObject>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// getPolicyInterestsByEskaPolicyId
+  /// Get Policy Interests
+  ///
+  /// Parameters:
+  /// * [eskaPolicyId] 
+  /// * [eskaClassId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [BuiltList<JsonObject>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<BuiltList<JsonObject>>> getPolicyInterestsByEskaPolicyId({ 
+    required num eskaPolicyId,
+    required num eskaClassId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/policy/{eskaPolicyId}/interests/{eskaClassId}'.replaceAll('{' r'eskaPolicyId' '}', encodeQueryParameter(_serializers, eskaPolicyId, const FullType(num)).toString()).replaceAll('{' r'eskaClassId' '}', encodeQueryParameter(_serializers, eskaClassId, const FullType(num)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    BuiltList<JsonObject>? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(BuiltList, [FullType(JsonObject)]),
+      ) as BuiltList<JsonObject>;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<BuiltList<JsonObject>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// getPolicyMissedPremiumByEskaPolicyId
+  /// Get Policy Missed Premium
+  ///
+  /// Parameters:
+  /// * [eskaPolicyId] 
+  /// * [company] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [BuiltList<PolicyPremiumDue>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<BuiltList<PolicyPremiumDue>>> getPolicyMissedPremiumByEskaPolicyId({ 
+    required num eskaPolicyId,
+    required String company,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/policy/missed-premium/{eskaPolicyId}/company/{company}'.replaceAll('{' r'eskaPolicyId' '}', encodeQueryParameter(_serializers, eskaPolicyId, const FullType(num)).toString()).replaceAll('{' r'company' '}', encodeQueryParameter(_serializers, company, const FullType(String)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    BuiltList<PolicyPremiumDue>? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(BuiltList, [FullType(PolicyPremiumDue)]),
+      ) as BuiltList<PolicyPremiumDue>;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<BuiltList<PolicyPremiumDue>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// getPolicyPremiums
+  /// Get Policy Premiums
+  ///
+  /// Parameters:
+  /// * [policyNumber] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [BuiltList<GetPolicyPremiums200ResponseInner>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<BuiltList<GetPolicyPremiums200ResponseInner>>> getPolicyPremiums({ 
+    required String policyNumber,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/premium/{policyNumber}'.replaceAll('{' r'policyNumber' '}', encodeQueryParameter(_serializers, policyNumber, const FullType(String)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    BuiltList<GetPolicyPremiums200ResponseInner>? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(BuiltList, [FullType(GetPolicyPremiums200ResponseInner)]),
+      ) as BuiltList<GetPolicyPremiums200ResponseInner>;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<BuiltList<GetPolicyPremiums200ResponseInner>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// getPolicyUpcomingPremiumByEskaPolicyId
+  /// Get Policy Upcoming Premium
+  ///
+  /// Parameters:
+  /// * [eskaPolicyId] 
+  /// * [company] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [BuiltList<PolicyPremiumDue>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<BuiltList<PolicyPremiumDue>>> getPolicyUpcomingPremiumByEskaPolicyId({ 
+    required num eskaPolicyId,
+    required String company,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/policy/upcoming-premium/{eskaPolicyId}/company/{company}'.replaceAll('{' r'eskaPolicyId' '}', encodeQueryParameter(_serializers, eskaPolicyId, const FullType(num)).toString()).replaceAll('{' r'company' '}', encodeQueryParameter(_serializers, company, const FullType(String)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    BuiltList<PolicyPremiumDue>? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(BuiltList, [FullType(PolicyPremiumDue)]),
+      ) as BuiltList<PolicyPremiumDue>;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<BuiltList<PolicyPremiumDue>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// getPostedPolicyPremiumByEskaPolicyId
+  /// Get Posted Policy Premium
+  ///
+  /// Parameters:
+  /// * [eskaPolicyId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [JsonObject] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<JsonObject>> getPostedPolicyPremiumByEskaPolicyId({ 
+    required num eskaPolicyId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/policy/posted-premium/{eskaPolicyId}'.replaceAll('{' r'eskaPolicyId' '}', encodeQueryParameter(_serializers, eskaPolicyId, const FullType(num)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    JsonObject? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(JsonObject),
+      ) as JsonObject;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<JsonObject>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -31202,6 +32692,168 @@ class DefaultApi {
     );
   }
 
+  /// getSurgeryCareDocument
+  /// Get surgery care with premium
+  ///
+  /// Parameters:
+  /// * [documentId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [IndividualProtectionDocument] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<IndividualProtectionDocument>> getSurgeryCareDocument({ 
+    required String documentId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/document/{documentId}/surgery-care'.replaceAll('{' r'documentId' '}', encodeQueryParameter(_serializers, documentId, const FullType(String)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    IndividualProtectionDocument? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(IndividualProtectionDocument),
+      ) as IndividualProtectionDocument;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<IndividualProtectionDocument>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// getSurgeryCarePremium
+  /// Get owner document premium
+  ///
+  /// Parameters:
+  /// * [documentId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [GetBusinessProtectQuote200Response] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<GetBusinessProtectQuote200Response>> getSurgeryCarePremium({ 
+    required String documentId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/document/{documentId}/surgery-care/premium'.replaceAll('{' r'documentId' '}', encodeQueryParameter(_serializers, documentId, const FullType(String)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    GetBusinessProtectQuote200Response? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(GetBusinessProtectQuote200Response),
+      ) as GetBusinessProtectQuote200Response;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<GetBusinessProtectQuote200Response>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// getSurgeryCarePremiumQuote
   /// Get Quote for Sum Assured
   ///
@@ -31353,6 +33005,87 @@ class DefaultApi {
     }
 
     return Response<SaveSumAssuredQuote>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// getSurrenderValue
+  /// Get Policy Surrender Value
+  ///
+  /// Parameters:
+  /// * [policyNumber] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [GetPolicyPremiums200ResponseInner] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<GetPolicyPremiums200ResponseInner>> getSurrenderValue({ 
+    required String policyNumber,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/surrender-value/{policyNumber}'.replaceAll('{' r'policyNumber' '}', encodeQueryParameter(_serializers, policyNumber, const FullType(String)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    GetPolicyPremiums200ResponseInner? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(GetPolicyPremiums200ResponseInner),
+      ) as GetPolicyPremiums200ResponseInner;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<GetPolicyPremiums200ResponseInner>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -33782,6 +35515,168 @@ class DefaultApi {
     );
   }
 
+  /// getTriplePayPremiumQuote
+  /// Get Quote for Sum Assured
+  ///
+  /// Parameters:
+  /// * [premium] 
+  /// * [dob] 
+  /// * [term] 
+  /// * [frequency] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [LifeQuote] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<LifeQuote>> getTriplePayPremiumQuote({ 
+    required num premium,
+    required String dob,
+    required num term,
+    required String frequency,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/triple-pay/quote-premium/{premium}/{dob}/{term}/{frequency}'.replaceAll('{' r'premium' '}', encodeQueryParameter(_serializers, premium, const FullType(num)).toString()).replaceAll('{' r'dob' '}', encodeQueryParameter(_serializers, dob, const FullType(String)).toString()).replaceAll('{' r'term' '}', encodeQueryParameter(_serializers, term, const FullType(num)).toString()).replaceAll('{' r'frequency' '}', encodeQueryParameter(_serializers, frequency, const FullType(String)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    LifeQuote? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(LifeQuote),
+      ) as LifeQuote;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<LifeQuote>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// getTriplePaySumAssuredQuote
+  /// Get Quote for Premium Payment
+  ///
+  /// Parameters:
+  /// * [sumAssured] 
+  /// * [dob] 
+  /// * [term] 
+  /// * [frequency] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [SaveSumAssuredQuote] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<SaveSumAssuredQuote>> getTriplePaySumAssuredQuote({ 
+    required num sumAssured,
+    required String dob,
+    required num term,
+    required String frequency,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/triple-pay/quote-assured/{sumAssured}/{dob}/{term}/{frequency}'.replaceAll('{' r'sumAssured' '}', encodeQueryParameter(_serializers, sumAssured, const FullType(num)).toString()).replaceAll('{' r'dob' '}', encodeQueryParameter(_serializers, dob, const FullType(String)).toString()).replaceAll('{' r'term' '}', encodeQueryParameter(_serializers, term, const FullType(num)).toString()).replaceAll('{' r'frequency' '}', encodeQueryParameter(_serializers, frequency, const FullType(String)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    SaveSumAssuredQuote? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(SaveSumAssuredQuote),
+      ) as SaveSumAssuredQuote;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<SaveSumAssuredQuote>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// getWholeLifeAssuredQuote
   /// Get Quote for Premium Payment
   ///
@@ -35309,9 +37204,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForBusinessProtectDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForBusinessProtectDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -35348,14 +37243,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -35367,7 +37262,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -35392,9 +37287,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForBusinessProtectPlusDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForBusinessProtectPlusDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -35431,14 +37326,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -35450,7 +37345,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -35641,9 +37536,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForCreditLifeDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForCreditLifeDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -35680,14 +37575,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -35699,7 +37594,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -35724,9 +37619,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForEconomyDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForEconomyDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -35763,14 +37658,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -35782,7 +37677,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -35890,9 +37785,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForEntrepreneurDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForEntrepreneurDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -35929,14 +37824,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -35948,7 +37843,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -35973,9 +37868,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForEuropeDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForEuropeDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -36012,14 +37907,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -36031,7 +37926,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -36056,9 +37951,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForFamilyDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForFamilyDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -36095,14 +37990,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -36114,7 +38009,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -36554,9 +38449,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForHomeProtectDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForHomeProtectDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -36593,14 +38488,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -36612,7 +38507,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -36637,9 +38532,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForHomeProtectPlusDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForHomeProtectPlusDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -36676,14 +38571,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -36695,7 +38590,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -36720,9 +38615,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForHospitalCashAdvanceDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForHospitalCashAdvanceDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -36759,14 +38654,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -36778,7 +38673,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -36803,9 +38698,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForHospitalCashBasicDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForHospitalCashBasicDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -36842,14 +38737,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -36861,7 +38756,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -36886,9 +38781,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForHospitalCashIntermediateDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForHospitalCashIntermediateDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -36925,14 +38820,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -36944,7 +38839,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -36969,9 +38864,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForKeymanDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForKeymanDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -37008,14 +38903,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -37027,7 +38922,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -37053,9 +38948,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForMarineCargoDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForMarineCargoDocument({ 
     required String documentId,
     required String payId,
     required String clause,
@@ -37093,14 +38988,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -37112,7 +39007,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -37137,9 +39032,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForMortgageDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForMortgageDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -37176,14 +39071,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -37195,7 +39090,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -37386,9 +39281,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForPearlDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForPearlDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -37425,14 +39320,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -37444,7 +39339,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -37718,9 +39613,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForSchengenDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForSchengenDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -37757,14 +39652,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -37776,7 +39671,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -37801,9 +39696,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForSmartSchoolDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForSmartSchoolDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -37840,14 +39735,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -37859,7 +39754,90 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// payForSurgeryCareDocument
+  /// Pay for Surgery Care premium
+  ///
+  /// Parameters:
+  /// * [documentId] 
+  /// * [payId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<PaymentInitializationResponse>> payForSurgeryCareDocument({ 
+    required String documentId,
+    required String payId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/document/{documentId}/surgery-care/pay/{payId}'.replaceAll('{' r'documentId' '}', encodeQueryParameter(_serializers, documentId, const FullType(String)).toString()).replaceAll('{' r'payId' '}', encodeQueryParameter(_serializers, payId, const FullType(String)).toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    PaymentInitializationResponse? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -37884,9 +39862,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForTenantProtectBronzeDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForTenantProtectBronzeDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -37923,14 +39901,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -37942,7 +39920,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -37967,9 +39945,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForTenantProtectGoldDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForTenantProtectGoldDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -38006,14 +39984,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -38025,7 +40003,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -38050,9 +40028,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForTenantProtectPlusDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForTenantProtectPlusDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -38089,14 +40067,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -38108,7 +40086,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -38133,9 +40111,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForTenantProtectSilverDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForTenantProtectSilverDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -38172,14 +40150,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -38191,7 +40169,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -38216,9 +40194,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForTermAssuranceDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForTermAssuranceDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -38255,14 +40233,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -38274,7 +40252,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -38299,9 +40277,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForTravellerDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForTravellerDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -38338,14 +40316,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -38357,7 +40335,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -38465,9 +40443,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForWholeLifeDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForWholeLifeDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -38504,14 +40482,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -38523,7 +40501,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -38548,9 +40526,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PayForTenantProtectPlusDocument200Response] as data
+  /// Returns a [Future] containing a [Response] with a [PaymentInitializationResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PayForTenantProtectPlusDocument200Response>> payForWholeLifeLimitedDocument({ 
+  Future<Response<PaymentInitializationResponse>> payForWholeLifeLimitedDocument({ 
     required String documentId,
     required String payId,
     CancelToken? cancelToken,
@@ -38587,14 +40565,14 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PayForTenantProtectPlusDocument200Response? _responseData;
+    PaymentInitializationResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(PayForTenantProtectPlusDocument200Response),
-      ) as PayForTenantProtectPlusDocument200Response;
+        specifiedType: const FullType(PaymentInitializationResponse),
+      ) as PaymentInitializationResponse;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -38606,7 +40584,7 @@ class DefaultApi {
       );
     }
 
-    return Response<PayForTenantProtectPlusDocument200Response>(
+    return Response<PaymentInitializationResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -38656,6 +40634,81 @@ class DefaultApi {
 
     final _response = await _dio.request<Object>(
       _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
+  /// paystackProcess
+  /// Process and Verify Paystack Payment
+  ///
+  /// Parameters:
+  /// * [paystackId] 
+  /// * [registerPaystackPaymentRequest] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> paystackProcess({ 
+    required String paystackId,
+    RegisterPaystackPaymentRequest? registerPaystackPaymentRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/paystack/{paystackId}/process'.replaceAll('{' r'paystackId' '}', encodeQueryParameter(_serializers, paystackId, const FullType(String)).toString());
+    final _options = Options(
+      method: r'PATCH',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(RegisterPaystackPaymentRequest);
+      _bodyData = registerPaystackPaymentRequest == null ? null : _serializers.serialize(registerPaystackPaymentRequest, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
       options: _options,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
@@ -40821,6 +42874,83 @@ class DefaultApi {
     return _response;
   }
 
+  /// registerLifeClaim
+  /// Register Claim for Life
+  ///
+  /// Parameters:
+  /// * [claimId] 
+  /// * [eskaPolicyId] 
+  /// * [registerLifeClaimRequest] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> registerLifeClaim({ 
+    required String claimId,
+    required num eskaPolicyId,
+    RegisterLifeClaimRequest? registerLifeClaimRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/claim/{claimId}/policy/{eskaPolicyId}/life'.replaceAll('{' r'claimId' '}', encodeQueryParameter(_serializers, claimId, const FullType(String)).toString()).replaceAll('{' r'eskaPolicyId' '}', encodeQueryParameter(_serializers, eskaPolicyId, const FullType(num)).toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(RegisterLifeClaimRequest);
+      _bodyData = registerLifeClaimRequest == null ? null : _serializers.serialize(registerLifeClaimRequest, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
   /// registerMarineCargoPayment
   /// Register Marine cargo Payment
   ///
@@ -41106,6 +43236,81 @@ class DefaultApi {
     try {
       const _type = FullType(PayEntry);
       _bodyData = payEntry == null ? null : _serializers.serialize(payEntry, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
+  /// registerPaystackPayment
+  /// Register Paystack Payment
+  ///
+  /// Parameters:
+  /// * [paystackId] 
+  /// * [registerPaystackPaymentRequest] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> registerPaystackPayment({ 
+    required String paystackId,
+    RegisterPaystackPaymentRequest? registerPaystackPaymentRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/paystack/{paystackId}/process'.replaceAll('{' r'paystackId' '}', encodeQueryParameter(_serializers, paystackId, const FullType(String)).toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(RegisterPaystackPaymentRequest);
+      _bodyData = registerPaystackPaymentRequest == null ? null : _serializers.serialize(registerPaystackPaymentRequest, specifiedType: _type);
 
     } catch(error, stackTrace) {
       throw DioException(
@@ -41544,6 +43749,83 @@ class DefaultApi {
     ProgressCallback? onReceiveProgress,
   }) async {
     final _path = r'/document/{documentId}/smart-school/pay/{payId}'.replaceAll('{' r'documentId' '}', encodeQueryParameter(_serializers, documentId, const FullType(String)).toString()).replaceAll('{' r'payId' '}', encodeQueryParameter(_serializers, payId, const FullType(String)).toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(PayEntry);
+      _bodyData = payEntry == null ? null : _serializers.serialize(payEntry, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
+  /// registerSurgeryCarePayment
+  /// Register Surgery Care Payment
+  ///
+  /// Parameters:
+  /// * [documentId] 
+  /// * [payId] 
+  /// * [payEntry] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> registerSurgeryCarePayment({ 
+    required String documentId,
+    required String payId,
+    PayEntry? payEntry,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/document/{documentId}/surgery-care/pay/{payId}'.replaceAll('{' r'documentId' '}', encodeQueryParameter(_serializers, documentId, const FullType(String)).toString()).replaceAll('{' r'payId' '}', encodeQueryParameter(_serializers, payId, const FullType(String)).toString());
     final _options = Options(
       method: r'POST',
       headers: <String, dynamic>{
@@ -42353,6 +44635,83 @@ class DefaultApi {
     return _response;
   }
 
+  /// removeClaimant
+  /// Remove Claimant
+  ///
+  /// Parameters:
+  /// * [claimId] 
+  /// * [company] 
+  /// * [removeClaimantRequest] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> removeClaimant({ 
+    required String claimId,
+    required String company,
+    RemoveClaimantRequest? removeClaimantRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/claim/{claimId}/claimant/{company}'.replaceAll('{' r'claimId' '}', encodeQueryParameter(_serializers, claimId, const FullType(String)).toString()).replaceAll('{' r'company' '}', encodeQueryParameter(_serializers, company, const FullType(String)).toString());
+    final _options = Options(
+      method: r'DELETE',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(RemoveClaimantRequest);
+      _bodyData = removeClaimantRequest == null ? null : _serializers.serialize(removeClaimantRequest, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
   /// resetOtp
   /// Reset password by creating a one time password for an existing user
   ///
@@ -42545,6 +44904,83 @@ class DefaultApi {
     try {
       const _type = FullType(SignUpUserRequest);
       _bodyData = signUpUserRequest == null ? null : _serializers.serialize(signUpUserRequest, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
+  /// updateClaimStatus
+  /// Update Claim Status
+  ///
+  /// Parameters:
+  /// * [claimId] 
+  /// * [company] 
+  /// * [updateClaimStatusRequest] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> updateClaimStatus({ 
+    required String claimId,
+    required String company,
+    UpdateClaimStatusRequest? updateClaimStatusRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/claim/{claimId}/status/{company}'.replaceAll('{' r'claimId' '}', encodeQueryParameter(_serializers, claimId, const FullType(String)).toString()).replaceAll('{' r'company' '}', encodeQueryParameter(_serializers, company, const FullType(String)).toString());
+    final _options = Options(
+      method: r'PATCH',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(UpdateClaimStatusRequest);
+      _bodyData = updateClaimStatusRequest == null ? null : _serializers.serialize(updateClaimStatusRequest, specifiedType: _type);
 
     } catch(error, stackTrace) {
       throw DioException(

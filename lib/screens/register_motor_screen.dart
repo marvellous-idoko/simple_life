@@ -126,7 +126,6 @@ class _RegisterMotorScreenState extends State<RegisterMotorScreen> {
     final motorValue = quote is Map
         ? num.tryParse(quote['motorValue']?.toString() ?? '')
         : null;
-
     final particulars = $MotorParticulars(
       (b) => b
         ..motorId = motorId
@@ -139,8 +138,8 @@ class _RegisterMotorScreenState extends State<RegisterMotorScreen> {
         ..use = _parseUse(_use)
         ..type = _parseType(_type)
         ..type = MotorParticularsTypeEnum.SUV
-        ..motorValue = 0
-        ..value = (_value ?? 0) as num?
+        ..motorValue = (motorValue ?? 0) as num?
+        ..value = (motorValue ?? 0) as num?
         ..owner = _ownerName() ?? 'NMiuhg'
         ..engineNumber = _chassisController.text.trim(),
     );
@@ -195,8 +194,8 @@ class _RegisterMotorScreenState extends State<RegisterMotorScreen> {
     //   ),
     // );
 
+print(particulars);
     try {
-      print(particulars);
       await GeneralRepository().createMotorParticulars(motorId, particulars);
       message['policy']['motor'] = {
         'motorId': motorId,
@@ -208,6 +207,7 @@ class _RegisterMotorScreenState extends State<RegisterMotorScreen> {
         'engineNumber': _engineController.text.trim(),
         'use': _use,
         'type': _type,
+        'value': motorValue,
       };
       await saveMessage(context, message);
       if (!mounted) return;

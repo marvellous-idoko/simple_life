@@ -6,7 +6,41 @@ part of 'claim_notice.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
-class _$ClaimNotice extends ClaimNotice {
+abstract class ClaimNoticeBuilder {
+  void replace(ClaimNotice other);
+  void update(void Function(ClaimNoticeBuilder) updates);
+  String? get claimId;
+  set claimId(String? claimId);
+
+  String? get description;
+  set description(String? description);
+
+  String? get location;
+  set location(String? location);
+
+  num? get causeOfLoss;
+  set causeOfLoss(num? causeOfLoss);
+
+  String? get causeOfLossValue;
+  set causeOfLossValue(String? causeOfLossValue);
+
+  num? get resultOfLoss;
+  set resultOfLoss(num? resultOfLoss);
+
+  String? get resultOfLossValue;
+  set resultOfLossValue(String? resultOfLossValue);
+
+  String? get policyNumber;
+  set policyNumber(String? policyNumber);
+
+  String? get policyName;
+  set policyName(String? policyName);
+
+  Date? get dateOfIncident;
+  set dateOfIncident(Date? dateOfIncident);
+}
+
+class _$$ClaimNotice extends $ClaimNotice {
   @override
   final String? claimId;
   @override
@@ -28,10 +62,10 @@ class _$ClaimNotice extends ClaimNotice {
   @override
   final Date? dateOfIncident;
 
-  factory _$ClaimNotice([void Function(ClaimNoticeBuilder)? updates]) =>
-      (ClaimNoticeBuilder()..update(updates))._build();
+  factory _$$ClaimNotice([void Function($ClaimNoticeBuilder)? updates]) =>
+      ($ClaimNoticeBuilder()..update(updates))._build();
 
-  _$ClaimNotice._(
+  _$$ClaimNotice._(
       {this.claimId,
       this.description,
       this.location,
@@ -44,16 +78,16 @@ class _$ClaimNotice extends ClaimNotice {
       this.dateOfIncident})
       : super._();
   @override
-  ClaimNotice rebuild(void Function(ClaimNoticeBuilder) updates) =>
+  $ClaimNotice rebuild(void Function($ClaimNoticeBuilder) updates) =>
       (toBuilder()..update(updates)).build();
 
   @override
-  ClaimNoticeBuilder toBuilder() => ClaimNoticeBuilder()..replace(this);
+  $ClaimNoticeBuilder toBuilder() => $ClaimNoticeBuilder()..replace(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is ClaimNotice &&
+    return other is $ClaimNotice &&
         claimId == other.claimId &&
         description == other.description &&
         location == other.location &&
@@ -85,7 +119,7 @@ class _$ClaimNotice extends ClaimNotice {
 
   @override
   String toString() {
-    return (newBuiltValueToStringHelper(r'ClaimNotice')
+    return (newBuiltValueToStringHelper(r'$ClaimNotice')
           ..add('claimId', claimId)
           ..add('description', description)
           ..add('location', location)
@@ -100,57 +134,63 @@ class _$ClaimNotice extends ClaimNotice {
   }
 }
 
-class ClaimNoticeBuilder implements Builder<ClaimNotice, ClaimNoticeBuilder> {
-  _$ClaimNotice? _$v;
+class $ClaimNoticeBuilder
+    implements Builder<$ClaimNotice, $ClaimNoticeBuilder>, ClaimNoticeBuilder {
+  _$$ClaimNotice? _$v;
 
   String? _claimId;
   String? get claimId => _$this._claimId;
-  set claimId(String? claimId) => _$this._claimId = claimId;
+  set claimId(covariant String? claimId) => _$this._claimId = claimId;
 
   String? _description;
   String? get description => _$this._description;
-  set description(String? description) => _$this._description = description;
+  set description(covariant String? description) =>
+      _$this._description = description;
 
   String? _location;
   String? get location => _$this._location;
-  set location(String? location) => _$this._location = location;
+  set location(covariant String? location) => _$this._location = location;
 
   num? _causeOfLoss;
   num? get causeOfLoss => _$this._causeOfLoss;
-  set causeOfLoss(num? causeOfLoss) => _$this._causeOfLoss = causeOfLoss;
+  set causeOfLoss(covariant num? causeOfLoss) =>
+      _$this._causeOfLoss = causeOfLoss;
 
   String? _causeOfLossValue;
   String? get causeOfLossValue => _$this._causeOfLossValue;
-  set causeOfLossValue(String? causeOfLossValue) =>
+  set causeOfLossValue(covariant String? causeOfLossValue) =>
       _$this._causeOfLossValue = causeOfLossValue;
 
   num? _resultOfLoss;
   num? get resultOfLoss => _$this._resultOfLoss;
-  set resultOfLoss(num? resultOfLoss) => _$this._resultOfLoss = resultOfLoss;
+  set resultOfLoss(covariant num? resultOfLoss) =>
+      _$this._resultOfLoss = resultOfLoss;
 
   String? _resultOfLossValue;
   String? get resultOfLossValue => _$this._resultOfLossValue;
-  set resultOfLossValue(String? resultOfLossValue) =>
+  set resultOfLossValue(covariant String? resultOfLossValue) =>
       _$this._resultOfLossValue = resultOfLossValue;
 
   String? _policyNumber;
   String? get policyNumber => _$this._policyNumber;
-  set policyNumber(String? policyNumber) => _$this._policyNumber = policyNumber;
+  set policyNumber(covariant String? policyNumber) =>
+      _$this._policyNumber = policyNumber;
 
   String? _policyName;
   String? get policyName => _$this._policyName;
-  set policyName(String? policyName) => _$this._policyName = policyName;
+  set policyName(covariant String? policyName) =>
+      _$this._policyName = policyName;
 
   Date? _dateOfIncident;
   Date? get dateOfIncident => _$this._dateOfIncident;
-  set dateOfIncident(Date? dateOfIncident) =>
+  set dateOfIncident(covariant Date? dateOfIncident) =>
       _$this._dateOfIncident = dateOfIncident;
 
-  ClaimNoticeBuilder() {
-    ClaimNotice._defaults(this);
+  $ClaimNoticeBuilder() {
+    $ClaimNotice._defaults(this);
   }
 
-  ClaimNoticeBuilder get _$this {
+  $ClaimNoticeBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
       _claimId = $v.claimId;
@@ -169,21 +209,21 @@ class ClaimNoticeBuilder implements Builder<ClaimNotice, ClaimNoticeBuilder> {
   }
 
   @override
-  void replace(ClaimNotice other) {
-    _$v = other as _$ClaimNotice;
+  void replace(covariant $ClaimNotice other) {
+    _$v = other as _$$ClaimNotice;
   }
 
   @override
-  void update(void Function(ClaimNoticeBuilder)? updates) {
+  void update(void Function($ClaimNoticeBuilder)? updates) {
     if (updates != null) updates(this);
   }
 
   @override
-  ClaimNotice build() => _build();
+  $ClaimNotice build() => _build();
 
-  _$ClaimNotice _build() {
+  _$$ClaimNotice _build() {
     final _$result = _$v ??
-        _$ClaimNotice._(
+        _$$ClaimNotice._(
           claimId: claimId,
           description: description,
           location: location,

@@ -3,7 +3,7 @@ import 'package:openapi/openapi.dart';
 
 // tests for Claimant
 void main() {
-  final instance = ClaimantBuilder();
+  //final instance = ClaimantBuilder();
   // TODO add properties to the builder and call build()
 
   group(Claimant, () {

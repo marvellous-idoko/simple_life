@@ -4,12 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:simple_life/Bloc__state/general_bloc.dart';
-import 'package:simple_life/Bloc__state/general_state.dart';
-import 'package:simple_life/app_constants.dart/app_constants.dart';
 import 'package:simple_life/colors/app_colors.dart';
 import 'package:simple_life/repositories/general_repository.dart';
 import 'package:simple_life/services/auth_storage.dart';
-import 'package:simple_life/services/general_storage.dart';
 import 'package:simple_life/utils/utils.dart';
 
 import '../app_routes.dart';
@@ -105,20 +102,11 @@ class _SignInWithPasswordScreenState extends State<SignInWithPasswordScreen> {
           state.message['userLastUpdated'] = DateTime.now().toIso8601String();
         }
       }
-      print(
-        'g110 ${state.message['profile']?['customer']?['selectedProfile'] == null}',
-      );
+      
 
-      if (state.message['profile']?['customer']?['selectedProfile'] == null) {
-        var isSelected = checkIfUserHasSelectedProfile();
-        if (isSelected == true) {
-          state.message['profile'] = loadSelectedProfile();
-        } else {
-          context.push(AppRoutes.selectProfile);
-        }
-      }
-      if (await isExpired('policies')) {
-        print('state.message 105');
+      // if (await isExpired('policies')) {
+
+      if (state.message['policies'] == null) {
         var cPolicies = await GeneralRepository().getPolicies();
         if (cPolicies == null) {
           throw Exception('Unable to get policies');
@@ -141,15 +129,18 @@ class _SignInWithPasswordScreenState extends State<SignInWithPasswordScreen> {
               'company': policy.company,
               // 'currency': policy.currency,
               "exchangeRate": policy.exchangeRate,
+              'customerId': policy.customerId,
+              'classId': policy.classId,
             });
           }
           state.message['policies'] = tempPolicies;
-          state.message['policiesLastUpdated'] = DateTime.now()
-              .toIso8601String();
+          state.message['policiesLastUpdated'] = DateTime.now().toIso8601String();
         }
       }
       final updated = {...state.message, 'policies': state.message['policies']};
-      context.read<GeneralBloc>().add(UpdateGeneralMessage(updated));
+      if (!mounted) return;
+      await saveMessage(context, updated);
+      if (!mounted) return;
       if (lifePolicies.contains(state.message['policy']?['type'])) {
         createLifePolicyDocument(context);
       } else if (motorPolicies.contains(state.message['policy']?['type'])) {
@@ -169,17 +160,26 @@ class _SignInWithPasswordScreenState extends State<SignInWithPasswordScreen> {
       )) {
         createPersonalAccidentDocument(context);
       } else {
-        context.pushReplacement(AppRoutes.home);
+        if (state.message['profile']?['customer']?['selectedProfile'] == null) {
+          var isSelected = checkIfUserHasSelectedProfile();
+          if (isSelected == true) {
+            state.message['profile'] = loadSelectedProfile();
+          } else {
+            state.message['isFromlogin'] = true;
+            await saveMessage(context, state.message);
+            context.push(AppRoutes.selectProfile);
+          }
+        } else {
+          context.pushReplacement(AppRoutes.home);
+        }
       }
     } catch (error) {
-      print('response 79');
-      print(error);
+      
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Unable to verify your password')),
       );
     } finally {
-      print('response 84');
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -246,7 +246,9 @@ class _SignInWithPasswordScreenState extends State<SignInWithPasswordScreen> {
                                     shape: BoxShape.circle,
                                     boxShadow: [
                                       BoxShadow(
-                                        color: _brandRed.withValues(alpha: 0.12),
+                                        color: _brandRed.withValues(
+                                          alpha: 0.12,
+                                        ),
                                         blurRadius: 24,
                                         offset: const Offset(0, 8),
                                       ),
@@ -276,7 +278,9 @@ class _SignInWithPasswordScreenState extends State<SignInWithPasswordScreen> {
                                 'Secure access to your quotes and policies',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  color: _secondaryColor.withValues(alpha: 0.95),
+                                  color: _secondaryColor.withValues(
+                                    alpha: 0.95,
+                                  ),
                                   fontSize: 15,
                                   height: 1.35,
                                   fontWeight: FontWeight.w400,
@@ -284,7 +288,12 @@ class _SignInWithPasswordScreenState extends State<SignInWithPasswordScreen> {
                               ),
                               const SizedBox(height: 40),
                               Container(
-                                padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  22,
+                                  20,
+                                  22,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(20),
@@ -336,16 +345,18 @@ class _SignInWithPasswordScreenState extends State<SignInWithPasswordScreen> {
                                           fillColor: AppColors.backgroundMuted,
                                           contentPadding:
                                               const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 14,
-                                          ),
+                                                horizontal: 16,
+                                                vertical: 14,
+                                              ),
                                           prefixIcon: const Icon(
                                             Icons.lock_outline_rounded,
                                             color: _hintColor,
                                             size: 20,
                                           ),
                                           prefixIconConstraints:
-                                              const BoxConstraints(minWidth: 46),
+                                              const BoxConstraints(
+                                                minWidth: 46,
+                                              ),
                                           suffixIcon: IconButton(
                                             onPressed: () => setState(
                                               () => _obscurePassword =
@@ -353,22 +364,25 @@ class _SignInWithPasswordScreenState extends State<SignInWithPasswordScreen> {
                                             ),
                                             icon: Icon(
                                               _obscurePassword
-                                                  ? Icons.visibility_off_outlined
+                                                  ? Icons
+                                                        .visibility_off_outlined
                                                   : Icons.visibility_outlined,
                                               color: _secondaryColor,
                                               size: 22,
                                             ),
                                           ),
                                           enabledBorder: OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
                                             borderSide: const BorderSide(
                                               color: _fieldBorder,
                                             ),
                                           ),
                                           focusedBorder: OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
                                             borderSide: const BorderSide(
                                               color: _brandRed,
                                               width: 1.2,
@@ -389,7 +403,9 @@ class _SignInWithPasswordScreenState extends State<SignInWithPasswordScreen> {
                                     borderRadius: BorderRadius.circular(14),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: _brandRed.withValues(alpha: 0.28),
+                                        color: _brandRed.withValues(
+                                          alpha: 0.28,
+                                        ),
                                         blurRadius: 16,
                                         offset: const Offset(0, 6),
                                       ),

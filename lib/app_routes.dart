@@ -1,5 +1,4 @@
-abstract class 
-AppRoutes {
+abstract class AppRoutes {
   static const String start = '/';
   static const String login = '/login';
   static const String getQuote = '/get-quote';
@@ -10,6 +9,9 @@ AppRoutes {
   static const String signInWithOtp = '/sign-in-with-otp';
   static const String selectProfile = '/select-profile';
   static const String myPolicies = '/my-policies';
+  static const String motorPolicyDetails = '/my-policies/motor-details';
+  static const String lifePolicyDetails = '/my-policies/life-details';
+  static const String generalPolicyDetails = '/my-policies/general-details';
   static const String makeClaim = '/make-a-claim';
   static const String myClaims = '/my-claims';
   static const String payPremium = '/pay-premium';
@@ -31,8 +33,6 @@ AppRoutes {
   static const String motorPolicySummary = '/motor-summary';
   static const String generalPolicySummary = '/general-summary';
   static const String personalAccidentSummary = '/personal-accident-summary';
-
-
 
   static String lifeProductDetailsPath(String code) =>
       '/life-products/${Uri.encodeComponent(code)}';

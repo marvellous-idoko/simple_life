@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:simple_life/app_routes.dart';
-import 'package:simple_life/utils/utils.dart';
-
-import '../Bloc__state/general_bloc.dart';
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -18,17 +14,6 @@ class StartScreen extends StatefulWidget {
 }
 
 class _StartScreenState extends State<StartScreen> {
-  Map<String, dynamic> message = {};
-
-
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    message = context.read<GeneralBloc>().state.message;
-    message['policy'] = null;
-    saveMessage(context, message);
-  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -96,7 +81,10 @@ class _StartScreenState extends State<StartScreen> {
                       onPressed: () => context.go('/login'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: StartScreen._brandRed,
-                        side: const BorderSide(color: StartScreen._brandRed, width: 1.25),
+                        side: const BorderSide(
+                          color: StartScreen._brandRed,
+                          width: 1.25,
+                        ),
                         padding: const EdgeInsets.fromLTRB(12, 7, 12, 5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(19),

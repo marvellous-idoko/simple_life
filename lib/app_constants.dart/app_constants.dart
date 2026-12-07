@@ -34,8 +34,8 @@ Map<String, Map<String, dynamic>> ProtectionPolicy = {
   'HEIRSTERM': {
     'name': 'Heirs Term Assure',
     'description': 'Heirs Term Assure is a savings and protection plan that helps you build funds for future goals.',
-    'image': 'heirs_term_assure.png',
-    'productIcon': 'heirs_term_assure_icon.png',
+    'image': 'termlife.png',
+    'productIcon': 'termlife.png',
     'terms': ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
     'availableFrequencies': ['annual'],
     'minAmount': '1000',
@@ -131,14 +131,13 @@ Map<String, Map<String, dynamic>> ProtectionPolicy = {
     'minAmount': '1000',
   },
 };
-
 Map<String, Map<String, dynamic>> EndowmentPolicy = {
   'MYHEIRSPLUS': {
     'name': 'MyHeirs Plus Plan',
     'description': 'MyHeirs Plus Plan is a savings and protection plan that helps you build funds for future goals.',
     'image': 'myheirs_plus.png',
     'productIcon': 'myheirs_plus_icon.png',
-    'terms': ['3', '9', '12'],
+    'terms': ['5', '10', '11','12', '13', '14', '15'],
     'availableFrequencies': ['monthly', 'quarterly', 'biannual', 'annual'],
     'minAmount': '300000',
   },
@@ -147,7 +146,7 @@ Map<String, Map<String, dynamic>> EndowmentPolicy = {
     'description': 'Heirs Triple Pay Plan is a savings and protection plan that helps you build funds for future goals.',
     'image': 'heirs_triple_pay.png',
     'productIcon': 'heirs_triple_pay_icon.png',
-    'terms': ['3', '9', '12'],
+    'terms': ['6', '9', '12', '15', '18', '21', '24', '27', '30'],
     'availableFrequencies': [
       'monthly',
       'quarterly',
@@ -162,7 +161,7 @@ Map<String, Map<String, dynamic>> EndowmentPolicy = {
     'description': 'Heirs Endowment Assurance is a savings and protection plan that helps you build funds for future goals.',
     'image': 'heirs_endowment.png',
     'productIcon': 'heirs_endowment_icon.png',
-    'terms': ['3', '9', '12'],
+    'terms': ['5', '6','7','8','9', '10', '11' '12','13','14', '15'],
     'availableFrequencies': ['monthly', 'quarterly', 'biannual', 'annual'],
     'minAmount': '300000',
   },
@@ -249,7 +248,7 @@ Map<String, Map<String, dynamic>> SavingsPolicy = {
     'description': 'Affordable entry-level protection for a tenant’s personal belongings and selected liabilities.',
     'image': 'tenant_protect_bronze.png',
     'productIcon': 'tenant_protect_bronze_icon.png',
-    'terms': ['2', '4'],
+    'terms': ['3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16'],
     'availableFrequencies': [
       'monthly',
       'quarterly',
@@ -274,21 +273,21 @@ Map<String, Map<String, dynamic>> SavingsPolicy = {
     ],
     'minAmount': '300000',
   },
-  'HEIRSSAVEEXTRA': {
-    'name': 'Heirs Save Extra',
-    'description': 'Affordable entry-level protection for a tenant’s personal belongings and selected liabilities.',
-    'image': 'tenant_protect_bronze.png',
-    'productIcon': 'tenant_protect_bronze_icon.png',
-    'terms': ['2', '4'],
-    'availableFrequencies': [
-      'monthly',
-      'quarterly',
-      'biannual',
-      'annual',
-      'single',
-    ],
-    'minAmount': '300000',
-  },
+  // 'HEIRSSAVEEXTRA': {
+  //   'name': 'Heirs Save Extra',
+  //   'description': 'Affordable entry-level protection for a tenant’s personal belongings and selected liabilities.',
+  //   'image': 'tenant_protect_bronze.png',
+  //   'productIcon': 'tenant_protect_bronze_icon.png',
+  //   'terms': ['2', '4'],
+  //   'availableFrequencies': [
+  //     'monthly',
+  //     'quarterly',
+  //     'biannual',
+  //     'annual',
+  //     'single',
+  //   ],
+  //   'minAmount': '300000',
+  // },
 };
 
 Map<String, Map<String, dynamic>> TenantPolicy = {
@@ -349,27 +348,27 @@ Map<String, Map<String, dynamic>> FireTheftPolicy = {
 
 Map<String, Map<String, dynamic>> PersonalAccidentPolicy = {
   'PERSONALBRONZE': {
-    'name': 'Heirs Personal Accident (Bronze)',
+    'name': 'HEIRS Personal Accident (Bronze)',
     'description': 'Entry-level financial protection against covered accidental injury or death.',
     'image': 'personal_accident_bronze.png',
     'productIcon': 'PersonalAccident.png',
   },
   'PERSONALSILVER': {
-    'name': 'Heirs Personal Accident (Silver)',
+    'name': 'HEIRS Personal Accident (Silver)',
     'description':
         'Balanced accidental injury protection with increased benefit limits.',
     'image': 'personal_accident_silver.png',
     'productIcon': 'PersonalAccident.png',
   },
   'PERSONALGOLD': {
-    'name': 'Heirs Personal Accident (Gold)',
+    'name': 'HEIRS Personal Accident (Gold)',
     'description':
         'Comprehensive personal accident cover with higher financial benefits.',
     'image': 'personal_accident_gold.png',
     'productIcon': 'PersonalAccident.png',
   },
   'PERSONALPLATINUM': {
-    'name': 'Heirs Personal Accident (Platinum)',
+    'name': 'HEIRS Personal Accident (Platinum)',
     'description': 'Premium personal accident protection with the highest available benefit level.',
     'image': 'personal_accident_platinum.png',
     'productIcon': 'PersonalAccident.png',
@@ -409,21 +408,21 @@ Map<String, Map<String, dynamic>> MotorPolicy = {
     'productIcon': 'comprehensive_motor_icon.png',
   },
   'HEIRS70k': {
-    'name': 'Heirs Motor Flexi 70K',
+    'name': 'HEIRS Motor Flexi 70K',
     'description':
         'Flexible motor protection offered at the 70K premium level.',
     'image': 'motor_flexi_70k.png',
     'productIcon': 'motor_flexi_70k_icon.png',
   },
   'HEIRS35k': {
-    'name': 'Heirs Motor Flexi 35K',
+    'name': 'HEIRS Motor Flexi 35K',
     'description':
         'Flexible motor protection offered at the 35K premium level.',
     'image': 'motor_flexi_35k.png',
     'productIcon': 'motor_flexi_35k_icon.png',
   },
   'HEIRS25k': {
-    'name': 'Heirs Motor Flexi 25K',
+    'name': 'HEIRS Motor Flexi 25K',
     'description': 'Accessible flexible motor protection offered at the 25K premium level.',
     'image': 'motor_flexi_25k.png',
     'productIcon': 'motor_flexi_25k_icon.png',
@@ -1007,6 +1006,30 @@ enum SEGMENTS {
 
   const SEGMENTS(this.value);
 }
+enum ClaimStatus {
+  rejected('Rejected'),
+  rejectionConfirmed('Rejection Confirmed'),
+  accepted('Accepted'),
+  submitted('Submitted'),
+  pending('Pending'),
+  premiumPaid('Premium Paid'),
+  withdrawn('Withdrawn'),
+  memoCreated('Memo Created'),
+  memoAccepted('Memo Accepted'),
+  memoRejected('Memo Rejected'),
+  all('All'),
+  voucherRejected('Voucher Rejected'),
+  memoApproval('Memo Approval'),
+  cxPending('CX Pending'),
+  cxApproved('CX Approved');
+
+  final String value;
+
+  const ClaimStatus(this.value);
+}
+
+
+
 
 final List<String> segmentValues =
     SEGMENTS.values.map((segment) => segment.value).toList();
@@ -1014,3 +1037,39 @@ final List<String> segmentValues =
 final List<Map<String, String>> segmentDropdownItems = segmentValues
     .map((segment) => {'value': segment, 'label': segment})
     .toList();
+
+    enum CLAIM_TYPE {
+    POLICY_CANCELLATION('Policy Cancellation'),
+    SURRENDER_POLICY('Surrender'),
+    POLICY_WITHDRAWAL('Policy Withdrawal'),
+    LOAN_REQUEST('Policy Loan'),
+    DEATH('Death'),
+    POLICY_MATURITY('Policy Maturity'),
+    PARTIAL_MATURITY('Partial Maturity');
+      final String value;
+
+  const CLAIM_TYPE(this.value);
+}
+
+ enum CLAIM_RESPONSIBILITY {
+    US('Us'),
+    OTHERS('Others'),
+    SHARED('Shared');
+    final String value;
+  const CLAIM_RESPONSIBILITY(this.value);
+
+}
+
+ enum CLAIMANT_TYPE {
+    INSURED('Insured'),
+    THIRD_PARTY('Third Party'),
+    BENEFICIARY('Beneficiary');
+      final String value;
+  const CLAIMANT_TYPE(this.value);
+}   
+
+ enum PROVIDER_TYPE {
+    CUSTOMER('Customer');
+        final String value;
+  const PROVIDER_TYPE(this.value);
+}

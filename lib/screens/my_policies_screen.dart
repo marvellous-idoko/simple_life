@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:simple_life/Bloc__state/general_bloc.dart';
+import 'package:simple_life/app_routes.dart';
 import 'package:simple_life/colors/app_colors.dart';
+import 'package:simple_life/utils/utils.dart';
 
 class MyPoliciesScreen extends StatefulWidget {
   const MyPoliciesScreen({super.key});
@@ -113,6 +116,7 @@ class _MyPoliciesScreenState extends State<MyPoliciesScreen> {
                       const SliverToBoxAdapter(child: SizedBox(height: 20)),
                       PinnedHeaderSliver(
                         //   pinned: true,
+                        //   pinned: true
                         // delegate: _StickyFiltersDelegate(
                         child: ColoredBox(
                           color: _pageColor,
@@ -756,7 +760,7 @@ class _PolicyListItem extends StatelessWidget {
               SizedBox(
                 height: 34,
                 child: FilledButton(
-                  onPressed: () {},
+                  onPressed: () => _onViewPressed(context, policy),
                   style: FilledButton.styleFrom(
                     backgroundColor: _MyPoliciesScreenState._brandRed,
                     foregroundColor: Colors.white,
@@ -776,6 +780,22 @@ class _PolicyListItem extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void _onViewPressed(BuildContext context, Map<String, dynamic> policy) async {
+    final message = context.read<GeneralBloc>().state.message;
+    message['currentlyViewedPolicy'] = policy;
+    print("Original policy");
+
+    print(policy);
+    await saveMessage(context, message);
+    if (lifePolicies.contains(policy['policyName'])) {
+      context.push(AppRoutes.lifePolicyDetails);
+    } else if (motorPolicies.contains(policy['policyName'])) {
+      context.push(AppRoutes.motorPolicyDetails);
+    } else {
+      context.push(AppRoutes.generalPolicyDetails);
+    }
   }
 }
 

@@ -79,13 +79,17 @@ import 'package:openapi/src/model/get3rd_party_quote_options200_response.dart';
 import 'package:openapi/src/model/get3rd_party_quote_options200_response_premium.dart';
 import 'package:openapi/src/model/get_business_protect_quote200_response.dart';
 import 'package:openapi/src/model/get_cargo_from_marine_cargo_document200_response.dart';
+import 'package:openapi/src/model/get_claimants200_response_inner.dart';
 import 'package:openapi/src/model/get_house_from_home_protect_plus_document200_response.dart';
+import 'package:openapi/src/model/get_legacy_claim_status200_response.dart';
 import 'package:openapi/src/model/get_lgas200_response_inner.dart';
 import 'package:openapi/src/model/get_logged_in_user200_response.dart';
 import 'package:openapi/src/model/get_motor_from3rd_party_document200_response.dart';
 import 'package:openapi/src/model/get_motor_installments200_response.dart';
 import 'package:openapi/src/model/get_owner_by_id200_response.dart';
 import 'package:openapi/src/model/get_payment_status200_response.dart';
+import 'package:openapi/src/model/get_paystack_key200_response.dart';
+import 'package:openapi/src/model/get_policy_premiums200_response_inner.dart';
 import 'package:openapi/src/model/get_renter_by_id200_response.dart';
 import 'package:openapi/src/model/get_save_premium_quote200_response.dart';
 import 'package:openapi/src/model/guarantor.dart';
@@ -117,11 +121,11 @@ import 'package:openapi/src/model/partner_policy_submission.dart';
 import 'package:openapi/src/model/partner_policy_submission_beneficiary_inner.dart';
 import 'package:openapi/src/model/partner_type.dart';
 import 'package:openapi/src/model/pay_entry.dart';
-import 'package:openapi/src/model/pay_for_tenant_protect_plus_document200_response.dart';
 import 'package:openapi/src/model/payment_initialization_response.dart';
 import 'package:openapi/src/model/paystack_event.dart';
 import 'package:openapi/src/model/paystack_mandate.dart';
 import 'package:openapi/src/model/policy_info.dart';
+import 'package:openapi/src/model/policy_premium_due.dart';
 import 'package:openapi/src/model/policy_premium_summary.dart';
 import 'package:openapi/src/model/pre_loss_comment.dart';
 import 'package:openapi/src/model/pre_loss_photo_link.dart';
@@ -133,8 +137,11 @@ import 'package:openapi/src/model/problem_detail.dart';
 import 'package:openapi/src/model/property_damage.dart';
 import 'package:openapi/src/model/proposal_info.dart';
 import 'package:openapi/src/model/rating.dart';
+import 'package:openapi/src/model/register_life_claim_request.dart';
+import 'package:openapi/src/model/register_paystack_payment_request.dart';
 import 'package:openapi/src/model/register_user_without_password_request.dart';
 import 'package:openapi/src/model/remita_mandate.dart';
+import 'package:openapi/src/model/remove_claimant_request.dart';
 import 'package:openapi/src/model/rent.dart';
 import 'package:openapi/src/model/renter_particulars.dart';
 import 'package:openapi/src/model/reset_otp_request.dart';
@@ -150,6 +157,7 @@ import 'package:openapi/src/model/term_assurance.dart';
 import 'package:openapi/src/model/travel_premium.dart';
 import 'package:openapi/src/model/uba_branch.dart';
 import 'package:openapi/src/model/uba_staff_referrer.dart';
+import 'package:openapi/src/model/update_claim_status_request.dart';
 import 'package:openapi/src/model/update_customer_request.dart';
 import 'package:openapi/src/model/upload.dart';
 import 'package:openapi/src/model/validate_otp_request.dart';
@@ -193,8 +201,8 @@ part 'serializers.g.dart';
   CargoParticulars,$CargoParticulars,
   CartItem,
   ClaimInfo,
-  ClaimNotice,
-  Claimant,
+  ClaimNotice,$ClaimNotice,
+  Claimant,$Claimant,
   ClaimantCost,
   ClaimantDetailsInner,
   CommissionRate,
@@ -223,13 +231,17 @@ part 'serializers.g.dart';
   Get3rdPartyQuoteOptions200ResponsePremium,
   GetBusinessProtectQuote200Response,
   GetCargoFromMarineCargoDocument200Response,
+  GetClaimants200ResponseInner,
   GetHouseFromHomeProtectPlusDocument200Response,
+  GetLegacyClaimStatus200Response,
   GetLgas200ResponseInner,
   GetLoggedInUser200Response,
   GetMotorFrom3rdPartyDocument200Response,
   GetMotorInstallments200Response,
   GetOwnerById200Response,
   GetPaymentStatus200Response,
+  GetPaystackKey200Response,
+  GetPolicyPremiums200ResponseInner,
   GetRenterById200Response,
   GetSavePremiumQuote200Response,
   Guarantor,
@@ -261,11 +273,11 @@ part 'serializers.g.dart';
   PartnerPolicySubmissionBeneficiaryInner,
   PartnerType,
   PayEntry,
-  PayForTenantProtectPlusDocument200Response,
   PaymentInitializationResponse,
   PaystackEvent,
   PaystackMandate,
   PolicyInfo,
+  PolicyPremiumDue,
   PolicyPremiumSummary,
   PreLossComment,
   PreLossPhotoLink,
@@ -277,8 +289,11 @@ part 'serializers.g.dart';
   PropertyDamage,
   ProposalInfo,
   Rating,
+  RegisterLifeClaimRequest,
+  RegisterPaystackPaymentRequest,
   RegisterUserWithoutPasswordRequest,
   RemitaMandate,
+  RemoveClaimantRequest,
   Rent,
   RenterParticulars,$RenterParticulars,
   ResetOtpRequest,
@@ -294,6 +309,7 @@ part 'serializers.g.dart';
   TravelPremium,
   UBABranch,
   UBAStaffReferrer,
+  UpdateClaimStatusRequest,
   UpdateCustomerRequest,
   Upload,$Upload,
   ValidateOTPRequest,
@@ -301,44 +317,20 @@ part 'serializers.g.dart';
 ])
 Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(num)]),
-        () => ListBuilder<num>(),
-      )
-      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Rider)]),
         () => ListBuilder<Rider>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(GetBusinessProtectQuote200Response)]),
-        () => ListBuilder<GetBusinessProtectQuote200Response>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(Beneficiary)]),
-        () => ListBuilder<Beneficiary>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(AllocationsAllocationInner)]),
-        () => ListBuilder<AllocationsAllocationInner>(),
+        const FullType(BuiltList, [FullType(PolicyPremiumDue)]),
+        () => ListBuilder<PolicyPremiumDue>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(HouseItem)]),
         () => ListBuilder<HouseItem>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(DocumentInterestsInner)]),
-        () => ListBuilder<DocumentInterestsInner>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType.nullable(JsonObject)]),
-        () => ListBuilder<JsonObject>(),
-      )
-      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(MotorDocumentMotorsInner)]),
         () => ListBuilder<MotorDocumentMotorsInner>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(Customer)]),
-        () => ListBuilder<Customer>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ClaimantDetailsInner)]),
@@ -357,6 +349,50 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<GetLgas200ResponseInner>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(GetClaimants200ResponseInner)]),
+        () => ListBuilder<GetClaimants200ResponseInner>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(CargoDocumentCargoesInner)]),
+        () => ListBuilder<CargoDocumentCargoesInner>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(num)]),
+        () => ListBuilder<num>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(GetBusinessProtectQuote200Response)]),
+        () => ListBuilder<GetBusinessProtectQuote200Response>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(Beneficiary)]),
+        () => ListBuilder<Beneficiary>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(AllocationsAllocationInner)]),
+        () => ListBuilder<AllocationsAllocationInner>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(JsonObject)]),
+        () => ListBuilder<JsonObject>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(DocumentInterestsInner)]),
+        () => ListBuilder<DocumentInterestsInner>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType.nullable(JsonObject)]),
+        () => ListBuilder<JsonObject>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(GetPolicyPremiums200ResponseInner)]),
+        () => ListBuilder<GetPolicyPremiums200ResponseInner>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(Customer)]),
+        () => ListBuilder<Customer>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(PartnerPolicySubmissionBeneficiaryInner)]),
         () => ListBuilder<PartnerPolicySubmissionBeneficiaryInner>(),
       )
@@ -373,14 +409,16 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<PolicyInfo>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(CargoDocumentCargoesInner)]),
-        () => ListBuilder<CargoDocumentCargoesInner>(),
-      )
-      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(String)]),
         () => ListBuilder<String>(),
       )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ClaimNotice)]),
+        () => ListBuilder<ClaimNotice>(),
+      )
       ..add(CargoParticulars.serializer)
+      ..add(ClaimNotice.serializer)
+      ..add(Claimant.serializer)
       ..add(CustomerPersonal.serializer)
       ..add(DeathCover.serializer)
       ..add(IndividualProtectionDocument.serializer)

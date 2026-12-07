@@ -3,7 +3,7 @@ import 'package:openapi/openapi.dart';
 
 // tests for ClaimNotice
 void main() {
-  final instance = ClaimNoticeBuilder();
+  //final instance = ClaimNoticeBuilder();
   // TODO add properties to the builder and call build()
 
   group(ClaimNotice, () {

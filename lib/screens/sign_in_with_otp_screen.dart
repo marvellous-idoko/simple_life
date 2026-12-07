@@ -139,9 +139,16 @@ class _SignInWithOtpScreenState extends State<SignInWithOtpScreen> {
 
     try {
       final token = await GeneralRepository().validateOtp(_identity, _otp);
-      if (token == null) throw StateError('The OTP could not be verified.');
+      final state = context.read<GeneralBloc>().state;
+      if (token == null) {
+        throw Exception('Unable to verify your password');
+      }
 
-      await AuthStorageService().saveToken(
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Password verified')));
+
+      AuthStorageService().saveToken(
         jsonEncode({
           'token': token.token,
           'expiry': token.expiry,
@@ -150,54 +157,24 @@ class _SignInWithOtpScreenState extends State<SignInWithOtpScreen> {
         }),
       );
 
-      if (!mounted) return;
-      final blocState = context.read<GeneralBloc>().state;
-      final user = await GeneralRepository().getLoggedInUser();
-      if (user != null) {
-        blocState.message['user'] = {
-          'userId': user.userId,
-          'name': user.name,
-          'email': user.email,
-          'phone': user.phone,
+      if (await isExpired('user')) {
+        var cUser = await GeneralRepository().getLoggedInUser();
+        state.message['user'] = {
+          "userId": cUser!.userId!,
+          "name": cUser!.name!,
+          "email": cUser.email!,
+          "phone": cUser.phone!,
         };
-        blocState.message['userLastUpdated'] = DateTime.now().toIso8601String();
-      }
-
-      if (!mounted) return;
-      final lUpdated = Map<String, dynamic>.from(blocState.message);
-      context.read<GeneralBloc>().add(UpdateGeneralMessage(lUpdated));
-      await GeneralStorageService().saveMessage(lUpdated);
-      final state = context.read<GeneralBloc>().state;
-
-
-      // if (await isExpired('user')) {
-      //   var cUser = await GeneralRepository().getLoggedInUser();
-      //   state.message['user'] = {
-      //     "userId": cUser!.userId!,
-      //     "name": cUser!.name!,
-      //     "email": cUser.email!,
-      //     "phone": cUser.phone!,
-      //   };
-      //   if (state.message['user'] == null) {
-      //     throw Exception('Unable to get user');
-      //   } else {
-      //     state.message['userLastUpdated'] = DateTime.now().toIso8601String();
-      //   }
-      // }
-      print(
-        'g110 ${state.message['profile']?['customer']?['selectedProfile'] == null}',
-      );
-
-      if (state.message['profile']?['customer']?['selectedProfile'] == null) {
-        var isSelected = checkIfUserHasSelectedProfile();
-        if (isSelected == true) {
-          state.message['profile'] = loadSelectedProfile();
+        if (state.message['user'] == null) {
+          throw Exception('Unable to get user');
         } else {
-          context.push(AppRoutes.selectProfile);
+          state.message['userLastUpdated'] = DateTime.now().toIso8601String();
         }
       }
-      if (await isExpired('policies')) {
-        print('state.message 105');
+
+      // if (await isExpired('policies')) {
+
+      if (state.message['policies'] == null) {
         var cPolicies = await GeneralRepository().getPolicies();
         if (cPolicies == null) {
           throw Exception('Unable to get policies');
@@ -220,6 +197,8 @@ class _SignInWithOtpScreenState extends State<SignInWithOtpScreen> {
               'company': policy.company,
               // 'currency': policy.currency,
               "exchangeRate": policy.exchangeRate,
+              'customerId': policy.customerId,
+              'classId': policy.classId,
             });
           }
           state.message['policies'] = tempPolicies;
@@ -227,9 +206,10 @@ class _SignInWithOtpScreenState extends State<SignInWithOtpScreen> {
               .toIso8601String();
         }
       }
-
       final updated = {...state.message, 'policies': state.message['policies']};
-      context.read<GeneralBloc>().add(UpdateGeneralMessage(updated));
+      if (!mounted) return;
+      await saveMessage(context, updated);
+      if (!mounted) return;
       if (lifePolicies.contains(state.message['policy']?['type'])) {
         createLifePolicyDocument(context);
       } else if (motorPolicies.contains(state.message['policy']?['type'])) {
@@ -249,7 +229,18 @@ class _SignInWithOtpScreenState extends State<SignInWithOtpScreen> {
       )) {
         createPersonalAccidentDocument(context);
       } else {
-        context.pushReplacement(AppRoutes.home);
+        if (state.message['profile']?['customer']?['selectedProfile'] == null) {
+          var isSelected = checkIfUserHasSelectedProfile();
+          if (isSelected == true) {
+            state.message['profile'] = loadSelectedProfile();
+          } else {
+            state.message['isFromlogin'] = true;
+            await saveMessage(context, state.message);
+            context.push(AppRoutes.selectProfile);
+          }
+        } else {
+          context.pushReplacement(AppRoutes.home);
+        }
       }
     } catch (_) {
       if (!mounted) return;
@@ -413,20 +404,23 @@ class _SignInWithOtpScreenState extends State<SignInWithOtpScreen> {
                                         vertical: 12,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.primary
-                                            .withValues(alpha: 0.08),
+                                        color: AppColors.primary.withValues(
+                                          alpha: 0.08,
+                                        ),
                                         borderRadius: BorderRadius.circular(12),
                                         border: Border.all(
-                                          color: AppColors.primary
-                                              .withValues(alpha: 0.22),
+                                          color: AppColors.primary.withValues(
+                                            alpha: 0.22,
+                                          ),
                                         ),
                                       ),
                                       child: Row(
                                         children: [
                                           Icon(
                                             Icons.error_outline_rounded,
-                                            color: AppColors.primary
-                                                .withValues(alpha: 0.9),
+                                            color: AppColors.primary.withValues(
+                                              alpha: 0.9,
+                                            ),
                                             size: 20,
                                           ),
                                           const SizedBox(width: 10),
@@ -484,7 +478,12 @@ class _SignInWithOtpScreenState extends State<SignInWithOtpScreen> {
                             ),
                             const SizedBox(height: 28),
                             Container(
-                              padding: const EdgeInsets.fromLTRB(16, 22, 16, 20),
+                              padding: const EdgeInsets.fromLTRB(
+                                16,
+                                22,
+                                16,
+                                20,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(20),
@@ -501,9 +500,11 @@ class _SignInWithOtpScreenState extends State<SignInWithOtpScreen> {
                                 children: [
                                   Row(
                                     children: [
-                                      for (var index = 0;
-                                          index < _otpLength;
-                                          index++) ...[
+                                      for (
+                                        var index = 0;
+                                        index < _otpLength;
+                                        index++
+                                      ) ...[
                                         if (index > 0) const SizedBox(width: 8),
                                         Expanded(
                                           child: _OtpDigitField(

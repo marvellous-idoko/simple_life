@@ -5,6 +5,8 @@ import 'package:simple_life/Bloc__state/general_bloc.dart';
 import 'package:simple_life/app_constants.dart/app_constants.dart';
 import 'package:simple_life/app_routes.dart';
 import 'package:simple_life/colors/app_colors.dart';
+import 'package:simple_life/screens/register_general_protection_screen.dart'
+    show BuildingItem;
 import 'package:simple_life/utils/utils.dart';
 import 'package:simple_life/widgets/policy_details_card.dart';
 import 'package:uuid/uuid.dart';
@@ -73,6 +75,33 @@ class GeneralPolicySummary extends StatefulWidget {
     );
     return '₦$formatted';
   }
+
+  static bool _hasDisplayValue(dynamic value) {
+    final text = value?.toString().trim() ?? '';
+    return text.isNotEmpty && text != 'null';
+  }
+
+  static String _buildingMaterialLabel(dynamic value) {
+    const labels = {
+      'concrete': 'Concrete',
+      'clay': 'Clay',
+      'wood': 'Wood',
+    };
+    final key = _text(value, fallback: '').toLowerCase();
+    return labels[key] ?? _text(value);
+  }
+
+  static String _buildingTypeLabel(dynamic value) {
+    const labels = {
+      'bungalow': 'Bungalow',
+      'duplex': 'Duplex',
+      'warehouse': 'Warehouse',
+      'multiStorey': 'Multi-storey',
+      'flat': 'Flat',
+    };
+    final key = _text(value, fallback: '');
+    return labels[key] ?? _text(value);
+  }
 }
 
 class _GeneralPolicySummaryState extends State<GeneralPolicySummary> {
@@ -90,8 +119,92 @@ class _GeneralPolicySummaryState extends State<GeneralPolicySummary> {
     );
   }
 
+  List<PolicyDetailItem> _buildingDetailItems() {
+    final policyType = message['policy']?['type']?.toString() ?? '';
+    final isBuildingPolicy = [
+      ...HomeOwnerPolicies,
+      ...TenantProtectPolicies,
+      ...BusinessProtectPolicies,
+    ].contains(policyType);
+    if (!isBuildingPolicy) return [];
+
+    final building = GeneralPolicySummary._asMap(message['policy']?['building']);
+    final quote = GeneralPolicySummary._asMap(message['policy']?['quote']);
+    final details = <PolicyDetailItem>[];
+
+    if (HomeOwnerPolicies.contains(policyType)) {
+      if (GeneralPolicySummary._hasDisplayValue(quote['buildingValue'])) {
+        details.add(
+          PolicyDetailItem(
+            label: 'Building value',
+            value: GeneralPolicySummary._money(quote['buildingValue']),
+          ),
+        );
+      }
+      if (GeneralPolicySummary._hasDisplayValue(quote['stationaryValue'])) {
+        details.add(
+          PolicyDetailItem(
+            label: 'Stationary items cover',
+            value: GeneralPolicySummary._money(quote['stationaryValue']),
+          ),
+        );
+      }
+      if (GeneralPolicySummary._hasDisplayValue(quote['mobileValue'])) {
+        details.add(
+          PolicyDetailItem(
+            label: 'Mobile items cover',
+            value: GeneralPolicySummary._money(quote['mobileValue']),
+          ),
+        );
+      }
+      if (GeneralPolicySummary._hasDisplayValue(building['buildingMaterial'])) {
+        details.add(
+          PolicyDetailItem(
+            label: 'Building material',
+            value: GeneralPolicySummary._buildingMaterialLabel(
+              building['buildingMaterial'],
+            ),
+          ),
+        );
+      }
+      if (GeneralPolicySummary._hasDisplayValue(building['buildingType'])) {
+        details.add(
+          PolicyDetailItem(
+            label: 'Building type',
+            value: GeneralPolicySummary._buildingTypeLabel(
+              building['buildingType'],
+            ),
+          ),
+        );
+      }
+    }
+
+    if (BusinessProtectPolicies.contains(policyType) &&
+        GeneralPolicySummary._hasDisplayValue(quote['category'])) {
+      details.add(
+        PolicyDetailItem(
+          label: 'Business category',
+          value: GeneralPolicySummary._text(quote['category']),
+        ),
+      );
+    }
+
+    if (GeneralPolicySummary._hasDisplayValue(building['address'])) {
+      details.add(
+        PolicyDetailItem(
+          label: 'Building address',
+          value: GeneralPolicySummary._text(building['address']),
+        ),
+      );
+    }
+
+    return details;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final insuredItems = parseInsuredItems(message['policy']?['insuredItems']);
+    final buildingDetails = _buildingDetailItems();
 
     return Scaffold(
       backgroundColor: GeneralPolicySummary._pageColor,
@@ -123,32 +236,34 @@ class _GeneralPolicySummaryState extends State<GeneralPolicySummary> {
                             PolicyDetailItem(
                               label: 'Duration',
                               value: GeneralPolicySummary._duration(
-                                message['policy']['quote']['term'],
+                                1
                               ),
                             ),
                             PolicyDetailItem(
                               label: 'Payment Frequency',
                               value: GeneralPolicySummary._frequency(
-                                message['policy']['quote']['frequency'],
+                                'annual'
                               ),
                             ),
-
                             PolicyDetailItem(
                               label: 'Premium',
                               value: GeneralPolicySummary._money(
-                                message['policy']['quote']['contribution'],
-                              ),
-                            ),
-                            PolicyDetailItem(
-                              label: 'Sum Assured',
-                              value: GeneralPolicySummary._money(
-                                message['policy']['quote']['sumAssured'],
+                                message['policy']?['quote']['premium'],
                               ),
                             ),
                           ],
                           total: total,
                         ),
-                       ],
+                        if (buildingDetails.isNotEmpty)
+                          PolicyDetailsCard(
+                            backgroundColor: AppColors.ligthBg,
+                            textColor: AppColors.textColor,
+                            title: 'Building details',
+                            details: buildingDetails,
+                          ),
+                        if (insuredItems.isNotEmpty)
+                          _DeclaredInsuredItemsSection(items: insuredItems),
+                      ],
                     ),
                   ),
                 ),
@@ -290,7 +405,7 @@ class _GeneralPolicySummaryState extends State<GeneralPolicySummary> {
       print(message);
       await payWithPaystack(
         context,
-        message['policy']['document']['id'],
+        message['policy']['document']?['id'] ?? message['policy']['document']?['documentId'],
         message['policy']['payId'],
         message['policy']['paymentCode'],
         message['policy']['type'],
@@ -446,6 +561,84 @@ class _FlutterwaveMark extends StatelessWidget {
                 border: Border.all(color: const Color(0xFF65BFA5), width: 2),
                 borderRadius: BorderRadius.circular(10),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DeclaredInsuredItemsSection extends StatelessWidget {
+  const _DeclaredInsuredItemsSection({required this.items});
+
+  final List<BuildingItem> items;
+
+  static const _mutedColor = AppColors.mutedColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 8),
+          const Text(
+            'Declared items',
+            style: TextStyle(
+              color: GeneralPolicySummary._textColor,
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.2,
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (var index = 0; index < items.length; index++) ...[
+            _DeclaredInsuredItemRow(item: items[index]),
+            if (index != items.length - 1) const SizedBox(height: 10),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DeclaredInsuredItemRow extends StatelessWidget {
+  const _DeclaredInsuredItemRow({required this.item});
+
+  final BuildingItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(15, 14, 15, 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFFE7E8EC)),
+        borderRadius: BorderRadius.circular(17),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            item.itemName,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: GeneralPolicySummary._textColor,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${item.typeLabel} · Qty ${item.itemsQty} · '
+            '${GeneralPolicySummary._money(item.itemValue)}',
+            style: const TextStyle(
+              color: _DeclaredInsuredItemsSection._mutedColor,
+              fontSize: 13,
+              height: 1.35,
             ),
           ),
         ],

@@ -25,6 +25,8 @@ part 'policy_info.g.dart';
 /// * [company] 
 /// * [underwritingUrl] 
 /// * [exchangeRate] 
+/// * [customerId] 
+/// * [classId] 
 @BuiltValue()
 abstract class PolicyInfo implements Built<PolicyInfo, PolicyInfoBuilder> {
   @BuiltValueField(wireName: r'id')
@@ -68,6 +70,12 @@ abstract class PolicyInfo implements Built<PolicyInfo, PolicyInfoBuilder> {
 
   @BuiltValueField(wireName: r'exchangeRate')
   num? get exchangeRate;
+
+  @BuiltValueField(wireName: r'customerId')
+  num? get customerId;
+
+  @BuiltValueField(wireName: r'classId')
+  num? get classId;
 
   PolicyInfo._();
 
@@ -187,6 +195,20 @@ class _$PolicyInfoSerializer implements PrimitiveSerializer<PolicyInfo> {
       yield r'exchangeRate';
       yield serializers.serialize(
         object.exchangeRate,
+        specifiedType: const FullType(num),
+      );
+    }
+    if (object.customerId != null) {
+      yield r'customerId';
+      yield serializers.serialize(
+        object.customerId,
+        specifiedType: const FullType(num),
+      );
+    }
+    if (object.classId != null) {
+      yield r'classId';
+      yield serializers.serialize(
+        object.classId,
         specifiedType: const FullType(num),
       );
     }
@@ -324,6 +346,22 @@ class _$PolicyInfoSerializer implements PrimitiveSerializer<PolicyInfo> {
           ) as num?;
           if (valueDes == null) continue;
           result.exchangeRate = valueDes;
+          break;
+        case r'customerId':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(num),
+          ) as num?;
+          if (valueDes == null) continue;
+          result.customerId = valueDes;
+          break;
+        case r'classId':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(num),
+          ) as num?;
+          if (valueDes == null) continue;
+          result.classId = valueDes;
           break;
         default:
           unhandled.add(key);

@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:simple_life/app_constants.dart/app_constants.dart';
-import 'package:simple_life/app_routes.dart';
 import 'package:simple_life/colors/app_colors.dart';
 import 'package:simple_life/utils/utils.dart';
-
-import '../Bloc__state/general_bloc.dart';
 
 class LifeProductsScreen extends StatefulWidget {
   const LifeProductsScreen({super.key});
@@ -403,10 +399,11 @@ class _LifeProductCard extends StatelessWidget {
         side: const BorderSide(color: Color(0xFFE9EAED)),
       ),
       child: InkWell(
-        onTap: () => {
-          // context.read<GeneralBloc>
-          goToNextPage(context, product.name, product.code, product.product),
-        },
+        onTap: () => gotoQuotePage(
+          context,
+          product.product,
+          isQuote: false,
+        ),
         borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 14, 12, 13),
@@ -426,7 +423,21 @@ class _LifeProductCard extends StatelessWidget {
                   size: 22,
                 ),
               ),
-              const Spacer(),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Center(
+                    child: Hero(
+                      tag: 'life-product-image-${product.name}',
+                      child: Image.asset(
+                        'assets/images/${product.product['image']}',
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               Text(
                 product.category.label,
                 style: TextStyle(

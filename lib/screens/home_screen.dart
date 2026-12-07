@@ -436,6 +436,7 @@ class _CardLinePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4;
 
+
     final path = Path()
       ..moveTo(size.width * 0.58, -10)
       ..lineTo(size.width * 0.83, size.height * 0.93)

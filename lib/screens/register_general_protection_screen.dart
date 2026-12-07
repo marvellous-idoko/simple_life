@@ -29,16 +29,8 @@ class _RegisterProtecteeScreenState extends State<RegisterProtecteeScreen> {
   static const _fieldBorderColor = AppColors.textColor;
 
   final _formKey = GlobalKey<FormState>();
-  final _registrationController = TextEditingController();
-  final _makeController = TextEditingController();
-  final _modelController = TextEditingController();
-  final _chassisController = TextEditingController();
-  final _engineController = TextEditingController();
-  final _yearController = TextEditingController();
 
   String? _buildingMaterial;
-  String? _type;
-  String? _value;
 
   bool _isSubmitting = false;
   Map<String, dynamic> message = {};
@@ -60,21 +52,12 @@ class _RegisterProtecteeScreenState extends State<RegisterProtecteeScreen> {
     super.initState();
     _buildingAddressController = TextEditingController();
     _buildingValueController = TextEditingController();
-    message = Map<String, dynamic>.from(
-      context.read<GeneralBloc>().state.message,
-    );
+    message = Map<String, dynamic>.from(context.read<GeneralBloc>().state.message);
     final quote = message['policy']?['quote'];
-    print('jjjs jj jdj$quote');
   }
 
   @override
   void dispose() {
-    _registrationController.dispose();
-    _makeController.dispose();
-    _modelController.dispose();
-    _chassisController.dispose();
-    _engineController.dispose();
-    _yearController.dispose();
     _buildingAddressController.dispose();
     super.dispose();
   }
@@ -125,6 +108,16 @@ class _RegisterProtecteeScreenState extends State<RegisterProtecteeScreen> {
           : _category;
     }
     if (!mounted) return;
+    message['policy']['insuredItems'] =
+        _buildingItems.map((e) => e.toMap()).toList();
+    final policyType = message['policy']['type']?.toString() ?? '';
+    message['policy']['building'] = <String, dynamic>{
+      'address': _buildingAddressController.text.trim(),
+      if (HomeOwnerPolicies.contains(policyType)) ...{
+        'buildingType': _buildingType,
+        'buildingMaterial': _buildingMaterial,
+      },
+    };
     try {
       createInsurer({
             'xId': xId,
@@ -146,9 +139,6 @@ class _RegisterProtecteeScreenState extends State<RegisterProtecteeScreen> {
           ?.then((onValue) {
             message['policy']['document'] = {'documentId': const Uuid().v4()};
             message['policy']['insured'] = {'xId': xId};
-            message['policy']['insuredItems'] = _buildingItems
-                .map((e) => e.toMap())
-                .toList();
             saveMessage(context, message);
           })
           .then((onValue) {

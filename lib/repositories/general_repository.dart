@@ -12,6 +12,7 @@ import 'package:built_value/json_object.dart';
 import 'package:simple_life/screens/register_general_protection_screen.dart';
 
 import '../api_proxy.dart';
+import '../interceptors/loading_interceptor.dart';
 
 class GeneralRepository {
   GeneralRepository();
@@ -303,6 +304,70 @@ class GeneralRepository {
     }
   }
 
+  Future<LifeQuote?> getMyHeirsPlusPremiumQuote(
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final response = await ApiClient().api.getMyHeirsPlusPremiumQuote(
+        premium: data['premium'],
+        dob: data['dob'],
+        term: data['term'],
+        frequency: data['frequency'],
+      );
+      return response.data;
+    } catch (error) {
+      print('Error response: ${error}');
+      rethrow;
+    }
+  }
+
+  Future<LifeQuote?> getTriplePayPremiumQuote(Map<String, dynamic> data) async {
+    try {
+      final response = await ApiClient().api.getTriplePayPremiumQuote(
+        premium: data['premium'],
+        dob: data['dob'],
+        term: data['term'],
+        frequency: data['frequency'],
+      );
+      return response.data;
+    } catch (error) {
+      print('Error response: ${error}');
+      rethrow;
+    }
+  }
+
+  Future<LifeQuote?> getHeirs3YearsPremiumQuote(
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final response = await ApiClient().api.getHeirs3YearsPremiumQuote(
+        premium: data['premium'],
+        dob: data['dob'],
+        term: data['term'],
+        frequency: data['frequency'],
+      );
+      return response.data;
+    } catch (error) {
+      print('Error response: ${error}');
+      rethrow;
+    }
+  }
+
+  Future<LifeQuote?> getEndowmentPremiumQuote(Map<String, dynamic> data) async {
+    try {
+      final response = await ApiClient().api.getEndowmentPremiumQuote(
+        premium: data['premium'],
+        dob: data['dob'],
+        term: data['term'],
+        frequency: data['frequency'],
+      );
+      return response.data;
+    } catch (error) {
+      print('Error response: ${error}');
+      rethrow;
+    }
+  }
+
   Future<LifeQuote?> getSurgeryCarePremiumQuote(
     Map<String, dynamic> data,
   ) async {
@@ -439,7 +504,8 @@ class GeneralRepository {
     return AddLifeEntryToCoupleDocumentRequest(
       (builder) => builder
         ..personId = body['personId'].toString()
-        ..sumAssured = body['sumAssured'] as num
+        ..sumAssured = SAVINGS_PRODUCTS_SUM_ASSURED
+        // ..sumAssured = body['sumAssured'] as num
         ..term = body['term'] as num
         ..frequency = DeathCoverFrequencyEnum.valueOf(
           body['frequency'].toString(),
@@ -556,97 +622,102 @@ class GeneralRepository {
     final documentId = data['documentId'].toString();
     final type = data['type']?.toString();
     final api = ApiClient().api;
-
+    print('inin $body');
+    // return ;
+    final deathCover = _buildDeathCover(body);
     final savingsRequest = _buildSavingsEntry(body);
     if (type == SavingsPolicy['HEIRSSAVE']?['name']) {
       return api.createSaveDocument(
         documentId: documentId,
         addLifeEntryToCoupleDocumentRequest: savingsRequest,
       );
-    }
-    if (type == SavingsPolicy['HEIRSCOUPLE']?['name']) {
+    } else if (type == SavingsPolicy['HEIRSCOUPLE']?['name']) {
       return api.createCoupleDocument(
         documentId: documentId,
         addLifeEntryToCoupleDocumentRequest: savingsRequest,
       );
-    }
-    if (type == SavingsPolicy['HEIRSSALARY']?['name']) {
+    } else if (type == SavingsPolicy['HEIRSSALARY']?['name']) {
       return api.createSalaryDocument(
         documentId: documentId,
         addLifeEntryToCoupleDocumentRequest: savingsRequest,
       );
-    }
-    if (type == SavingsPolicy['HEIRSENTREPRENUER']?['name']) {
+    } else if (type == SavingsPolicy['HEIRSENTREPRENUER']?['name']) {
       return api.createEntrepreneurDocument(
         documentId: documentId,
         addLifeEntryToCoupleDocumentRequest: savingsRequest,
       );
-    }
-    if (type == SavingsPolicy['MYHEIRS']?['name']) {
+    } else if (type == SavingsPolicy['MYHEIRS']?['name']) {
       return api.createMyHeirsDocument(
         documentId: documentId,
         addLifeEntryToCoupleDocumentRequest: savingsRequest,
       );
-    }
-    if (type == SavingsPolicy['HEIRSSAVEEXTRA']?['name']) {
+    } else if (type == SavingsPolicy['HEIRSSAVEEXTRA']?['name']) {
       return api.createSaveExtraDocument(
         documentId: documentId,
         addLifeEntryToCoupleDocumentRequest: savingsRequest,
       );
-    }
-
-    final deathCover = _buildDeathCover(body);
-
-    if (type == ProtectionPolicy['HEIRSTERM']!['name']) {
+    } else if (type == ProtectionPolicy['HEIRSTERM']!['name']) {
       return api.createTermAssuranceDocument(
         documentId: documentId,
         deathCover: deathCover,
       );
-    }
-    if (type == ProtectionPolicy['HEIRSSMART']!['name']) {
+    } else if (type == ProtectionPolicy['HEIRSSMART']!['name']) {
       return api.createSmartSchoolDocument(
         documentId: documentId,
         deathCover: deathCover,
       );
-    }
-    if (type == ProtectionPolicy['HOSPITALBASIC']!['name']) {
+    } else if (type == ProtectionPolicy['HOSPITALBASIC']!['name']) {
       return api.createHospitalCashBasicDocument(
         documentId: documentId,
         deathCover: deathCover,
       );
-    }
-    if (type == ProtectionPolicy['HOSPITALINTERMEDIATE']!['name']) {
+    } else if (type == ProtectionPolicy['HOSPITALINTERMEDIATE']!['name']) {
       return api.createHospitalCashIntermediateDocument(
         documentId: documentId,
         deathCover: deathCover,
       );
-    }
-    if (type == ProtectionPolicy['HOSPITALADVANCE']!['name']) {
+    } else if (type == ProtectionPolicy['HOSPITALADVANCE']!['name']) {
       return api.createHospitalCashAdvanceDocument(
         documentId: documentId,
         deathCover: deathCover,
       );
-    }
-    if (type == ProtectionPolicy['HEIRSKEYMAN']!['name']) {
+    } else if (type == ProtectionPolicy['HEIRSKEYMAN']!['name']) {
       return api.createKeymanDocument(
         documentId: documentId,
         deathCover: deathCover,
       );
-    }
-    if (type == ProtectionPolicy['HEIRSCREDITLIFE']!['name']) {
+    } else if (type == ProtectionPolicy['HEIRSCREDITLIFE']!['name']) {
       return api.createCreditLifeDocument(
         documentId: documentId,
         deathCover: deathCover,
       );
-    }
-    if (type == ProtectionPolicy['HEIRSWHOLELIFE']!['name']) {
+    } else if (type == ProtectionPolicy['HEIRSWHOLELIFE']!['name']) {
       return api.createWholeLifeDocument(
         documentId: documentId,
         deathCover: deathCover,
       );
-    }
-    if (type == ProtectionPolicy['HEIRSWHOLELIFELIMITED']!['name']) {
+    } else if (type == ProtectionPolicy['HEIRSWHOLELIFELIMITED']!['name']) {
       return api.createWholeLifeLimitedDocument(
+        documentId: documentId,
+        deathCover: deathCover,
+      );
+    } else if (type == EndowmentPolicy['MYHEIRSPLUS']!['name']) {
+      return api.createMyHeirsPlusDocument(
+        documentId: documentId,
+        deathCover: deathCover,
+      );
+    } else if (type == EndowmentPolicy['HEIRSTRIPLEPAY']!['name']) {
+      return api.createTriplePayDocument(
+        documentId: documentId,
+        deathCover: deathCover,
+      );
+    } else if (type == EndowmentPolicy['HEIRSSECUREPLAN']!['name']) {
+      return api.createHeirs3YearsDocument(
+        documentId: documentId,
+        deathCover: deathCover,
+      );
+    } else if (type == EndowmentPolicy['HEIRSENDOWMENT']!['name']) {
+      return api.createEndowmentDocument(
         documentId: documentId,
         deathCover: deathCover,
       );
@@ -666,92 +737,97 @@ class GeneralRepository {
         documentId: documentId,
         customerId: request,
       );
-    }
-    if (type == SavingsPolicy['HEIRSCOUPLE']?['name']) {
+    } else if (type == SavingsPolicy['HEIRSCOUPLE']?['name']) {
       return api.addCustomerToCoupleDocument(
         documentId: documentId,
         customerId: request,
       );
-    }
-    if (type == SavingsPolicy['HEIRSSALARY']?['name']) {
+    } else if (type == SavingsPolicy['HEIRSSALARY']?['name']) {
       return api.addCustomerToSalaryDocument(
         documentId: documentId,
         customerId: request,
       );
-    }
-    if (type == SavingsPolicy['HEIRSENTREPRENUER']?['name']) {
+    } else if (type == SavingsPolicy['HEIRSENTREPRENUER']?['name']) {
       return api.addCustomerToEntrepreneurDocument(
         documentId: documentId,
         customerId: request,
       );
-    }
-    if (type == SavingsPolicy['MYHEIRS']?['name']) {
+    } else if (type == SavingsPolicy['MYHEIRS']?['name']) {
       return api.addCustomerToMyHeirsDocument(
         documentId: documentId,
         customerId: request,
       );
-    }
-    if (type == SavingsPolicy['HEIRSSAVEEXTRA']?['name']) {
+    } else if (type == SavingsPolicy['HEIRSSAVEEXTRA']?['name']) {
       return api.addCustomerToSaveExtraDocument(
         documentId: documentId,
         customerId: request,
       );
-    }
-    if (type == ProtectionPolicy['HEIRSTERM']!['name']) {
+    } else if (type == ProtectionPolicy['HEIRSTERM']!['name']) {
       return api.addCustomerToTermAssuranceDocument(
         documentId: documentId,
         customerId: request,
       );
-    }
-    if (type == ProtectionPolicy['HEIRSSMART']!['name']) {
+    } else if (type == ProtectionPolicy['HEIRSSMART']!['name']) {
       return api.addCustomerToSmartSchoolDocument(
         documentId: documentId,
         customerId: request,
       );
-    }
-    if (type == ProtectionPolicy['HOSPITALBASIC']!['name']) {
+    } else if (type == ProtectionPolicy['HOSPITALBASIC']!['name']) {
       return api.addCustomerToHospitalCashBasicDocument(
         documentId: documentId,
         customerId: request,
       );
-    }
-    if (type == ProtectionPolicy['HOSPITALINTERMEDIATE']!['name']) {
+    } else if (type == ProtectionPolicy['HOSPITALINTERMEDIATE']!['name']) {
       return api.addCustomerToHospitalCashIntermediateDocument(
         documentId: documentId,
         customerId: request,
       );
-    }
-    if (type == ProtectionPolicy['HOSPITALADVANCE']!['name']) {
+    } else if (type == ProtectionPolicy['HOSPITALADVANCE']!['name']) {
       return api.addCustomerToHospitalCashAdvanceDocument(
         documentId: documentId,
         customerId: request,
       );
-    }
-    if (type == ProtectionPolicy['HEIRSKEYMAN']!['name']) {
+    } else if (type == ProtectionPolicy['HEIRSKEYMAN']!['name']) {
       return api.addCustomerToKeymanDocument(
         documentId: documentId,
         customerId: request,
       );
-    }
-    if (type == ProtectionPolicy['HEIRSCREDITLIFE']!['name']) {
+    } else if (type == ProtectionPolicy['HEIRSCREDITLIFE']!['name']) {
       return api.addCustomerToCreditLifeDocument(
         documentId: documentId,
         customerId: request,
       );
-    }
-    if (type == ProtectionPolicy['HEIRSWHOLELIFE']!['name']) {
+    } else if (type == ProtectionPolicy['HEIRSWHOLELIFE']!['name']) {
       return api.addCustomerToWholeLifeDocument(
         documentId: documentId,
         customerId: request,
       );
-    }
-    if (type == ProtectionPolicy['HEIRSWHOLELIFELIMITED']!['name']) {
+    } else if (type == ProtectionPolicy['HEIRSWHOLELIFELIMITED']!['name']) {
       return api.addCustomerToWholeLifeLimitedDocument(
         documentId: documentId,
         customerId: request,
       );
+    } else if (type == EndowmentPolicy['MYHEIRSPLUS']!['name']) {
+      return api.addCustomerToMyHeirsPlusDocument(
+        documentId: documentId,
+        customerId: request,
+      );
+    } else if (type == EndowmentPolicy['HEIRSTRIPLEPAY']!['name']) {
+      return api.addCustomerToTriplePayDocument(
+        documentId: documentId,
+        customerId: request,
+      );
+    } else if (type == EndowmentPolicy['HEIRSSECUREPLAN']!['name']) {
+      return api.addCustomerToHeirs3YearsDocument(
+        documentId: documentId,
+        customerId: request,
+      );
+    } else if (type == EndowmentPolicy['HEIRSENDOWMENT']!['name']) {
+      return api.addCustomerToEndowmentDocument(
+        documentId: documentId,
+        customerId: request,
+      );
     }
-
     throw UnsupportedError('Unsupported policy type for customer: $type');
   }
 
@@ -806,13 +882,13 @@ class GeneralRepository {
           beneficiaryShare: request,
         );
       }
-      if (policyType == SavingsPolicy['HEIRSSAVEEXTRA']!['name']) {
-        return api.addBeneficiaryShareToSaveExtraDocument(
-          beneficiaryId: beneficiaryId,
-          documentId: documentId,
-          beneficiaryShare: request,
-        );
-      }
+      // if (policyType == SavingsPolicy['HEIRSSAVEEXTRA']!['name']) {
+      //   return api.addBeneficiaryShareToSaveExtraDocument(
+      //     beneficiaryId: beneficiaryId,
+      //     documentId: documentId,
+      //     beneficiaryShare: request,
+      //   );
+      // }
       if (policyType == ProtectionPolicy['HEIRSTERM']!['name']) {
         return api.addBeneficiaryShareToTermAssuranceDocument(
           beneficiaryId: beneficiaryId,
@@ -880,7 +956,9 @@ class GeneralRepository {
       //    'Unsupported policy type for beneficiary share: $policyType',
       //  );
     } on DioException catch (e) {
-      // print(e);
+      print(e);
+      print("Encourage");
+
       debugPrint('URL: ${e.requestOptions.uri}');
       debugPrint('Method: ${e.requestOptions.method}');
       debugPrint('Status: ${e.response?.statusCode}');
@@ -921,20 +999,22 @@ class GeneralRepository {
   //   );
   //   return response.data;
   // }
-  Future<dynamic> payForSaveDocument(Map<String, dynamic> payload) async {
-    try {
-      final response = await ApiClient().api.payForSaveDocument(
-        documentId: payload['documentId'].toString(),
-        payId: payload['payId'].toString(),
-      );
-      return response.data;
-    } on DioException catch (error) {
-      print('Error response: ${error.response?.data}');
-      rethrow;
-    }
-  }
+  // Future<dynamic> payForSaveDocument(Map<String, dynamic> payload) async {
+  //   try {
+  //     final response = await ApiClient().api.payForSaveDocument(
+  //       documentId: payload['documentId'].toString(),
+  //       payId: payload['payId'].toString(),
+  //     );
+  //     return response.data;
+  //   } on DioException catch (error) {
+  //     print('Error response: ${error.response?.data}');
+  //     rethrow;
+  //   }
+  // }
 
-  Future<dynamic> payForDocument(Map<String, dynamic> payload) async {
+  Future<PaymentInitializationResponse?> payForDocument(
+    Map<String, dynamic> payload,
+  ) async {
     final documentId = payload['documentId'].toString();
     final payId = payload['payId'].toString();
     final type = payload['type']?.toString();
@@ -946,44 +1026,190 @@ class GeneralRepository {
           documentId: documentId,
           payId: payId,
         )).data;
-      }
-      else if (type == SavingsPolicy['HEIRSCOUPLE']!['name']) {
+      } else if (type == SavingsPolicy['HEIRSCOUPLE']!['name']) {
         return (await api.payForCoupleDocument(
           documentId: documentId,
           payId: payId,
         )).data;
-      }
-      else if (type == SavingsPolicy['HEIRSSALARY']!['name']) {
+      } else if (type == SavingsPolicy['HEIRSSALARY']!['name']) {
         return (await api.payForSalaryDocument(
           documentId: documentId,
           payId: payId,
         )).data;
-      }
-     else if (type == SavingsPolicy['HEIRSENTREPRENUER']!['name']) {
+      } else if (type == SavingsPolicy['HEIRSENTREPRENUER']!['name']) {
         return (await api.payForEntrepreneurDocument(
           documentId: documentId,
           payId: payId,
         )).data;
-      }
-      else if (type == SavingsPolicy['MYHEIRS']!['name']) {
+      } else if (type == SavingsPolicy['MYHEIRS']!['name']) {
         return (await api.payForMyHeirsDocument(
           documentId: documentId,
           payId: payId,
         )).data;
       }
-      else if (type == SavingsPolicy['HEIRSSAVEEXTRA']!['name']) {
-        return (await api.payForSaveExtraDocument(
+      // else if (type == SavingsPolicy['HEIRSSAVEEXTRA']!['name']) {
+      //   return (await api.payForSaveExtraDocument(
+      //     documentId: documentId,
+      //     payId: payId,
+      //   )).data;
+      // }
+      else if (type == MotorPolicy['HEIRSTHIRDPARTY']!['name']) {
+        return (await api.payFor3rdPartyDocument(
           documentId: documentId,
           payId: payId,
         )).data;
-      }
-      else if (type == MotorPolicy['HEIRSTHIRDPARTY']!['name']) {
-        print("Mkmkmk ${MotorPolicy['HEIRSTHIRDPARTY']!['name']}");
-        print("Mkmkmk${(await api.payFor3rdPartyDocument(
+      } else if (type == MotorPolicy['HEIRSCOMPREHENSIVE']!['name']) {
+        return (await api.payForComprehensiveDocument(
           documentId: documentId,
           payId: payId,
-        ))}");
-        return (await api.payFor3rdPartyDocument(
+        )).data;
+      } else if (type == MotorPolicy['HEIRS70k']!['name']) {
+        return (await api.payForHeirs70kDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == MotorPolicy['HEIRS35k']!['name']) {
+        return (await api.payForHeirs35kDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == MotorPolicy['HEIRS25k']!['name']) {
+        return (await api.payForHeirs25kDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == MotorPolicy['HERMOTOR']!['name']) {
+        return (await api.payForHerMotorDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == PersonalAccidentPolicy['PERSONALBRONZE']!['name']) {
+        return (await api.payForAccidentBronzeDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == PersonalAccidentPolicy['PERSONALSILVER']!['name']) {
+        return (await api.payForAccidentSilverDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == PersonalAccidentPolicy['PERSONALGOLD']!['name']) {
+        return (await api.payForAccidentGoldDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == PersonalAccidentPolicy['PERSONALPLATINUM']!['name']) {
+        return (await api.payForAccidentPlatinumDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == HomeOwnerPolicy['HOMEPROTECT']!['name']) {
+        return (await api.payForHomeProtectDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == HomeOwnerPolicy['HOMEPROTECTPLUS']!['name']) {
+        return (await api.payForHomeProtectPlusDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == TenantPolicy['TENANTPROTECTBRONZE']!['name']) {
+        return (await api.payForTenantProtectBronzeDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == TenantPolicy['TENANTPROTECTSILVER']!['name']) {
+        return (await api.payForTenantProtectSilverDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == TenantPolicy['TENANTPROTECTGOLD']!['name']) {
+        return (await api.payForTenantProtectGoldDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == TenantPolicy['TENANTPROTECTPLUS']!['name']) {
+        return (await api.payForTenantProtectPlusDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == SmePolicy['BUSINESSPROTECT']!['name']) {
+        return (await api.payForBusinessProtectDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == SmePolicy['BUSINESSPROTECTPLUS']!['name']) {
+        return (await api.payForBusinessProtectPlusDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == ProtectionPolicy['HEIRSSURGERY']!['name']) {
+        return (await api.payForSurgeryCareDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == ProtectionPolicy['HEIRSTERM']!['name']) {
+        return (await api.payForTermAssuranceDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == ProtectionPolicy['HEIRSSMART']!['name']) {
+        return (await api.payForSmartSchoolDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == ProtectionPolicy['HOSPITALBASIC']!['name']) {
+        return (await api.payForHospitalCashBasicDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == ProtectionPolicy['HOSPITALINTERMEDIATE']!['name']) {
+        return (await api.payForHospitalCashIntermediateDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == ProtectionPolicy['HOSPITALADVANCE']!['name']) {
+        return (await api.payForHospitalCashAdvanceDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == ProtectionPolicy['HEIRSKEYMAN']!['name']) {
+        return (await api.payForKeymanDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == ProtectionPolicy['HEIRSCREDITLIFE']!['name']) {
+        return (await api.payForCreditLifeDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == ProtectionPolicy['HEIRSWHOLELIFE']!['name']) {
+        return (await api.payForWholeLifeDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == ProtectionPolicy['HEIRSWHOLELIFELIMITED']!['name']) {
+        return (await api.payForWholeLifeLimitedDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == EndowmentPolicy['MYHEIRSPLUS']!['name']) {
+        return (await api.payForMyHeirsPlusDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == EndowmentPolicy['HEIRSTRIPLEPAY']!['name']) {
+        return (await api.payForTriplePayDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == EndowmentPolicy['HEIRSSECUREPLAN']!['name']) {
+        return (await api.payForHeirs3YearsDocument(
+          documentId: documentId,
+          payId: payId,
+        )).data;
+      } else if (type == EndowmentPolicy['HEIRSENDOWMENT']!['name']) {
+        return (await api.payForEndowmentDocument(
           documentId: documentId,
           payId: payId,
         )).data;
@@ -996,9 +1222,7 @@ class GeneralRepository {
     throw UnsupportedError('Unsupported policy type for payment link: $type');
   }
 
-  Future<Response<void>> registerLifePayment(
-    Map<String, dynamic> payload,
-  ) async {
+  Future<Response<void>> registerPayment(Map<String, dynamic> payload) async {
     final documentId = payload['documentId'].toString();
     final payId = payload['payId'].toString();
     final type = payload['type']?.toString();
@@ -1035,35 +1259,210 @@ class GeneralRepository {
         payId: payId,
         payEntry: payEntry,
       );
-    } else if (type == SavingsPolicy['HEIRSSAVEEXTRA']!['name']) {
-      return api.registerSaveExtraPayment(
+    }
+    // else if (type == SavingsPolicy['HEIRSSAVEEXTRA']!['name']) {
+    //   return api.registerSaveExtraPayment(
+    //     documentId: documentId,
+    //     payId: payId,
+    //     payEntry: payEntry,
+    //   );
+    // }
+    else if (type == MotorPolicy['HERMOTOR']!['name']) {
+      return api.registerHerMotorPayment(
         documentId: documentId,
         payId: payId,
         payEntry: payEntry,
       );
-    }  else if(type == MotorPolicy['HEIRSTHIRDPARTY']!['name']){
+    } else if (type == MotorPolicy['HEIRSTHIRDPARTY']!['name']) {
       return api.register3rdPartyPayment(
         documentId: documentId,
         payId: payId,
         payEntry: payEntry,
       );
+    } else if (type == MotorPolicy['HEIRSCOMPREHENSIVE']!['name']) {
+      return api.registerComprehensivePayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == MotorPolicy['HEIRS70k']!['name']) {
+      return api.registerHeirs70kPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == MotorPolicy['HEIRS35k']!['name']) {
+      return api.registerHeirs35kPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == MotorPolicy['HEIRS25k']!['name']) {
+      return api.registerHeirs25kPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == PersonalAccidentPolicy['PERSONALBRONZE']!['name']) {
+      return api.registerAccidentBronzePayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == PersonalAccidentPolicy['PERSONALSILVER']!['name']) {
+      return api.registerAccidentSilverPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == PersonalAccidentPolicy['PERSONALGOLD']!['name']) {
+      return api.registerAccidentGoldPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == PersonalAccidentPolicy['PERSONALPLATINUM']!['name']) {
+      return api.registerAccidentPlatinumPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == HomeOwnerPolicy['HOMEPROTECT']!['name']) {
+      return api.registerHomeProtectPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == HomeOwnerPolicy['HOMEPROTECTPLUS']!['name']) {
+      return api.registerHomeProtectPlusPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == TenantPolicy['TENANTPROTECTBRONZE']!['name']) {
+      return api.registerTenantProtectBronzePayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == TenantPolicy['TENANTPROTECTSILVER']!['name']) {
+      return api.registerTenantProtectSilverPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == TenantPolicy['TENANTPROTECTGOLD']!['name']) {
+      return api.registerTenantProtectGoldPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == TenantPolicy['TENANTPROTECTPLUS']!['name']) {
+      return api.registerTenantProtectPlusPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == SmePolicy['BUSINESSPROTECT']!['name']) {
+      return api.registerBusinessProtectPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == SmePolicy['BUSINESSPROTECTPLUS']!['name']) {
+      return api.registerBusinessProtectPlusPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == ProtectionPolicy['HEIRSTERM']!['name']) {
+      return api.registerTermAssurancePayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == ProtectionPolicy['HEIRSSMART']!['name']) {
+      return api.registerSmartSchoolPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == ProtectionPolicy['HOSPITALBASIC']!['name']) {
+      return api.registerHospitalCashBasicPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == ProtectionPolicy['HOSPITALINTERMEDIATE']!['name']) {
+      return api.registerHospitalCashIntermediatePayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == ProtectionPolicy['HOSPITALADVANCE']!['name']) {
+      return api.registerHospitalCashAdvancePayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == ProtectionPolicy['HEIRSSURGERY']!['name']) {
+      return api.registerSurgeryCarePayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == ProtectionPolicy['HEIRSKEYMAN']!['name']) {
+      return api.registerKeymanPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == ProtectionPolicy['HEIRSCREDITLIFE']!['name']) {
+      return api.registerCreditLifePayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == ProtectionPolicy['HEIRSWHOLELIFE']!['name']) {
+      return api.registerWholeLifePayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == ProtectionPolicy['HEIRSWHOLELIFELIMITED']!['name']) {
+      return api.registerWholeLifeLimitedPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == EndowmentPolicy['MYHEIRSPLUS']!['name']) {
+      return api.registerMyHeirsPlusPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == EndowmentPolicy['HEIRSTRIPLEPAY']!['name']) {
+      return api.registerTriplePayPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == EndowmentPolicy['HEIRSSECUREPLAN']!['name']) {
+      return api.registerHeirs3YearsPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
+    } else if (type == EndowmentPolicy['HEIRSENDOWMENT']!['name']) {
+      return api.registerEndowmentPayment(
+        documentId: documentId,
+        payId: payId,
+        payEntry: payEntry,
+      );
     }
-
     throw UnsupportedError('Unsupported policy type for payment: $type');
   }
 
-  // Future<Response<void>> registerPayment(Map<String, dynamic> payload) async {
-  // final response = await ApiClient().api.registerPayment(
-  //   documentId: payload['documentId'].toString(),
-  //   paymentRequest: PaymentRequest(
-  //     (builder) => builder
-  //       ..method = payload['body']?['method']?.toString()
-  //       ..paymentCode = payload['body']?['paymentCode']?.toString()
-  //       ..referrer = payload['body']?['referrer']?.toString(),
-  //   ),
-  // );
-  // return response;
-  // }
   Future<dynamic> paystackCallback(PaymentData PaymentData) async {
     try {
       final response = await ApiClient().api.paystackCallback(
@@ -1360,6 +1759,78 @@ class GeneralRepository {
       final response = await ApiClient().api.getSaveSumAssuredQuote(
         sumAssured: SAVINGS_PRODUCTS_SUM_ASSURED,
         savings: amount,
+        dob: data['dob'],
+        term: data['term'],
+        frequency: data['frequency'].toString(),
+      );
+      return response.data;
+    } catch (error) {
+      print('Error response: $error');
+      rethrow;
+    }
+  }
+
+  Future<SaveSumAssuredQuote?> getMyHeirsPlusSumAssuredQuote(
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final amount = data['contribution'] ?? data['premium'];
+      final response = await ApiClient().api.getMyHeirsPlusSumAssuredQuote(
+        sumAssured: amount,
+        dob: data['dob'],
+        term: data['term'],
+        frequency: data['frequency'].toString(),
+      );
+      return response.data;
+    } catch (error) {
+      print('Error response: $error');
+      rethrow;
+    }
+  }
+
+  Future<SaveSumAssuredQuote?> getTriplePaySumAssuredQuote(
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final amount = data['contribution'] ?? data['premium'];
+      final response = await ApiClient().api.getTriplePaySumAssuredQuote(
+        sumAssured: amount,
+        dob: data['dob'],
+        term: data['term'],
+        frequency: data['frequency'].toString(),
+      );
+      return response.data;
+    } catch (error) {
+      print('Error response: $error');
+      rethrow;
+    }
+  }
+
+  Future<SaveSumAssuredQuote?> getEndowmentSumAssuredQuote(
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final amount = data['contribution'] ?? data['premium'];
+      final response = await ApiClient().api.getEndowmentSumAssuredQuote(
+        sumAssured: amount,
+        dob: data['dob'],
+        term: data['term'],
+        frequency: data['frequency'].toString(),
+      );
+      return response.data;
+    } catch (error) {
+      print('Error response: $error');
+      rethrow;
+    }
+  }
+
+  Future<SaveSumAssuredQuote?> getHeirs3YearsSumAssuredQuote(
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final amount = data['contribution'] ?? data['premium'];
+      final response = await ApiClient().api.getHeirs3YearsSumAssuredQuote(
+        sumAssured: amount,
         dob: data['dob'],
         term: data['term'],
         frequency: data['frequency'].toString(),
@@ -2427,6 +2898,226 @@ class GeneralRepository {
     } on DioException catch (e) {
       debugPrint('getPaymentStatus: ${e.response?.data}');
       rethrow;
+    }
+  }
+
+  Future<List<PolicyPremiumDue>> getMissedPolicyPremiums({
+    required num eskaPolicyId,
+    required String company,
+  }) async {
+    final response = await ApiClient().api.getPolicyMissedPremiumByEskaPolicyId(
+      eskaPolicyId: eskaPolicyId,
+      company: company,
+    );
+    return response.data?.toList(growable: false) ?? <PolicyPremiumDue>[];
+  }
+
+  Future<List<PolicyPremiumDue>> getUpcomingPolicyPremiums({
+    required num eskaPolicyId,
+    required String company,
+  }) async {
+    final response = await ApiClient().api
+        .getPolicyUpcomingPremiumByEskaPolicyId(
+          eskaPolicyId: eskaPolicyId,
+          company: company,
+        );
+    return response.data?.toList(growable: false) ?? <PolicyPremiumDue>[];
+  }
+
+  Future<List<GetPolicyPremiums200ResponseInner>> getPaidPolicyPremiums(
+    String policyNumber,
+  ) async {
+    final response = await ApiClient().api.getPolicyPremiums(
+      policyNumber: policyNumber,
+    );
+    return response.data?.toList(growable: false) ??
+        <GetPolicyPremiums200ResponseInner>[];
+  }
+
+  static const VAS = 'https://vas.heirsinsurance.com';
+
+  Future<Map<String, dynamic>?> getVANByPolicyNumber(String policyNo) async {
+    try {
+      final dio = Dio()..interceptors.add(LoadingInterceptor());
+      final response = await dio.get(
+        '$VAS/virtualaccount/api/vas/getAccountByPolicy',
+        queryParameters: {'policyNo': policyNo},
+      );
+      return response.data;
+    } catch (e) {
+      print('Error creating post: $e');
+    }
+  }
+
+  Future<GetPaystackKey200Response?> getPaystackKey({required company}) async {
+    try {
+      final response = await ApiClient().api.getPaystackKey(company: company);
+      return response.data;
+    } on DioException catch (e) {
+      rethrow;
+    }
+  }
+
+  registerPaystackPayment(String paystackId, Map<String, dynamic> body) async {
+    try {
+      return await ApiClient().api.registerPaystackPayment(
+        paystackId: paystackId,
+        registerPaystackPaymentRequest: RegisterPaystackPaymentRequest(
+          (b) => b
+            ..payer = body['payer']
+            ..email = body['email']
+            ..policyNumber = body['policyNumber']
+            ..policyName = body['policyName']
+            ..company = body['company']
+            ..method = body['method']
+            ..referrer = body['referrer']
+            ..paymentPortal = body['paymentPortal']
+            ..payId = body['payId']
+            ..paymentCode = body['paymentCode']
+            ..premium = body['premium']
+            ..multiple = body['multiple'],
+        ),
+      );
+    } on DioException catch (e) {
+      debugPrint('registerPaystackPayment: ${e.response?.data}');
+      rethrow;
+    }
+  }
+
+  static paystackProcess(String paystackId, Map<String, dynamic> body) async {
+    try {
+      return await ApiClient().api.paystackProcess(
+        paystackId: paystackId,
+        registerPaystackPaymentRequest: RegisterPaystackPaymentRequest(
+          (b) => b
+            ..payer = body['payer']
+            ..email = body['email']
+            ..policyNumber = body['policyNumber']
+            ..policyName = body['policyName']
+            ..company = body['company']
+            ..method = body['method']
+            ..referrer = body['referrer']
+            ..paymentPortal = body['paymentPortal']
+            ..payId = body['payId']
+            ..paymentCode = body['paymentCode']
+            ..premium = body['premium']
+            ..multiple = body['multiple'],
+        ),
+      );
+    } catch (e) {
+      print(e);
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>?> assynVAN(Map<String, dynamic> payload) async {
+    try {
+      final dio = Dio()..interceptors.add(LoadingInterceptor());
+      final response = await dio.post(
+        '$VAS/virtualaccount/api/vas/createAccount',
+        data: payload,
+      );
+      return response.data;
+    } catch (e) {
+      print('Error creating post: $e');
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getMotorDetails(
+    num policy,
+    num policy2,
+  ) async {
+    final response = await ApiClient().api.getPolicyInterestsByEskaPolicyId(
+      eskaPolicyId: policy,
+      eskaClassId: policy2,
+    );
+    final interests = response.data;
+    if (interests == null) return <Map<String, dynamic>>[];
+    return interests
+        .map((interest) => interest.value)
+        .whereType<Map>()
+        .map((interest) => Map<String, dynamic>.from(interest))
+        .toList(growable: false);
+  }
+
+  Future<GetLegacyClaimStatus200Response?> getLegacyClaimStatus(
+    String policyNumber,
+  ) async {
+    try {
+      final response = await ApiClient().api.getLegacyClaimStatus(
+        policyNumber: policyNumber,
+      );
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<BuiltList<ClaimNotice>?> getAllClaimsPerPolicy(
+    num policyId,
+    String company,
+  ) async {
+    try {
+      final response = await ApiClient().api.getAllClaimsPerPolicy(
+        eskaPolicyId: policyId,
+        company: company,
+      );
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  getSurrenderValue(String policyNumber) async {
+    try {
+      final response = await ApiClient().api.getSurrenderValue(
+        policyNumber: policyNumber,
+      );
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<void> registerLifeClaim({
+    required claimId,
+    required eskaPolicyId,
+    required body,
+  }) async {
+    try {
+      final response = await ApiClient().api.registerLifeClaim(
+        claimId: claimId,
+        eskaPolicyId: eskaPolicyId,
+        registerLifeClaimRequest: RegisterLifeClaimRequest(
+          (b) => b
+            ..description = body['description']
+            ..dateOfIncident = body['dateOfIncident']
+            ..claimId = body['claimId']
+            ..location = body['location']
+            ..causeOfLoss = body['causeOfLoss']
+            ..resultOfLoss = body['resultOfLoss']
+            ..policyNumber = body['policyNumber']
+            ..policyName = body['policyName']
+            ..claimType = body['claimType'],
+        ),
+      );
+      return response.data;
+    } on DioException catch (error, stackTrace) {
+      final statusCode = error.response?.statusCode;
+      final responseData = error.response?.data;
+      debugPrint(
+        'registerLifeClaim failed\n'
+        'Status: $statusCode\n'
+        'Message: ${error.message}\n'
+        'Response: $responseData',
+      );
+      Error.throwWithStackTrace(error, stackTrace);
+    } catch (error, stackTrace) {
+      debugPrint(
+        'registerLifeClaim unexpected error: $error\n'
+        'Stack trace: $stackTrace',
+      );
+      Error.throwWithStackTrace(error, stackTrace);
     }
   }
 }

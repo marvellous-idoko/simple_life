@@ -19,8 +19,8 @@ part 'claimant.g.dart';
 /// * [responsibility] 
 /// * [claimantType] 
 /// * [claimType] 
-@BuiltValue()
-abstract class Claimant implements Built<Claimant, ClaimantBuilder> {
+@BuiltValue(instantiable: false)
+abstract class Claimant  {
   @BuiltValueField(wireName: r'claimantId')
   String? get claimantId;
 
@@ -42,20 +42,13 @@ abstract class Claimant implements Built<Claimant, ClaimantBuilder> {
   ClaimantClaimTypeEnum? get claimType;
   // enum claimTypeEnum {  Material,  Bodily,  Total Loss,  Death,  Others,  Policy Cancellation,  Surrender,  Policy Loan,  Policy Withdrawal,  Policy Maturity,  Partial Maturity,  };
 
-  Claimant._();
-
-  factory Claimant([void updates(ClaimantBuilder b)]) = _$Claimant;
-
-  @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(ClaimantBuilder b) => b;
-
   @BuiltValueSerializer(custom: true)
   static Serializer<Claimant> get serializer => _$ClaimantSerializer();
 }
 
 class _$ClaimantSerializer implements PrimitiveSerializer<Claimant> {
   @override
-  final Iterable<Type> types = const [Claimant, _$Claimant];
+  final Iterable<Type> types = const [Claimant];
 
   @override
   final String wireName = r'Claimant';
@@ -116,6 +109,47 @@ class _$ClaimantSerializer implements PrimitiveSerializer<Claimant> {
     FullType specifiedType = FullType.unspecified,
   }) {
     return _serializeProperties(serializers, object, specifiedType: specifiedType).toList();
+  }
+
+  @override
+  Claimant deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    return serializers.deserialize(serialized, specifiedType: FullType($Claimant)) as $Claimant;
+  }
+}
+
+
+/// a concrete implementation of [Claimant], since [Claimant] is not instantiable
+@BuiltValue(instantiable: true)
+abstract class $Claimant implements Claimant, Built<$Claimant, $ClaimantBuilder> {
+  $Claimant._();
+
+  factory $Claimant([void Function($ClaimantBuilder)? updates]) = _$$Claimant;
+
+  @BuiltValueHook(initializeBuilder: true)
+  static void _defaults($ClaimantBuilder b) => b;
+
+  @BuiltValueSerializer(custom: true)
+  static Serializer<$Claimant> get serializer => _$$ClaimantSerializer();
+}
+
+class _$$ClaimantSerializer implements PrimitiveSerializer<$Claimant> {
+  @override
+  final Iterable<Type> types = const [$Claimant, _$$Claimant];
+
+  @override
+  final String wireName = r'$Claimant';
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    $Claimant object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    return serializers.serialize(object, specifiedType: FullType(Claimant))!;
   }
 
   void _deserializeProperties(
@@ -187,12 +221,12 @@ class _$ClaimantSerializer implements PrimitiveSerializer<Claimant> {
   }
 
   @override
-  Claimant deserialize(
+  $Claimant deserialize(
     Serializers serializers,
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) {
-    final result = ClaimantBuilder();
+    final result = $ClaimantBuilder();
     final serializedList = (serialized as Iterable<Object?>).toList();
     final unhandled = <Object?>[];
     _deserializeProperties(
@@ -206,7 +240,6 @@ class _$ClaimantSerializer implements PrimitiveSerializer<Claimant> {
     return result.build();
   }
 }
-
 
 class ClaimantResponsibilityEnum extends EnumClass {
 

@@ -5,6 +5,7 @@ import 'package:simple_life/app_routes.dart';
 import 'package:simple_life/colors/app_colors.dart';
 import 'package:simple_life/repositories/general_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:simple_life/utils/utils.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -47,9 +48,11 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _isPasswordLogin() async {
-    context.read<GeneralBloc>().add(
-      UpdateGeneralMessage({'identity': _identityController.text.trim()}),
-    );
+    final currentMessage = context.read<GeneralBloc>().state.message;
+    await saveMessage(context, {
+      ...currentMessage,
+      'identity': _identityController.text.trim(),
+    });
     final response = await GeneralRepository().isPasswordLogin(
       _identityController.text,
     );

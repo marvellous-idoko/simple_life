@@ -84,8 +84,6 @@ class _MotorPolicySummaryState extends State<MotorPolicySummary> {
   void initState() {
     super.initState();
     message = context.read<GeneralBloc>().state.message;
-    print('BH jj');
-    prettyPrint(message['quote']);
     prettyPrint(message['policy']);
     final quote = MotorPolicySummary._asMap(message['policy']?['quote']);
     total = MotorPolicySummary._money(quote['premium']);
@@ -152,7 +150,11 @@ class _MotorPolicySummaryState extends State<MotorPolicySummary> {
                                   .toString()
                                   .toUpperCase(),
                             ),
-
+                            if(message['policy']['type'] == MotorPolicy['HERMOTOR']!['name'] || message['policy']['type'] == MotorPolicy['HEIRSCOMPREHENSIVE']!['name'])
+                            PolicyDetailItem(
+                              label: 'Estimated Price',
+                              value: MotorPolicySummary._money(message['policy']['motor']['value']),
+                            ),
                             PolicyDetailItem(
                               label: 'Make',
                               value: message['policy']['motor']['make']

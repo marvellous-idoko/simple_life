@@ -15,6 +15,7 @@ import 'package:uuid/uuid.dart';
 import 'package:go_router/go_router.dart';
 
 import '../services/general_storage.dart';
+
 import 'dart:convert';
 
 Future<bool> isExpired(String value) async {
@@ -86,14 +87,14 @@ String apiErrorMessage(
 }
 
 Future<dynamic?> getLifeQuoteEstimate(Map<String, dynamic> data) async {
-  print(data);
-  print('kkkkd');
   if (data['name'] == EndowmentPolicy['MYHEIRSPLUS']!['name']) {
-    return GeneralRepository().getTermAssurancePremiumQuote(data);
-
+    return GeneralRepository().getMyHeirsPlusPremiumQuote(data);
   } else if (data['name'] == EndowmentPolicy['HEIRSTRIPLEPAY']!['name']) {
-    return GeneralRepository().getTermAssurancePremiumQuote(data);
-
+    return GeneralRepository().getTriplePayPremiumQuote(data);
+  } else if (data['name'] == EndowmentPolicy['HEIRSENDOWMENT']!['name']) {
+    return GeneralRepository().getEndowmentPremiumQuote(data);
+  } else if (data['name'] == EndowmentPolicy['HEIRSSECUREPLAN']!['name']) {
+    return GeneralRepository().getHeirs3YearsPremiumQuote(data);
   } else if (data['name'] == ProtectionPolicy['HEIRSTERM']!['name']) {
     return GeneralRepository().getTermAssurancePremiumQuote(data);
   } else if (data['name'] == ProtectionPolicy['HEIRSSURGERY']!['name']) {
@@ -122,9 +123,11 @@ Future<dynamic?> getLifeQuoteEstimate(Map<String, dynamic> data) async {
     return GeneralRepository().getSalaryPremiumQuote(data);
   } else if (data['name'] == SavingsPolicy['MYHEIRS']!['name']) {
     return GeneralRepository().getMyHeirsPremiumQuote(data);
-  } else if (data['name'] == SavingsPolicy['HEIRSSAVEEXTRA']!['name']) {
-    return GeneralRepository().getSaveExtraPremiumQuote(data);
-  } else if (data['name'] == SavingsPolicy['HEIRSENTREPRENUER']!['name']) {
+  }
+  // else if (data['name'] == SavingsPolicy['HEIRSSAVEEXTRA']!['name']) {
+  //   return GeneralRepository().getSaveExtraPremiumQuote(data);
+  // }
+  else if (data['name'] == SavingsPolicy['HEIRSENTREPRENUER']!['name']) {
     return GeneralRepository().getSavePremiumQuote(data);
   }
 }
@@ -166,16 +169,31 @@ Future<dynamic> getLifeQuotePremium(Map<String, dynamic> data) async {
       return await GeneralRepository().getSalarySumAssuredQuote(data);
     } else if (data['name'] == SavingsPolicy['MYHEIRS']!['name']) {
       return await GeneralRepository().getMyHeirsSumAssuredQuote(data);
-    } else if (data['name'] == SavingsPolicy['HEIRSSAVEEXTRA']!['name']) {
-      return await GeneralRepository().getSaveExtraSumAssuredQuote(data);
-    } else if (data['name'] == SavingsPolicy['HEIRSENTREPRENUER']!['name']) {
-      return await GeneralRepository().getSaveSumAssuredQuote(data);
     }
-
+    // else if (data['name'] == SavingsPolicy['HEIRSSAVEEXTRA']!['name']) {
+    //   return await GeneralRepository().getSaveExtraSumAssuredQuote(data);
+    // }
+    else if (data['name'] == SavingsPolicy['HEIRSENTREPRENUER']!['name']) {
+      return await GeneralRepository().getSaveSumAssuredQuote(data);
+    } else if (data['name'] == EndowmentPolicy['MYHEIRSPLUS']!['name']) {
+      return await GeneralRepository().getMyHeirsPlusSumAssuredQuote(data);
+    } else if (data['name'] == EndowmentPolicy['HEIRSTRIPLEPAY']!['name']) {
+      return await GeneralRepository().getTriplePaySumAssuredQuote(data);
+    } else if (data['name'] == EndowmentPolicy['HEIRSENDOWMENT']!['name']) {
+      return await GeneralRepository().getEndowmentSumAssuredQuote(data);
+    } else if (data['name'] == EndowmentPolicy['HEIRSSECUREPLAN']!['name']) {
+      return await GeneralRepository().getHeirs3YearsSumAssuredQuote(data);
+    } else
+      return null;
+  } on DioException catch (error) {
+    debugPrint('error in getLifeQuotePremium');
+    debugPrint('Quote URL: ${error.requestOptions.uri}');
+    debugPrint('Quote response: ${error.response?.data}');
+    debugPrint('$error');
     return null;
   } catch (e) {
-    print('error in getLifeQuotePremium');
-    print(e);
+    debugPrint('error in getLifeQuotePremium');
+    debugPrint('$e');
     return null;
   }
 }
@@ -230,25 +248,19 @@ Future<Response<void>>? createGeneralDocument(BuildContext context) {
       return GeneralRepository().createBusinessProtectPlusDocument(
         documentParam,
       );
-    } else if (message['policy']['type'] == PersonalAccidentPolicy['PERSONALBRONZE']?['name']) {
-      return GeneralRepository().createAccidentBronzeDocument(
-        documentParam,
-      );
-    }else if (message['policy']['type'] == PersonalAccidentPolicy['PERSONALSILVER']?['name']) {
-      return GeneralRepository().createAccidentSilverDocument(
-        documentParam,
-      );
-    }
-    else if (message['policy']['type'] == PersonalAccidentPolicy['PERSONALGOLD']?['name']) {
-      return GeneralRepository().createAccidentGoldDocument(
-        documentParam,
-      );
-    }
-    else if (message['policy']['type'] == PersonalAccidentPolicy['PERSONALPLATINUM']?['name']) {
-      return GeneralRepository().createAccidentPlatinumDocument(
-        documentParam,
-      );
-    }else {
+    } else if (message['policy']['type'] ==
+        PersonalAccidentPolicy['PERSONALBRONZE']?['name']) {
+      return GeneralRepository().createAccidentBronzeDocument(documentParam);
+    } else if (message['policy']['type'] ==
+        PersonalAccidentPolicy['PERSONALSILVER']?['name']) {
+      return GeneralRepository().createAccidentSilverDocument(documentParam);
+    } else if (message['policy']['type'] ==
+        PersonalAccidentPolicy['PERSONALGOLD']?['name']) {
+      return GeneralRepository().createAccidentGoldDocument(documentParam);
+    } else if (message['policy']['type'] ==
+        PersonalAccidentPolicy['PERSONALPLATINUM']?['name']) {
+      return GeneralRepository().createAccidentPlatinumDocument(documentParam);
+    } else {
       return null;
     }
   } catch (e) {
@@ -439,6 +451,7 @@ Future<Response<void>?> addCustomerToGeneralDocucment(
     }
   } catch (e) {}
 }
+
 Future<void> createPersonalAccidentDocument(BuildContext context) async {
   final message = context.read<GeneralBloc>().state.message;
   final customer = message['profile']?['customer'];
@@ -466,7 +479,9 @@ Future<void> createPersonalAccidentDocument(BuildContext context) async {
   context.push(AppRoutes.personalAccidentSummary);
 }
 
-Future<Response<void>?> addPersonToAccidentDocument(BuildContext context) async {
+Future<Response<void>?> addPersonToAccidentDocument(
+  BuildContext context,
+) async {
   final message = context.read<GeneralBloc>().state.message;
   Map<String, String> data = <String, String>{
     'documentId': message['policy']['document']['documentId'],
@@ -479,10 +494,10 @@ Future<Response<void>?> addPersonToAccidentDocument(BuildContext context) async 
     return GeneralRepository().addPersonToAccidentSilverDocument(data);
   } else if (policyType == PersonalAccidentPolicy['PERSONALGOLD']?['name']) {
     return GeneralRepository().addPersonToAccidentGoldDocument(data);
-  } else if (policyType == PersonalAccidentPolicy['PERSONALPLATINUM']?['name']) {
+  } else if (policyType ==
+      PersonalAccidentPolicy['PERSONALPLATINUM']?['name']) {
     return GeneralRepository().addPersonToAccidentPlatinumDocument(data);
-  }
-  else {
+  } else {
     return null;
   }
 }
@@ -504,6 +519,7 @@ createLifePolicyDocument(BuildContext context) {
       },
       'type': message['policy']?['type'],
     };
+    print("ddjf ${message['policy']['quote']}");
 
     GeneralRepository().createlifeDocument(documentParam).then((value) {
       Map<String, Object> customerLoad = {
@@ -533,12 +549,6 @@ Future<Response<void>?> addBeneficiaryToPolicy(
   Map<String, dynamic> shareDocument,
 ) async {
   final policyType = shareDocument['policyType']?.toString();
-  if (policyType == EndowmentPolicy['MYHEIRSPLUS']!['name']) {
-    return null;
-  }
-  if (policyType == EndowmentPolicy['HEIRSTRIPLEPAY']!['name']) {
-    return null;
-  }
   if (lifePolicies.contains(policyType)) {
     return GeneralRepository().addBeneficiaryToPolicy(shareDocument);
   }
@@ -555,7 +565,7 @@ final lifePolicies = [
   SavingsPolicy['HEIRSSALARY']!['name'],
   SavingsPolicy['HEIRSENTREPRENUER']!['name'],
   SavingsPolicy['MYHEIRS']!['name'],
-  SavingsPolicy['HEIRSSAVEEXTRA']!['name'],
+  // SavingsPolicy['HEIRSSAVEEXTRA']!['name'],
   ProtectionPolicy['HEIRSTERM']!['name'],
   ProtectionPolicy['HEIRSSMART']!['name'],
   ProtectionPolicy['HEIRSSURGERY']!['name'],
@@ -627,9 +637,41 @@ payWithPaystack(
   registerPayment(payload).then((value) {
     getPaymentLink(payload)
         .then((responze) async {
+          if (responze == null) {
+            if (!context.mounted) return;
+            await showAppThemedBottomSheet(
+              context,
+              theme: AppBottomSheetTheme.error,
+              title: 'Could not start payment',
+              message: 'No payment details were returned. Please try again.',
+            );
+            return;
+          }
+
+          final publicKey = responze.key?.trim() ?? '';
+          final email = responze.email?.trim() ?? '';
+          final reference = responze.reference?.trim() ?? '';
+          final callbackUrl = responze.callbackUrl?.trim() ?? '';
+          final amountKobo = responze.amount;
+
+          if (publicKey.isEmpty ||
+              email.isEmpty ||
+              reference.isEmpty ||
+              callbackUrl.isEmpty ||
+              amountKobo == null) {
+            if (!context.mounted) return;
+            await showAppThemedBottomSheet(
+              context,
+              theme: AppBottomSheetTheme.error,
+              title: 'Could not start payment',
+              message: 'Payment details from the server were incomplete. Please try again.',
+            );
+            return;
+          }
+
           PayWithPayStack.configure(
             PaystackConfig(
-              publicKey: responze.key, // ← public key only (pk_…)
+              publicKey: publicKey,
               currency: PaystackCurrency.ngn.value,
               // enableLogging: kDebugMode, // logs in debug, silent in release
               timeout: const Duration(seconds: 120),
@@ -637,16 +679,17 @@ payWithPaystack(
           );
           await PayWithPayStack().now(
             context: context,
-            customerEmail: responze.email,
-            amount: double.parse(responze.amount.toString()) / 100,
-            callbackUrl: responze.callbackUrl,
-            reference: responze.reference,
+            customerEmail: email,
+            amount: amountKobo.toDouble() / 100,
+            callbackUrl: callbackUrl,
+            reference: reference,
             transactionCompleted: (PaymentData data) {
-              print(data.reference);
               () async {
                 try {
                   await GeneralRepository().paystackCallback(data);
-                  final tranx = await GeneralRepository().getPaymentStatus(payId);
+                  final tranx = await GeneralRepository().getPaymentStatus(
+                    payId,
+                  );
                   debugPrint('Payment status: ${tranx?.data}');
                   if (!context.mounted) return;
                   final paid = tranx?.data?.status == true;
@@ -656,9 +699,7 @@ payWithPaystack(
                         ? AppBottomSheetTheme.success
                         : AppBottomSheetTheme.warning,
                     title: paid ? 'Payment successful' : 'Payment pending',
-                    message: paid
-                        ? 'Your payment has been confirmed.'
-                        : 'We received your payment but policy activation is still processing. Check back shortly.',
+                    message: paid ? 'Your payment has been confirmed.' : 'We received your payment but policy activation is still processing. Check back shortly.',
                   );
                 } catch (error, stack) {
                   debugPrint('Payment status error: $error\n$stack');
@@ -667,8 +708,7 @@ payWithPaystack(
                     context,
                     theme: AppBottomSheetTheme.error,
                     title: 'Could not confirm payment',
-                    message:
-                        'Payment may have gone through, but we could not verify status. Please check My Policies or contact support.',
+                    message: 'Payment may have gone through, but we could not verify status. Please check My Policies or contact support.',
                   );
                 }
               }();
@@ -739,32 +779,15 @@ payWithPaystack(
   // });
 }
 
-Future<dynamic> getPaymentLink(Map<String, dynamic> payload) async {
-    return GeneralRepository().payForDocument(payload);
+Future<PaymentInitializationResponse?> getPaymentLink(
+  Map<String, dynamic> payload,
+) async {
+  return GeneralRepository().payForDocument(payload);
 }
 
 Future<Response<void>?> registerPayment(Map<String, dynamic> payload) async {
-    return GeneralRepository().registerLifePayment(payload);
+  return GeneralRepository().registerPayment(payload);
 }
-// Future<void> goToNextPage(
-//     BuildContext context,
-//     String name,
-//     String code,
-//     dynamic productClass,
-//     ) async {
-//   print(productClass.toString());
-//   var message = context.read<GeneralBloc>().state.message;
-//   message['policy'] = {'type': name,
-//     'class': productClass,
-//     'terms':product.product['terms'],
-//     'availableFrequencies':product.product['availableFrequencies'],
-//     'minAmount':product.product['minAmount']
-//   };
-//   await saveMessage(context, context.read<GeneralBloc>().state.message);
-//   context.go(AppRoutes.lifeProductForm);
-//   // context.go('/life-products/${productClass}');
-//
-// }
 
 Future<void> goToNextPage(
   BuildContext context,
@@ -795,13 +818,15 @@ Future<void> goToNextPage(
   }
 }
 
-Future<void> gotoQuotePage(BuildContext context, value) async {
+Future<void> gotoQuotePage(BuildContext context, value, {bool? isQuote}) async {
   final product = Map<String, dynamic>.from(value as Map);
   final shouldProceed = await _showProductDetailsSheet(context, product);
   if (!context.mounted || shouldProceed != true) return;
 
   final message = context.read<GeneralBloc>().state.message;
-  message['isFromQuote'] = true;
+  if (isQuote != null) {
+    message['isQuote'] = isQuote;
+  }
   if (lifePolicies.contains(product['name'])) {
     message['policy'] = {
       'type': product['name'],
@@ -860,6 +885,7 @@ class _ProductDetailsSheet extends StatelessWidget {
     final description =
         product['description']?.toString() ??
         'Protection designed around your needs.';
+    final image = product['image']?.toString();
     final terms = _asList(product['terms']);
     final frequencies = _asList(product['availableFrequencies']);
     final minimumAmount = num.tryParse(product['minAmount']?.toString() ?? '');
@@ -892,17 +918,26 @@ class _ProductDetailsSheet extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                Container(
-                  width: 62,
-                  height: 62,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFFEAE8),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.shield_outlined,
-                    color: AppColors.primary,
-                    size: 31,
+                SizedBox(
+                  width: 130,
+                  height: 110,
+                  child: Hero(
+                    tag: 'life-product-image-$name',
+                    child: image == null || image.isEmpty
+                        ? const Icon(
+                            Icons.shield_outlined,
+                            color: AppColors.primary,
+                            size: 48,
+                          )
+                        : Image.asset(
+                            'assets/images/$image',
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => const Icon(
+                              Icons.shield_outlined,
+                              color: AppColors.primary,
+                              size: 48,
+                            ),
+                          ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -1187,9 +1222,104 @@ loadSelectedProfile() {
   }
 }
 
- void prettyPrint(Object? object) {
+void prettyPrint(Object? object) {
   const encoder = JsonEncoder.withIndent('  ');
   final prettyString = encoder.convert(object);
   // Splitting by newline prevents console truncation on long outputs
   prettyString.split('\n').forEach(print);
+}
+
+Future<PaymentData?> renewWithPaystack(
+  BuildContext context, {
+  int noOfPremiums = 1,
+  double? paymentAmount,
+}) async {
+  try {
+    Map<String, dynamic> message = await context
+        .read<GeneralBloc>()
+        .state
+        .message;
+    final paystackId = Uuid().v4();
+    final payId = Uuid().v4();
+    print("jjee ke ${message}");
+    final premiumPerInstallment = double.tryParse(
+      message['currentlyViewedPolicy']['premium'].toString().replaceAll(
+        ',',
+        '',
+      ),
+    );
+    final amountToPay =
+        paymentAmount ??
+        (premiumPerInstallment == null
+            ? null
+            : premiumPerInstallment * noOfPremiums);
+    if (premiumPerInstallment == null || amountToPay == null) {
+      throw const FormatException('Invalid policy premium');
+    }
+    final Map<String, dynamic> premiumBody = {
+      "payer": "${message['profile']['customer']['firstName']} ${message['profile']['customer']['lastName']}",
+      "email": message['user']['email'],
+      "policyNumber": message['currentlyViewedPolicy']['policyNumber'],
+      "policyName": message['currentlyViewedPolicy']['policyName'],
+      "company": message['currentlyViewedPolicy']['company'],
+      "method": PaymentMethod.paystack.value,
+      "referrer": '',
+      "paymentPortal": BusinessChannel.mobile.value,
+      "payId": payId,
+      "paymentCode": DateTime.now().millisecondsSinceEpoch,
+      "premium": premiumPerInstallment,
+      "multiple": noOfPremiums,
+    };
+    await GeneralRepository().registerPaystackPayment(paystackId, premiumBody);
+    final keyResponse = await GeneralRepository().getPaystackKey(
+      company: message['currentlyViewedPolicy']['company'],
+    );
+    PayWithPayStack.configure(
+      PaystackConfig(
+        publicKey: keyResponse?.key ?? '',
+        currency: PaystackCurrency.ngn.value,
+        // enableLogging: kDebugMode, // logs in debug, silent in release
+        timeout: const Duration(seconds: 120),
+      ),
+    );
+    return await PayWithPayStack().now(
+      context: context,
+      customerEmail: message['user']['email'],
+      amount: amountToPay,
+      callbackUrl: keyResponse?.key ?? '',
+      reference: paystackId,
+      transactionCompleted: (PaymentData data) async {
+        // _retrievePolicyPayments();
+        await GeneralRepository.paystackProcess(paystackId, premiumBody);
+        if (!context.mounted) return;
+        await showAppThemedBottomSheet(
+          context,
+          theme: AppBottomSheetTheme.success,
+          title: 'Renewal Successful',
+          message: 'Payment successful',
+        );
+      },
+      transactionNotCompleted: (reason) async {
+        if (!context.mounted) return;
+        await showAppThemedBottomSheet(
+          context,
+          theme: AppBottomSheetTheme.error,
+          title: 'Could not confirm payment',
+          message: 'Payment may have gone through, but we could not verify status. Please check My Policies or contact support.',
+        );
+      },
+      transactionCancelled: () async {
+        if (!context.mounted) return;
+        await showAppThemedBottomSheet(
+          context,
+          theme: AppBottomSheetTheme.error,
+          title: 'Transaction Cancelled',
+          message: 'Transaction was cancelled by the user. Please try again.',
+        );
+      },
+    );
+  } catch (e) {
+    print(e);
+    return null;
+  }
 }

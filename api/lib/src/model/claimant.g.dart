@@ -249,7 +249,29 @@ class _$ClaimantClaimTypeEnumSerializer
           _fromWire[serialized] ?? (serialized is String ? serialized : ''));
 }
 
-class _$Claimant extends Claimant {
+abstract class ClaimantBuilder {
+  void replace(Claimant other);
+  void update(void Function(ClaimantBuilder) updates);
+  String? get claimantId;
+  set claimantId(String? claimantId);
+
+  String? get claimantName;
+  set claimantName(String? claimantName);
+
+  ListBuilder<ClaimantDetailsInner> get details;
+  set details(ListBuilder<ClaimantDetailsInner>? details);
+
+  ClaimantResponsibilityEnum? get responsibility;
+  set responsibility(ClaimantResponsibilityEnum? responsibility);
+
+  ClaimantClaimantTypeEnum? get claimantType;
+  set claimantType(ClaimantClaimantTypeEnum? claimantType);
+
+  ClaimantClaimTypeEnum? get claimType;
+  set claimType(ClaimantClaimTypeEnum? claimType);
+}
+
+class _$$Claimant extends $Claimant {
   @override
   final String? claimantId;
   @override
@@ -263,10 +285,10 @@ class _$Claimant extends Claimant {
   @override
   final ClaimantClaimTypeEnum? claimType;
 
-  factory _$Claimant([void Function(ClaimantBuilder)? updates]) =>
-      (ClaimantBuilder()..update(updates))._build();
+  factory _$$Claimant([void Function($ClaimantBuilder)? updates]) =>
+      ($ClaimantBuilder()..update(updates))._build();
 
-  _$Claimant._(
+  _$$Claimant._(
       {this.claimantId,
       this.claimantName,
       this.details,
@@ -275,16 +297,16 @@ class _$Claimant extends Claimant {
       this.claimType})
       : super._();
   @override
-  Claimant rebuild(void Function(ClaimantBuilder) updates) =>
+  $Claimant rebuild(void Function($ClaimantBuilder) updates) =>
       (toBuilder()..update(updates)).build();
 
   @override
-  ClaimantBuilder toBuilder() => ClaimantBuilder()..replace(this);
+  $ClaimantBuilder toBuilder() => $ClaimantBuilder()..replace(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is Claimant &&
+    return other is $Claimant &&
         claimantId == other.claimantId &&
         claimantName == other.claimantName &&
         details == other.details &&
@@ -308,7 +330,7 @@ class _$Claimant extends Claimant {
 
   @override
   String toString() {
-    return (newBuiltValueToStringHelper(r'Claimant')
+    return (newBuiltValueToStringHelper(r'$Claimant')
           ..add('claimantId', claimantId)
           ..add('claimantName', claimantName)
           ..add('details', details)
@@ -319,43 +341,46 @@ class _$Claimant extends Claimant {
   }
 }
 
-class ClaimantBuilder implements Builder<Claimant, ClaimantBuilder> {
-  _$Claimant? _$v;
+class $ClaimantBuilder
+    implements Builder<$Claimant, $ClaimantBuilder>, ClaimantBuilder {
+  _$$Claimant? _$v;
 
   String? _claimantId;
   String? get claimantId => _$this._claimantId;
-  set claimantId(String? claimantId) => _$this._claimantId = claimantId;
+  set claimantId(covariant String? claimantId) =>
+      _$this._claimantId = claimantId;
 
   String? _claimantName;
   String? get claimantName => _$this._claimantName;
-  set claimantName(String? claimantName) => _$this._claimantName = claimantName;
+  set claimantName(covariant String? claimantName) =>
+      _$this._claimantName = claimantName;
 
   ListBuilder<ClaimantDetailsInner>? _details;
   ListBuilder<ClaimantDetailsInner> get details =>
       _$this._details ??= ListBuilder<ClaimantDetailsInner>();
-  set details(ListBuilder<ClaimantDetailsInner>? details) =>
+  set details(covariant ListBuilder<ClaimantDetailsInner>? details) =>
       _$this._details = details;
 
   ClaimantResponsibilityEnum? _responsibility;
   ClaimantResponsibilityEnum? get responsibility => _$this._responsibility;
-  set responsibility(ClaimantResponsibilityEnum? responsibility) =>
+  set responsibility(covariant ClaimantResponsibilityEnum? responsibility) =>
       _$this._responsibility = responsibility;
 
   ClaimantClaimantTypeEnum? _claimantType;
   ClaimantClaimantTypeEnum? get claimantType => _$this._claimantType;
-  set claimantType(ClaimantClaimantTypeEnum? claimantType) =>
+  set claimantType(covariant ClaimantClaimantTypeEnum? claimantType) =>
       _$this._claimantType = claimantType;
 
   ClaimantClaimTypeEnum? _claimType;
   ClaimantClaimTypeEnum? get claimType => _$this._claimType;
-  set claimType(ClaimantClaimTypeEnum? claimType) =>
+  set claimType(covariant ClaimantClaimTypeEnum? claimType) =>
       _$this._claimType = claimType;
 
-  ClaimantBuilder() {
-    Claimant._defaults(this);
+  $ClaimantBuilder() {
+    $Claimant._defaults(this);
   }
 
-  ClaimantBuilder get _$this {
+  $ClaimantBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
       _claimantId = $v.claimantId;
@@ -370,23 +395,23 @@ class ClaimantBuilder implements Builder<Claimant, ClaimantBuilder> {
   }
 
   @override
-  void replace(Claimant other) {
-    _$v = other as _$Claimant;
+  void replace(covariant $Claimant other) {
+    _$v = other as _$$Claimant;
   }
 
   @override
-  void update(void Function(ClaimantBuilder)? updates) {
+  void update(void Function($ClaimantBuilder)? updates) {
     if (updates != null) updates(this);
   }
 
   @override
-  Claimant build() => _build();
+  $Claimant build() => _build();
 
-  _$Claimant _build() {
-    _$Claimant _$result;
+  _$$Claimant _build() {
+    _$$Claimant _$result;
     try {
       _$result = _$v ??
-          _$Claimant._(
+          _$$Claimant._(
             claimantId: claimantId,
             claimantName: claimantName,
             details: _details?.build(),
@@ -401,7 +426,7 @@ class ClaimantBuilder implements Builder<Claimant, ClaimantBuilder> {
         _details?.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
-            r'Claimant', _$failedField, e.toString());
+            r'$Claimant', _$failedField, e.toString());
       }
       rethrow;
     }

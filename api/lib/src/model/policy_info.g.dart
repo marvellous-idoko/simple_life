@@ -35,6 +35,10 @@ class _$PolicyInfo extends PolicyInfo {
   final String? underwritingUrl;
   @override
   final num? exchangeRate;
+  @override
+  final num? customerId;
+  @override
+  final num? classId;
 
   factory _$PolicyInfo([void Function(PolicyInfoBuilder)? updates]) =>
       (PolicyInfoBuilder()..update(updates))._build();
@@ -53,7 +57,9 @@ class _$PolicyInfo extends PolicyInfo {
       this.duration,
       this.company,
       this.underwritingUrl,
-      this.exchangeRate})
+      this.exchangeRate,
+      this.customerId,
+      this.classId})
       : super._();
   @override
   PolicyInfo rebuild(void Function(PolicyInfoBuilder) updates) =>
@@ -79,7 +85,9 @@ class _$PolicyInfo extends PolicyInfo {
         duration == other.duration &&
         company == other.company &&
         underwritingUrl == other.underwritingUrl &&
-        exchangeRate == other.exchangeRate;
+        exchangeRate == other.exchangeRate &&
+        customerId == other.customerId &&
+        classId == other.classId;
   }
 
   @override
@@ -99,6 +107,8 @@ class _$PolicyInfo extends PolicyInfo {
     _$hash = $jc(_$hash, company.hashCode);
     _$hash = $jc(_$hash, underwritingUrl.hashCode);
     _$hash = $jc(_$hash, exchangeRate.hashCode);
+    _$hash = $jc(_$hash, customerId.hashCode);
+    _$hash = $jc(_$hash, classId.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -119,7 +129,9 @@ class _$PolicyInfo extends PolicyInfo {
           ..add('duration', duration)
           ..add('company', company)
           ..add('underwritingUrl', underwritingUrl)
-          ..add('exchangeRate', exchangeRate))
+          ..add('exchangeRate', exchangeRate)
+          ..add('customerId', customerId)
+          ..add('classId', classId))
         .toString();
   }
 }
@@ -186,6 +198,14 @@ class PolicyInfoBuilder implements Builder<PolicyInfo, PolicyInfoBuilder> {
   num? get exchangeRate => _$this._exchangeRate;
   set exchangeRate(num? exchangeRate) => _$this._exchangeRate = exchangeRate;
 
+  num? _customerId;
+  num? get customerId => _$this._customerId;
+  set customerId(num? customerId) => _$this._customerId = customerId;
+
+  num? _classId;
+  num? get classId => _$this._classId;
+  set classId(num? classId) => _$this._classId = classId;
+
   PolicyInfoBuilder() {
     PolicyInfo._defaults(this);
   }
@@ -207,6 +227,8 @@ class PolicyInfoBuilder implements Builder<PolicyInfo, PolicyInfoBuilder> {
       _company = $v.company;
       _underwritingUrl = $v.underwritingUrl;
       _exchangeRate = $v.exchangeRate;
+      _customerId = $v.customerId;
+      _classId = $v.classId;
       _$v = null;
     }
     return this;
@@ -242,6 +264,8 @@ class PolicyInfoBuilder implements Builder<PolicyInfo, PolicyInfoBuilder> {
           company: company,
           underwritingUrl: underwritingUrl,
           exchangeRate: exchangeRate,
+          customerId: customerId,
+          classId: classId,
         );
     replace(_$result);
     return _$result;

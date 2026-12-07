@@ -238,9 +238,41 @@ class _QuotePlanCard extends StatelessWidget {
     //
     // await GeneralRepository().addCartItem(cartId, Map<String, dynamic>.from(message['policy']));
     // if (!context.mounted) return;
+
+  final message = context.read<GeneralBloc>().state.message;
+  message['isQuote'] = true;
+
+  try {
+    await saveMessage(context, message);
+  } catch (error, stackTrace) {
+    debugPrint('Quote message save failed: $error');
+    
+    debugPrintStack(stackTrace: stackTrace);
+    ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: SelectableText(error.toString()),
+        duration: const Duration(seconds: 15),
+        showCloseIcon: true,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+    return;
+  }
+
+  if (!context.mounted) return;
+
+  context.push(
+    AppRoutes.getQuoteProductDetailsPath(plan.code),
+    extra: plan.productIcon,
+  );
+
+
+    // message['isQuote'] = true;
     // await saveMessage(context, message);
-    // if (!context.mounted) return;
-    context.push(AppRoutes.getQuoteProductDetailsPath(code),   extra: plan.productIcon);
+    // // if (!context.mounted) return;
+    // context.push(AppRoutes.getQuoteProductDetailsPath(code),   extra: plan.productIcon);
   }
 }
 

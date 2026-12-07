@@ -129,7 +129,11 @@ class _GetQuoteProductDetailsScreenState
                           _QuoteResultTile(
                             title: value['name'],
                             onTap: () {
-                              gotoQuotePage(context, value);
+                              gotoQuotePage(
+                                context,
+                                value,
+                                isQuote: true,
+                              );
                             },
                           ),
                           const SizedBox(height: 12),

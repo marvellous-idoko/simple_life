@@ -126,16 +126,22 @@ class _LifeProductFormState extends State<LifeProductForm> {
   Future<void> _continue() async {
     FocusManager.instance.primaryFocus?.unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
-
+    final rawDob = message['isQuote'] == true
+        ? _dateOfBirth
+        : message['profile']?['customer']?['dateOfBirth'];
+    final dob = rawDob is DateTime
+        ? rawDob
+        : DateTime.tryParse(rawDob?.toString() ?? '');
+    if (dob == null) {
+      throw StateError('A valid date of birth is required.');
+    }
+    final formattedDob = DateFormat('yyyy-MM-dd').format(dob);
+    print(formattedDob);
     var data = {
       'contribution': int.tryParse(_amountController.text.trim()),
       'premium': int.tryParse(_amountController.text.trim()),
       'term': int.tryParse(_term.toString()),
-      'dob': DateFormat('yyyy-MM-dd').format(
-        _isToken
-            ? (message['profile']?['customer']?['dateOfBirth'])
-            : _dateOfBirth,
-      ),
+      'dob': formattedDob,
       'frequency': _frequency.toString(),
       'lifeProductOption': _category,
       // 'product': message['policy']['product'],
@@ -152,18 +158,31 @@ class _LifeProductFormState extends State<LifeProductForm> {
         for (final freq in availableFrequencies) {
           data['frequency'] = freq['value'];
           final estimate = await getLifeQuotePremium(data);
+          print(estimate);
           if (estimate != null) {
             if (estimate is LifePremium) {
+              print('quoteEstimates LifePremium');
               quoteEstimates.add({
                 'frequency': estimate.frequency?.name ?? freq['value'],
                 'premium': estimate.premium,
+                'sumAssured': int.tryParse(_amountController.text.trim()),
               });
             } else if (estimate is SaveSumAssuredQuote) {
+              print('quoteEstimates SaveSumAssuredQuote');
+
               quoteEstimates.add({
                 'frequency': estimate.frequency?.name ?? freq['value'],
                 'premium': estimate.premium,
                 if (estimate.contribution != null)
                   'contribution': estimate.contribution,
+                'sumAssured': int.tryParse(_amountController.text.trim()),
+              });
+              print({
+                'frequency': estimate.frequency?.name ?? freq['value'],
+                'premium': estimate.premium,
+                if (estimate.contribution != null)
+                  'contribution': estimate.contribution,
+                'sumAssured': int.tryParse(_amountController.text.trim()),
               });
             } else if (estimate is Map<String, dynamic>) {
               quoteEstimates.add({
@@ -202,12 +221,7 @@ class _LifeProductFormState extends State<LifeProductForm> {
           'sumAssured': quoteValue.sumAssured,
         };
       } else if (quoteValue is Iterable && quoteValue.isNotEmpty) {
-        message['policy']['quote'] = {
-          ...data,
-          'quotes': quoteValue.toList(),
-          // _quoteEstimatesToMaps(quoteValue.toList()),
-        };
-        // print()
+        message['policy']['quote'] = {...data, 'quotes': quoteValue.toList()};
       }
       await saveMessage(context, message);
       if (!mounted) return;
@@ -265,16 +279,17 @@ class _LifeProductFormState extends State<LifeProductForm> {
           onAdjust: () => Navigator.of(sheetContext).pop(false),
           onProceedWithSelection: (selection) {
             final stored = quotesSumarry;
-            if (stored != null) {
-              message['policy']['quote'] = {
-                ...stored,
-                'frequency': selection['frequency'],
-                'premium': selection['premium'],
-                if (selection['contribution'] != null)
-                  'contribution': selection['contribution'],
-                'selectedFrequency': selection['frequency'],
-              };
-            }
+
+            message['policy']['quote'] = {
+              ...message['policy']['quote'],
+              'frequency': selection['frequency'],
+              'premium': selection['premium'],
+              if (selection['contribution'] != null)
+                'contribution': selection['contribution'],
+              'selectedFrequency': selection['frequency'],
+              'sumAssured': selection['sumAssured'],
+            };
+            saveMessage(context, message);
             Navigator.of(sheetContext).pop(true);
           },
         ),
@@ -357,15 +372,6 @@ class _LifeProductFormState extends State<LifeProductForm> {
                           ],
                           _FieldLabel('For how long?'),
                           const SizedBox(height: 11),
-                          // _NumberField(
-                          //   controller: _yearsController,
-                          //   semanticLabel: 'Number of years',
-                          //   onIncrement: () =>
-                          //       _changeNumber(_yearsController, 1),
-                          //   onDecrement: () =>
-                          //       _changeNumber(_yearsController, -1),
-                          // ),
-
                           _FormDropdown(
                             value: _term,
                             hint: 'Select one',
@@ -378,7 +384,7 @@ class _LifeProductFormState extends State<LifeProductForm> {
                             }).toList(),
                             onChanged: (value) => setState(() => _term = value),
                           ),
-                          if (!_isToken) ...[
+                          if (message['isQuote'] == true) ...[
                             const SizedBox(height: 14),
                             _FieldLabel('Your Date of Birth? 18+'),
                             const SizedBox(height: 11),
@@ -397,15 +403,17 @@ class _LifeProductFormState extends State<LifeProductForm> {
                                 setState(() => _dateOfBirth = date);
                               },
                             ),
-                            const SizedBox(height: 14),
-                            _FieldLabel('Your Phone Number'),
-                            const SizedBox(height: 11),
-                            _NumberField(
-                              controller: _phoneController,
-                              semanticLabel: '080XXXXXXXX',
-                              onIncrement: () => (),
-                              onDecrement: () => (),
-                            ),
+                            if (message['isQuote'] == true) ...[
+                              const SizedBox(height: 14),
+                              _FieldLabel('Your Phone Number'),
+                              const SizedBox(height: 11),
+                              _NumberField(
+                                controller: _phoneController,
+                                semanticLabel: '080XXXXXXXX',
+                                onIncrement: () => (),
+                                onDecrement: () => (),
+                              ),
+                            ],
                           ],
                         ],
                       ),
@@ -474,7 +482,7 @@ class _LifeProductFormState extends State<LifeProductForm> {
   }
 
   Future<void> proceed() async {
-    if (_isToken) {
+    if (message['isQuote'] != true) {
       createLifePolicyDocument(context);
     } else {
       message['identity'] = _phoneController.text;
@@ -499,9 +507,8 @@ class _LifeProductFormState extends State<LifeProductForm> {
       }
     }
   }
-
-
 }
+
 Future<bool?> showPurchaseRequirements(BuildContext context) {
   return showModalBottomSheet<bool>(
     context: context,
@@ -1210,9 +1217,6 @@ class _QuoteSummarySheetState extends State<_QuoteSummarySheet> {
               ),
               const SizedBox(height: 10),
               ...List.generate(estimates.length, (index) {
-                print({estimates[index].premium});
-                print("estimates[index]");
-
                 final line = estimates[index];
                 final selected = _selectedEstimateIndex == index;
                 return Padding(

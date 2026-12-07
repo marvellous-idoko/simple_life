@@ -287,11 +287,19 @@ class _SelectProfileScreenState extends State<SelectProfileScreen> {
           bloc.state.message['policy']?['type'],
         )) {
           context.push(AppRoutes.registerMotor);
-        } else if([...HomeOwnerPolicies, ...BusinessProtectPolicies, ...TenantProtectPolicies].contains(bloc.state.message['policy']?['type'])) {
+        } else if ([
+          ...HomeOwnerPolicies,
+          ...BusinessProtectPolicies,
+          ...TenantProtectPolicies,
+        ].contains(bloc.state.message['policy']?['type'])) {
           context.push(AppRoutes.registerProtectee);
         }
       } else {
-        context.go(AppRoutes.lifeProducts);
+        print(bloc.state.message['isFromlogin']);
+        if (bloc.state.message['isFromlogin'] == true)
+          context.go(AppRoutes.home);
+        else
+          context.go(AppRoutes.lifeProducts);
       }
   }
 

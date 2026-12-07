@@ -4,6 +4,7 @@ import 'package:simple_life/app_routes.dart';
 import 'package:simple_life/navigation/app_page_transitions.dart';
 import 'package:simple_life/screens/beneficiaries_screen.dart';
 import 'package:simple_life/screens/general-policy-summary.dart';
+import 'package:simple_life/screens/general_products_screen.dart';
 import 'package:simple_life/screens/get_quote_product_details_screen.dart';
 import 'package:simple_life/screens/get_quote_screen.dart';
 import 'package:simple_life/screens/home_owner_policy_quote_form.dart';
@@ -13,7 +14,9 @@ import 'package:simple_life/screens/life_product_details_screen.dart';
 import 'package:simple_life/screens/life_product_form.dart';
 import 'package:simple_life/screens/life_products_screen.dart';
 import 'package:simple_life/screens/login_screen.dart';
+import 'package:simple_life/screens/life_policy_details.dart';
 import 'package:simple_life/screens/motor-policy-summary.dart';
+import 'package:simple_life/screens/motor_policy_details.dart';
 import 'package:simple_life/screens/personal_accident_policy_summary.dart';
 import 'package:simple_life/screens/motor_policy_quote_form.dart';
 import 'package:simple_life/screens/register_general_protection_screen.dart';
@@ -32,10 +35,7 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 final GoRouter appRoutes = GoRouter(
   navigatorKey: rootNavigatorKey,
   routes: [
-    slideGoRoute(
-      path: '/',
-      child: (context, state) => const StartScreen(),
-    ),
+    slideGoRoute(path: '/', child: (context, state) => const StartScreen()),
     slideGoRoute(
       path: AppRoutes.getQuote,
       child: (context, state) => const GetQuoteScreen(),
@@ -64,6 +64,10 @@ final GoRouter appRoutes = GoRouter(
     slideGoRoute(
       path: AppRoutes.lifeProducts,
       child: (context, state) => const LifeProductsScreen(),
+    ),
+    slideGoRoute(
+      path: AppRoutes.generalProducts,
+      child: (context, state) => const GeneralProductsScreen(),
     ),
     slideGoRoute(
       path: AppRoutes.lifeProductForm,
@@ -154,23 +158,37 @@ final GoRouter appRoutes = GoRouter(
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(
+            slideGoRoute(
               path: AppRoutes.myPolicies,
-              builder: (context, state) => const MyPoliciesScreen(),
+              child: (context, state) => const MyPoliciesScreen(),
+              routes: [
+                slideGoRoute(
+                  path: 'motor-details',
+                  child: (context, state) => const MotorPolicyDetails(),
+                ),
+                slideGoRoute(
+                  path: 'general-details',
+                  child: (context, state) => const MotorPolicyDetails(),
+                ),
+                slideGoRoute(
+                  path: 'life-details',
+                  child: (context, state) => const LifePolicyDetailsScreen(),
+                ),
+              ],
             ),
           ],
         ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: AppRoutes.buy,
-              builder: (context, state) => const _ShellPlaceholder(
-                icon: Icons.add_shopping_cart_outlined,
-                title: 'Choose a product to buy',
-              ),
-            ),
-          ],
-        ),
+        // StatefulShellBranch(
+        //   routes: [
+        //     GoRoute(
+        //       path: AppRoutes.buy,
+        //       builder: (context, state) => const _ShellPlaceholder(
+        //         icon: Icons.add_shopping_cart_outlined,
+        //         title: 'Choose a product to buy',
+        //       ),
+        //     ),
+        //   ],
+        // ),
         StatefulShellBranch(
           routes: [
             GoRoute(

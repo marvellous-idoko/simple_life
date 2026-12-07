@@ -22,8 +22,8 @@ part 'claim_notice.g.dart';
 /// * [policyNumber] 
 /// * [policyName] 
 /// * [dateOfIncident] 
-@BuiltValue()
-abstract class ClaimNotice implements Built<ClaimNotice, ClaimNoticeBuilder> {
+@BuiltValue(instantiable: false)
+abstract class ClaimNotice  {
   @BuiltValueField(wireName: r'claimId')
   String? get claimId;
 
@@ -54,20 +54,13 @@ abstract class ClaimNotice implements Built<ClaimNotice, ClaimNoticeBuilder> {
   @BuiltValueField(wireName: r'dateOfIncident')
   Date? get dateOfIncident;
 
-  ClaimNotice._();
-
-  factory ClaimNotice([void updates(ClaimNoticeBuilder b)]) = _$ClaimNotice;
-
-  @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(ClaimNoticeBuilder b) => b;
-
   @BuiltValueSerializer(custom: true)
   static Serializer<ClaimNotice> get serializer => _$ClaimNoticeSerializer();
 }
 
 class _$ClaimNoticeSerializer implements PrimitiveSerializer<ClaimNotice> {
   @override
-  final Iterable<Type> types = const [ClaimNotice, _$ClaimNotice];
+  final Iterable<Type> types = const [ClaimNotice];
 
   @override
   final String wireName = r'ClaimNotice';
@@ -156,6 +149,47 @@ class _$ClaimNoticeSerializer implements PrimitiveSerializer<ClaimNotice> {
     FullType specifiedType = FullType.unspecified,
   }) {
     return _serializeProperties(serializers, object, specifiedType: specifiedType).toList();
+  }
+
+  @override
+  ClaimNotice deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    return serializers.deserialize(serialized, specifiedType: FullType($ClaimNotice)) as $ClaimNotice;
+  }
+}
+
+
+/// a concrete implementation of [ClaimNotice], since [ClaimNotice] is not instantiable
+@BuiltValue(instantiable: true)
+abstract class $ClaimNotice implements ClaimNotice, Built<$ClaimNotice, $ClaimNoticeBuilder> {
+  $ClaimNotice._();
+
+  factory $ClaimNotice([void Function($ClaimNoticeBuilder)? updates]) = _$$ClaimNotice;
+
+  @BuiltValueHook(initializeBuilder: true)
+  static void _defaults($ClaimNoticeBuilder b) => b;
+
+  @BuiltValueSerializer(custom: true)
+  static Serializer<$ClaimNotice> get serializer => _$$ClaimNoticeSerializer();
+}
+
+class _$$ClaimNoticeSerializer implements PrimitiveSerializer<$ClaimNotice> {
+  @override
+  final Iterable<Type> types = const [$ClaimNotice, _$$ClaimNotice];
+
+  @override
+  final String wireName = r'$ClaimNotice';
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    $ClaimNotice object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    return serializers.serialize(object, specifiedType: FullType(ClaimNotice))!;
   }
 
   void _deserializeProperties(
@@ -259,12 +293,12 @@ class _$ClaimNoticeSerializer implements PrimitiveSerializer<ClaimNotice> {
   }
 
   @override
-  ClaimNotice deserialize(
+  $ClaimNotice deserialize(
     Serializers serializers,
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) {
-    final result = ClaimNoticeBuilder();
+    final result = $ClaimNoticeBuilder();
     final serializedList = (serialized as Iterable<Object?>).toList();
     final unhandled = <Object?>[];
     _deserializeProperties(
@@ -278,5 +312,4 @@ class _$ClaimNoticeSerializer implements PrimitiveSerializer<ClaimNotice> {
     return result.build();
   }
 }
-
 

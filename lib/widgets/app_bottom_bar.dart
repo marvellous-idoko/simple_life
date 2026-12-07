@@ -60,26 +60,23 @@ class AppBottomBar extends StatelessWidget {
           Expanded(
             child: Transform.translate(
               offset: const Offset(0, -16),
-              child: _BuyItem(
-                selected: currentIndex == 2,
-                onTap: () => onTap(2),
-              ),
+              child: _BuyItem(selected: false),
             ),
           ),
           Expanded(
             child: _BottomItem(
               icon: Icons.account_balance_wallet_outlined,
               label: 'Wallet',
-              selected: currentIndex == 3,
-              onTap: () => onTap(3),
+              selected: currentIndex == 2,
+              onTap: () => onTap(2),
             ),
           ),
           Expanded(
             child: _BottomItem(
               icon: Icons.person_outline_rounded,
               label: 'Profile',
-              selected: currentIndex == 4,
-              onTap: () => onTap(4),
+              selected: currentIndex == 3,
+              onTap: () => onTap(3),
             ),
           ),
         ],
@@ -129,18 +126,14 @@ class _BottomItem extends StatelessWidget {
 }
 
 class _BuyItem extends StatelessWidget {
-  const _BuyItem({required this.selected, required this.onTap});
+  const _BuyItem({required this.selected});
 
   final bool selected;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () {
-        onTap();
-        showBuyMenu(context);
-      },
+      onTap: () => showBuyMenu(context),
       customBorder: const CircleBorder(),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -317,16 +310,16 @@ Future<void> _selectInsurance(
 ) async {
   final message = navigationContext.read<GeneralBloc>().state.message;
   final hasSelectedProfile =
-      message['profile']?['customer']?['isSelected'] == true;
+      message['profile']?['customer']?['selectedProfile'] == true;
   final isLifeInsurance = insuranceType == Company['HLA'];
   message['policy']?['company'] == insuranceType;
   // Navigator.pop(dialogContext);
   await saveMessage(navigationContext, message);
+  print('hasSelectedProfile 324: $hasSelectedProfile');
+  if (hasSelectedProfile == false) {
+    // if (false == false) {
 
-  // if (hasSelectedProfile) {
-    if (false == false) {
-
-      if (navigationContext.mounted) {
+    if (navigationContext.mounted) {
       navigationContext.go(AppRoutes.selectProfile);
     }
   } else {

@@ -6,44 +6,44 @@
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
-part 'pay_for_tenant_protect_plus_document200_response.g.dart';
+part 'get_paystack_key200_response.g.dart';
 
-/// PayForTenantProtectPlusDocument200Response
+/// GetPaystackKey200Response
 ///
 /// Properties:
-/// * [payUrl] 
+/// * [key] 
 @BuiltValue()
-abstract class PayForTenantProtectPlusDocument200Response implements Built<PayForTenantProtectPlusDocument200Response, PayForTenantProtectPlusDocument200ResponseBuilder> {
-  @BuiltValueField(wireName: r'payUrl')
-  String? get payUrl;
+abstract class GetPaystackKey200Response implements Built<GetPaystackKey200Response, GetPaystackKey200ResponseBuilder> {
+  @BuiltValueField(wireName: r'key')
+  String? get key;
 
-  PayForTenantProtectPlusDocument200Response._();
+  GetPaystackKey200Response._();
 
-  factory PayForTenantProtectPlusDocument200Response([void updates(PayForTenantProtectPlusDocument200ResponseBuilder b)]) = _$PayForTenantProtectPlusDocument200Response;
+  factory GetPaystackKey200Response([void updates(GetPaystackKey200ResponseBuilder b)]) = _$GetPaystackKey200Response;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(PayForTenantProtectPlusDocument200ResponseBuilder b) => b;
+  static void _defaults(GetPaystackKey200ResponseBuilder b) => b;
 
   @BuiltValueSerializer(custom: true)
-  static Serializer<PayForTenantProtectPlusDocument200Response> get serializer => _$PayForTenantProtectPlusDocument200ResponseSerializer();
+  static Serializer<GetPaystackKey200Response> get serializer => _$GetPaystackKey200ResponseSerializer();
 }
 
-class _$PayForTenantProtectPlusDocument200ResponseSerializer implements PrimitiveSerializer<PayForTenantProtectPlusDocument200Response> {
+class _$GetPaystackKey200ResponseSerializer implements PrimitiveSerializer<GetPaystackKey200Response> {
   @override
-  final Iterable<Type> types = const [PayForTenantProtectPlusDocument200Response, _$PayForTenantProtectPlusDocument200Response];
+  final Iterable<Type> types = const [GetPaystackKey200Response, _$GetPaystackKey200Response];
 
   @override
-  final String wireName = r'PayForTenantProtectPlusDocument200Response';
+  final String wireName = r'GetPaystackKey200Response';
 
   Iterable<Object?> _serializeProperties(
     Serializers serializers,
-    PayForTenantProtectPlusDocument200Response object, {
+    GetPaystackKey200Response object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
-    if (object.payUrl != null) {
-      yield r'payUrl';
+    if (object.key != null) {
+      yield r'key';
       yield serializers.serialize(
-        object.payUrl,
+        object.key,
         specifiedType: const FullType(String),
       );
     }
@@ -52,7 +52,7 @@ class _$PayForTenantProtectPlusDocument200ResponseSerializer implements Primitiv
   @override
   Object serialize(
     Serializers serializers,
-    PayForTenantProtectPlusDocument200Response object, {
+    GetPaystackKey200Response object, {
     FullType specifiedType = FullType.unspecified,
   }) {
     return _serializeProperties(serializers, object, specifiedType: specifiedType).toList();
@@ -63,20 +63,20 @@ class _$PayForTenantProtectPlusDocument200ResponseSerializer implements Primitiv
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
     required List<Object?> serializedList,
-    required PayForTenantProtectPlusDocument200ResponseBuilder result,
+    required GetPaystackKey200ResponseBuilder result,
     required List<Object?> unhandled,
   }) {
     for (var i = 0; i < serializedList.length; i += 2) {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
-        case r'payUrl':
+        case r'key':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType.nullable(String),
           ) as String?;
           if (valueDes == null) continue;
-          result.payUrl = valueDes;
+          result.key = valueDes;
           break;
         default:
           unhandled.add(key);
@@ -87,12 +87,12 @@ class _$PayForTenantProtectPlusDocument200ResponseSerializer implements Primitiv
   }
 
   @override
-  PayForTenantProtectPlusDocument200Response deserialize(
+  GetPaystackKey200Response deserialize(
     Serializers serializers,
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) {
-    final result = PayForTenantProtectPlusDocument200ResponseBuilder();
+    final result = GetPaystackKey200ResponseBuilder();
     final serializedList = (serialized as Iterable<Object?>).toList();
     final unhandled = <Object?>[];
     _deserializeProperties(

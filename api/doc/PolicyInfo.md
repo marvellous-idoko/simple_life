@@ -22,6 +22,8 @@ Name | Type | Description | Notes
 **company** | **String** |  | [optional] 
 **underwritingUrl** | **String** |  | [optional] 
 **exchangeRate** | **num** |  | [optional] 
+**customerId** | **num** |  | [optional] 
+**classId** | **num** |  | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

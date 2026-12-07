@@ -77,5 +77,15 @@ void main() {
       // TODO
     });
 
+    // num customerId
+    test('to test the property `customerId`', () async {
+      // TODO
+    });
+
+    // num classId
+    test('to test the property `classId`', () async {
+      // TODO
+    });
+
   });
 }

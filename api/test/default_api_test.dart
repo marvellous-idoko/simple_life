@@ -121,6 +121,13 @@ void main() {
 
     // Add beneficiary share to document
     //
+    //Future addBeneficiaryShareToSurgeryCareDocument(String documentId, String beneficiaryId, { BeneficiaryShare beneficiaryShare }) async
+    test('test addBeneficiaryShareToSurgeryCareDocument', () async {
+      // TODO
+    });
+
+    // Add beneficiary share to document
+    //
     //Future addBeneficiaryShareToTermAssuranceDocument(String documentId, String beneficiaryId, { BeneficiaryShare beneficiaryShare }) async
     test('test addBeneficiaryShareToTermAssuranceDocument', () async {
       // TODO
@@ -151,6 +158,13 @@ void main() {
     //
     //Future addCargoToMarineCargoDocument(String documentId, String cargoId, String clause, { AddMotorTo3rdPartyDocumentRequest addMotorTo3rdPartyDocumentRequest }) async
     test('test addCargoToMarineCargoDocument', () async {
+      // TODO
+    });
+
+    // Register Claimant
+    //
+    //Future addClaimant(String claimId, String company, { Claimant claimant }) async
+    test('test addClaimant', () async {
       // TODO
     });
 
@@ -382,6 +396,13 @@ void main() {
     //
     //Future addCustomerToSmartSchoolDocument(String documentId, { CustomerId customerId }) async
     test('test addCustomerToSmartSchoolDocument', () async {
+      // TODO
+    });
+
+    // Add customer to document
+    //
+    //Future addCustomerToSurgeryCareDocument(String documentId, { CustomerId customerId }) async
+    test('test addCustomerToSurgeryCareDocument', () async {
       // TODO
     });
 
@@ -1036,6 +1057,13 @@ void main() {
       // TODO
     });
 
+    // Create Surgery Care document
+    //
+    //Future createSurgeryCareDocument(String documentId, { DeathCover deathCover }) async
+    test('test createSurgeryCareDocument', () async {
+      // TODO
+    });
+
     // Create renter document
     //
     //Future createTenantProtectBronzeDocument(String documentId, { Create3rdPartyDocumentRequest create3rdPartyDocumentRequest }) async
@@ -1201,6 +1229,13 @@ void main() {
     //
     //Future deleteBeneficiaryShareFromSmartSchoolDocument(String documentId, String beneficiaryId) async
     test('test deleteBeneficiaryShareFromSmartSchoolDocument', () async {
+      // TODO
+    });
+
+    // Delete beneficiary share from document
+    //
+    //Future deleteBeneficiaryShareFromSurgeryCareDocument(String documentId, String beneficiaryId) async
+    test('test deleteBeneficiaryShareFromSurgeryCareDocument', () async {
       // TODO
     });
 
@@ -1547,6 +1582,13 @@ void main() {
       // TODO
     });
 
+    // Finalize Claim Submission
+    //
+    //Future finalizeClaimSubmission(String claimId, String company) async
+    test('test finalizeClaimSubmission', () async {
+      // TODO
+    });
+
     // Get 3rd party document with premium and interests
     //
     //Future<Document> get3rdPartyDocument(String documentId) async
@@ -1715,6 +1757,13 @@ void main() {
       // TODO
     });
 
+    // Get all Claims Per Policy
+    //
+    //Future<BuiltList<ClaimNotice>> getAllClaimsPerPolicy(String company, num eskaPolicyId) async
+    test('test getAllClaimsPerPolicy', () async {
+      // TODO
+    });
+
     // Get a users registered Beneficiaries
     //
     //Future<BuiltList<Beneficiary>> getBeneficiariesByLoggedInUser() async
@@ -1843,6 +1892,13 @@ void main() {
 
     // Get beneficiary share of insured person for document
     //
+    //Future<BeneficiaryShare> getBeneficiaryShareFromSurgeryCareDocument(String documentId, String beneficiaryId) async
+    test('test getBeneficiaryShareFromSurgeryCareDocument', () async {
+      // TODO
+    });
+
+    // Get beneficiary share of insured person for document
+    //
     //Future<BeneficiaryShare> getBeneficiaryShareFromTermAssuranceDocument(String documentId, String beneficiaryId) async
     test('test getBeneficiaryShareFromTermAssuranceDocument', () async {
       // TODO
@@ -1950,6 +2006,13 @@ void main() {
     //
     //Future<CartItem> getCartItem(String cartId) async
     test('test getCartItem', () async {
+      // TODO
+    });
+
+    // Get all Claimants
+    //
+    //Future<BuiltList<GetClaimants200ResponseInner>> getClaimants(String claimId, String company) async
+    test('test getClaimants', () async {
       // TODO
     });
 
@@ -2069,6 +2132,20 @@ void main() {
     //
     //Future<GetBusinessProtectQuote200Response> getEndowmentPremium(String documentId) async
     test('test getEndowmentPremium', () async {
+      // TODO
+    });
+
+    // Get Quote for Sum Assured
+    //
+    //Future<LifeQuote> getEndowmentPremiumQuote(num premium, String dob, num term, String frequency) async
+    test('test getEndowmentPremiumQuote', () async {
+      // TODO
+    });
+
+    // Get Quote for Premium Payment
+    //
+    //Future<SaveSumAssuredQuote> getEndowmentSumAssuredQuote(num sumAssured, String dob, num term, String frequency) async
+    test('test getEndowmentSumAssuredQuote', () async {
       // TODO
     });
 
@@ -2485,6 +2562,13 @@ void main() {
       // TODO
     });
 
+    // Get Legacy Claim Policy Status
+    //
+    //Future<GetLegacyClaimStatus200Response> getLegacyClaimStatus(String policyNumber) async
+    test('test getLegacyClaimStatus', () async {
+      // TODO
+    });
+
     // Get LGA
     //
     //Future<BuiltList<GetLgas200ResponseInner>> getLgas() async
@@ -2709,6 +2793,13 @@ void main() {
       // TODO
     });
 
+    // Get paystack public key
+    //
+    //Future<GetPaystackKey200Response> getPaystackKey(String company) async
+    test('test getPaystackKey', () async {
+      // TODO
+    });
+
     // Get accident interest for document with premium
     //
     //Future<GetMotorFrom3rdPartyDocument200Response> getPersonFromAccidentBronzeDocument(String documentId, String accidentId) async
@@ -2741,6 +2832,48 @@ void main() {
     //
     //Future<BuiltList<PolicyInfo>> getPolicies() async
     test('test getPolicies', () async {
+      // TODO
+    });
+
+    // Get Policy Beneficiaries
+    //
+    //Future<JsonObject> getPolicyBeneficiariesByEskaPolicyId(num eskaPolicyId) async
+    test('test getPolicyBeneficiariesByEskaPolicyId', () async {
+      // TODO
+    });
+
+    // Get Policy Interests
+    //
+    //Future<BuiltList<JsonObject>> getPolicyInterestsByEskaPolicyId(num eskaPolicyId, num eskaClassId) async
+    test('test getPolicyInterestsByEskaPolicyId', () async {
+      // TODO
+    });
+
+    // Get Policy Missed Premium
+    //
+    //Future<BuiltList<PolicyPremiumDue>> getPolicyMissedPremiumByEskaPolicyId(num eskaPolicyId, String company) async
+    test('test getPolicyMissedPremiumByEskaPolicyId', () async {
+      // TODO
+    });
+
+    // Get Policy Premiums
+    //
+    //Future<BuiltList<GetPolicyPremiums200ResponseInner>> getPolicyPremiums(String policyNumber) async
+    test('test getPolicyPremiums', () async {
+      // TODO
+    });
+
+    // Get Policy Upcoming Premium
+    //
+    //Future<BuiltList<PolicyPremiumDue>> getPolicyUpcomingPremiumByEskaPolicyId(num eskaPolicyId, String company) async
+    test('test getPolicyUpcomingPremiumByEskaPolicyId', () async {
+      // TODO
+    });
+
+    // Get Posted Policy Premium
+    //
+    //Future<JsonObject> getPostedPolicyPremiumByEskaPolicyId(num eskaPolicyId) async
+    test('test getPostedPolicyPremiumByEskaPolicyId', () async {
       // TODO
     });
 
@@ -2884,6 +3017,20 @@ void main() {
       // TODO
     });
 
+    // Get surgery care with premium
+    //
+    //Future<IndividualProtectionDocument> getSurgeryCareDocument(String documentId) async
+    test('test getSurgeryCareDocument', () async {
+      // TODO
+    });
+
+    // Get owner document premium
+    //
+    //Future<GetBusinessProtectQuote200Response> getSurgeryCarePremium(String documentId) async
+    test('test getSurgeryCarePremium', () async {
+      // TODO
+    });
+
     // Get Quote for Sum Assured
     //
     //Future<LifeQuote> getSurgeryCarePremiumQuote(num premium, String dob, num term, String frequency) async
@@ -2895,6 +3042,13 @@ void main() {
     //
     //Future<SaveSumAssuredQuote> getSurgeryCareSumAssuredQuote(num sumAssured, String dob, num term, String frequency) async
     test('test getSurgeryCareSumAssuredQuote', () async {
+      // TODO
+    });
+
+    // Get Policy Surrender Value
+    //
+    //Future<GetPolicyPremiums200ResponseInner> getSurrenderValue(String policyNumber) async
+    test('test getSurrenderValue', () async {
       // TODO
     });
 
@@ -3108,6 +3262,20 @@ void main() {
       // TODO
     });
 
+    // Get Quote for Sum Assured
+    //
+    //Future<LifeQuote> getTriplePayPremiumQuote(num premium, String dob, num term, String frequency) async
+    test('test getTriplePayPremiumQuote', () async {
+      // TODO
+    });
+
+    // Get Quote for Premium Payment
+    //
+    //Future<SaveSumAssuredQuote> getTriplePaySumAssuredQuote(num sumAssured, String dob, num term, String frequency) async
+    test('test getTriplePaySumAssuredQuote', () async {
+      // TODO
+    });
+
     // Get Quote for Premium Payment
     //
     //Future<SaveSumAssuredQuote> getWholeLifeAssuredQuote(num sumAssured, String dob, num term, String frequency) async
@@ -3236,14 +3404,14 @@ void main() {
 
     // Pay for renter premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForBusinessProtectDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForBusinessProtectDocument(String documentId, String payId) async
     test('test payForBusinessProtectDocument', () async {
       // TODO
     });
 
     // Pay for renter premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForBusinessProtectPlusDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForBusinessProtectPlusDocument(String documentId, String payId) async
     test('test payForBusinessProtectPlusDocument', () async {
       // TODO
     });
@@ -3264,14 +3432,14 @@ void main() {
 
     // Pay for term assurance premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForCreditLifeDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForCreditLifeDocument(String documentId, String payId) async
     test('test payForCreditLifeDocument', () async {
       // TODO
     });
 
     // Pay for Economy premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForEconomyDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForEconomyDocument(String documentId, String payId) async
     test('test payForEconomyDocument', () async {
       // TODO
     });
@@ -3285,21 +3453,21 @@ void main() {
 
     // Pay for term assurance premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForEntrepreneurDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForEntrepreneurDocument(String documentId, String payId) async
     test('test payForEntrepreneurDocument', () async {
       // TODO
     });
 
     // Pay for Europe premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForEuropeDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForEuropeDocument(String documentId, String payId) async
     test('test payForEuropeDocument', () async {
       // TODO
     });
 
     // Pay for Family premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForFamilyDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForFamilyDocument(String documentId, String payId) async
     test('test payForFamilyDocument', () async {
       // TODO
     });
@@ -3341,56 +3509,56 @@ void main() {
 
     // Pay for owner premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForHomeProtectDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForHomeProtectDocument(String documentId, String payId) async
     test('test payForHomeProtectDocument', () async {
       // TODO
     });
 
     // Pay for owner premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForHomeProtectPlusDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForHomeProtectPlusDocument(String documentId, String payId) async
     test('test payForHomeProtectPlusDocument', () async {
       // TODO
     });
 
     // Pay for Hospital Cash Advance premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForHospitalCashAdvanceDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForHospitalCashAdvanceDocument(String documentId, String payId) async
     test('test payForHospitalCashAdvanceDocument', () async {
       // TODO
     });
 
     // Pay for Hospital Cash Basic premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForHospitalCashBasicDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForHospitalCashBasicDocument(String documentId, String payId) async
     test('test payForHospitalCashBasicDocument', () async {
       // TODO
     });
 
     // Pay for Hospital Cash Intermediate premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForHospitalCashIntermediateDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForHospitalCashIntermediateDocument(String documentId, String payId) async
     test('test payForHospitalCashIntermediateDocument', () async {
       // TODO
     });
 
     // Pay for term assurance premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForKeymanDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForKeymanDocument(String documentId, String payId) async
     test('test payForKeymanDocument', () async {
       // TODO
     });
 
     // Pay for marine cargo premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForMarineCargoDocument(String documentId, String payId, String clause) async
+    //Future<PaymentInitializationResponse> payForMarineCargoDocument(String documentId, String payId, String clause) async
     test('test payForMarineCargoDocument', () async {
       // TODO
     });
 
     // Pay for term assurance premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForMortgageDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForMortgageDocument(String documentId, String payId) async
     test('test payForMortgageDocument', () async {
       // TODO
     });
@@ -3411,7 +3579,7 @@ void main() {
 
     // Pay for Pearl premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForPearlDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForPearlDocument(String documentId, String payId) async
     test('test payForPearlDocument', () async {
       // TODO
     });
@@ -3439,56 +3607,63 @@ void main() {
 
     // Pay for Schengen premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForSchengenDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForSchengenDocument(String documentId, String payId) async
     test('test payForSchengenDocument', () async {
       // TODO
     });
 
     // Pay for smart school premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForSmartSchoolDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForSmartSchoolDocument(String documentId, String payId) async
     test('test payForSmartSchoolDocument', () async {
+      // TODO
+    });
+
+    // Pay for Surgery Care premium
+    //
+    //Future<PaymentInitializationResponse> payForSurgeryCareDocument(String documentId, String payId) async
+    test('test payForSurgeryCareDocument', () async {
       // TODO
     });
 
     // Pay for TenantProtectBronze premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForTenantProtectBronzeDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForTenantProtectBronzeDocument(String documentId, String payId) async
     test('test payForTenantProtectBronzeDocument', () async {
       // TODO
     });
 
     // Pay for renter premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForTenantProtectGoldDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForTenantProtectGoldDocument(String documentId, String payId) async
     test('test payForTenantProtectGoldDocument', () async {
       // TODO
     });
 
     // Pay for renter premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForTenantProtectPlusDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForTenantProtectPlusDocument(String documentId, String payId) async
     test('test payForTenantProtectPlusDocument', () async {
       // TODO
     });
 
     // Pay for TenantProtectSilver premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForTenantProtectSilverDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForTenantProtectSilverDocument(String documentId, String payId) async
     test('test payForTenantProtectSilverDocument', () async {
       // TODO
     });
 
     // Pay for term assurance premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForTermAssuranceDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForTermAssuranceDocument(String documentId, String payId) async
     test('test payForTermAssuranceDocument', () async {
       // TODO
     });
 
     // Pay for Traveller premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForTravellerDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForTravellerDocument(String documentId, String payId) async
     test('test payForTravellerDocument', () async {
       // TODO
     });
@@ -3502,14 +3677,14 @@ void main() {
 
     // Pay for term assurance premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForWholeLifeDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForWholeLifeDocument(String documentId, String payId) async
     test('test payForWholeLifeDocument', () async {
       // TODO
     });
 
     // Pay for term assurance premium
     //
-    //Future<PayForTenantProtectPlusDocument200Response> payForWholeLifeLimitedDocument(String documentId, String payId) async
+    //Future<PaymentInitializationResponse> payForWholeLifeLimitedDocument(String documentId, String payId) async
     test('test payForWholeLifeLimitedDocument', () async {
       // TODO
     });
@@ -3518,6 +3693,13 @@ void main() {
     //
     //Future paystackCallback(String paystackId) async
     test('test paystackCallback', () async {
+      // TODO
+    });
+
+    // Process and Verify Paystack Payment
+    //
+    //Future paystackProcess(String paystackId, { RegisterPaystackPaymentRequest registerPaystackPaymentRequest }) async
+    test('test paystackProcess', () async {
       // TODO
     });
 
@@ -3717,6 +3899,13 @@ void main() {
       // TODO
     });
 
+    // Register Claim for Life
+    //
+    //Future registerLifeClaim(String claimId, num eskaPolicyId, { RegisterLifeClaimRequest registerLifeClaimRequest }) async
+    test('test registerLifeClaim', () async {
+      // TODO
+    });
+
     // Register Marine cargo Payment
     //
     //Future registerMarineCargoPayment(String documentId, String payId, String clause, { PayEntry payEntry }) async
@@ -3742,6 +3931,13 @@ void main() {
     //
     //Future registerMyHeirsPlusPayment(String documentId, String payId, { PayEntry payEntry }) async
     test('test registerMyHeirsPlusPayment', () async {
+      // TODO
+    });
+
+    // Register Paystack Payment
+    //
+    //Future registerPaystackPayment(String paystackId, { RegisterPaystackPaymentRequest registerPaystackPaymentRequest }) async
+    test('test registerPaystackPayment', () async {
       // TODO
     });
 
@@ -3784,6 +3980,13 @@ void main() {
     //
     //Future registerSmartSchoolPayment(String documentId, String payId, { PayEntry payEntry }) async
     test('test registerSmartSchoolPayment', () async {
+      // TODO
+    });
+
+    // Register Surgery Care Payment
+    //
+    //Future registerSurgeryCarePayment(String documentId, String payId, { PayEntry payEntry }) async
+    test('test registerSurgeryCarePayment', () async {
       // TODO
     });
 
@@ -3857,6 +4060,13 @@ void main() {
       // TODO
     });
 
+    // Remove Claimant
+    //
+    //Future removeClaimant(String claimId, String company, { RemoveClaimantRequest removeClaimantRequest }) async
+    test('test removeClaimant', () async {
+      // TODO
+    });
+
     // Reset password by creating a one time password for an existing user
     //
     //Future resetOtp({ ResetOtpRequest resetOtpRequest }) async
@@ -3875,6 +4085,13 @@ void main() {
     //
     //Future signUpUser({ SignUpUserRequest signUpUserRequest }) async
     test('test signUpUser', () async {
+      // TODO
+    });
+
+    // Update Claim Status
+    //
+    //Future updateClaimStatus(String claimId, String company, { UpdateClaimStatusRequest updateClaimStatusRequest }) async
+    test('test updateClaimStatus', () async {
       // TODO
     });
 

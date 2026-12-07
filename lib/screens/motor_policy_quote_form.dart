@@ -65,6 +65,7 @@ class _MotorPolicyQuoteState extends State<MotorPolicyQuote> {
   setToken() async {
     _isToken = (await AuthStorageService().getToken())?['token'] == null;
   }
+
   @override
   void dispose() {
     _amountController.dispose();
@@ -102,9 +103,9 @@ class _MotorPolicyQuoteState extends State<MotorPolicyQuote> {
       await saveMessage(context, message);
 
       if (!mounted) return;
-     var result = await _showMotorQuote(summary);
-      if(result == true){
-          _proceed();
+      var result = await _showMotorQuote(summary);
+      if (result == true) {
+        _proceed();
       }
     } catch (error) {
       if (!mounted) return;
@@ -176,9 +177,11 @@ class _MotorPolicyQuoteState extends State<MotorPolicyQuote> {
                               validators: {
                                 'isMin': true,
                                 'min':
-                                MotorPolicy['HEIRSCOMPREHENSIVE']!['name'] ==
-                                    _product['name'] ? 2e6 : 4e6,
-                              }
+                                    MotorPolicy['HEIRSCOMPREHENSIVE']!['name'] ==
+                                        _product['name']
+                                    ? 2e6
+                                    : 4e6,
+                              },
                             ),
                             const SizedBox(height: 14),
                           ],
@@ -233,15 +236,17 @@ class _MotorPolicyQuoteState extends State<MotorPolicyQuote> {
                                     .toList(),
                             onChanged: (value) => setState(() => _type = value),
                           ),
-                          const SizedBox(height: 14),
-                          _FieldLabel('Your Phone Number?'),
-                          const SizedBox(height: 11),
-                          _NumberField(
-                            controller: _phoneController,
-                            semanticLabel: 'Car Value in Naira',
-                            onIncrement: () => (),
-                            onDecrement: () => (),
-                          ),
+                          if (message['isQuote'] == true) ...[
+                            const SizedBox(height: 14),
+                            _FieldLabel('Your Phone Number?'),
+                            const SizedBox(height: 11),
+                            _NumberField(
+                              controller: _phoneController,
+                              semanticLabel: 'Your Phone Number?',
+                              onIncrement: () => (),
+                              onDecrement: () => (),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -320,27 +325,30 @@ class _MotorPolicyQuoteState extends State<MotorPolicyQuote> {
   }
 
   Future<void> _proceed() async {
-    message['identity'] = _phoneController.text.trim();
-    await saveMessage(context, message);
+    if(message['isQuote'] == true) {
 
-
-    final response = await GeneralRepository().isPasswordLogin(
-      _phoneController.text.trim(),
-    );
-    if (!mounted) return;
-    if (response?.password == true) {
-      context.push(AppRoutes.signInWithPassword);
-      return;
-    } else if (response?.exists == true && response?.password != true) {
-      context.push(
-        AppRoutes.signInWithOtp,
-        extra: _phoneController.text.trim(),
+      message['identity'] = _phoneController.text.trim();
+      await saveMessage(context, message);
+      final response = await GeneralRepository().isPasswordLogin(
+        _phoneController.text.trim(),
       );
-      return;
-    } else {
-      final acknowledged = await showPurchaseRequirements(context);
-      if (!mounted || acknowledged != true) return;
-      context.push(AppRoutes.signup);
+      if (!mounted) return;
+      if (response?.password == true) {
+        context.push(AppRoutes.signInWithPassword);
+        return;
+      } else if (response?.exists == true && response?.password != true) {
+        context.push(
+          AppRoutes.signInWithOtp,
+          extra: _phoneController.text.trim(),
+        );
+        return;
+      } else {
+        final acknowledged = await showPurchaseRequirements(context);
+        if (!mounted || acknowledged != true) return;
+        context.push(AppRoutes.signup);
+      }
+    }else{
+      context.push(AppRoutes.registerMotor);
     }
   }
 }
@@ -681,7 +689,6 @@ class _NumberField extends StatelessWidget {
   VoidCallback? onDecrement;
   final Map<String, dynamic>? validators;
 
-
   @override
   Widget build(BuildContext context) {
     return TextFormField(
@@ -715,21 +722,21 @@ class _NumberField extends StatelessWidget {
       validator: (value) {
         final number = int.tryParse(value ?? '') ?? 0;
 
-        print(validators?['isMax'] );
+        print(validators?['isMax']);
         print(value);
 
         if (validators?['isMax'] == true && number > validators?['max']) {
           return "Value cannot be greater than ${validators?['max']}";
-        };
+        }
+        ;
         if (validators?['isMin'] == true && number < validators?['min']) {
           return "Value cannot be less than ${validators?['min']}";
-        };
+        }
+        ;
         return number == null || number <= 0
             ? 'Enter a value greater than zero'
             : null;
       },
-
-
     );
   }
 }

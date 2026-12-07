@@ -57,10 +57,17 @@ class _HomeOwnerPolicyQuoteState extends State<HomeOwnerPolicyQuote> {
   void initState() {
     super.initState();
     message = context.read<GeneralBloc>().state.message;
-
-    // getProductConstraints();
-    //   checkAge
     getProductDetails();
+    print("message['isQuote' ${message['isQuote']} jdjd ${message['policy']['type']}");final policyType = message['policy']?['type']?.toString();
+    final shouldSkipQuote =
+        message['isQuote'] != true &&
+            policyType != TenantPolicy['TENANTPROTECTPLUS']?['name'];
+    if (shouldSkipQuote) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _proceed();
+      });
+    }
   }
 
   @override
@@ -250,14 +257,19 @@ class _HomeOwnerPolicyQuoteState extends State<HomeOwnerPolicyQuote> {
 
                             const SizedBox(height: 14),
                           ],
-                          _FieldLabel('Your Phone Number?'),
-                          const SizedBox(height: 11),
-                          _NumberField(
-                            controller: _phoneController,
-                            semanticLabel: 'e.g 080XXXXXXXX',
-                            onIncrement: () => (),
-                            onDecrement: () => (),
-                          ),
+                          if (message['isQuote'] == true ||
+                              FireTheftPolicies.contains(
+                                message['policy']['type'],
+                              )) ...[
+                            _FieldLabel('Your Phone Number?'),
+                            const SizedBox(height: 11),
+                            _NumberField(
+                              controller: _phoneController,
+                              semanticLabel: 'e.g 080XXXXXXXX',
+                              onIncrement: () => (),
+                              onDecrement: () => (),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -340,6 +352,11 @@ class _HomeOwnerPolicyQuoteState extends State<HomeOwnerPolicyQuote> {
 
 
   Future<void> _proceed() async {
+    if (message['isQuote'] != true) {
+      context.push(AppRoutes.registerProtectee);
+      return;
+    }
+
     message['identity'] = _phoneController.text.trim();
     await saveMessage(context, message);
 

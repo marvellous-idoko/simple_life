@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:simple_life/Bloc__state/general_bloc.dart';
+import 'package:simple_life/app_routes.dart';
 import 'package:simple_life/colors/app_colors.dart';
+import 'package:simple_life/services/auth_storage.dart';
+import 'package:simple_life/services/general_storage.dart';
+import 'package:simple_life/widgets/app_themed_bottom_sheet.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -124,6 +129,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ],
                   ),
+
                   const SizedBox(height: 22),
                   _ProfileSection(
                     title: 'App',
@@ -145,6 +151,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 22),
+                  _ProfileSection(
+                    title: 'Session',
+                    children: [
+                      _ProfileMenuTile(
+                        icon: Icons.logout_rounded,
+                        label: 'Log out',
+                        subtitle: 'Sign out of your account',
+                        destructive: true,
+                        onTap: _confirmLogout,
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -158,6 +177,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text('$feature is coming soon.')));
+  }
+
+  Future<void> _confirmLogout() async {
+    final confirmed = await showAppThemedBottomSheet(
+      context,
+      theme: AppBottomSheetTheme.error,
+      title: 'You leaving me?',
+      message:
+          'Are you sure you want to log out? You will need to sign in again.',
+      primaryActionLabel: 'Log out',
+    );
+    if (!confirmed || !mounted) return;
+
+    await AuthStorageService().deleteToken();
+    await GeneralStorageService().clearAll();
+    if (!mounted) return;
+
+    context.read<GeneralBloc>().add(UpdateGeneralMessage({}));
+    context.go(AppRoutes.login);
   }
 
   Map<String, dynamic> _profileFrom(Map<String, dynamic> message) {
@@ -666,6 +704,7 @@ class _ProfileMenuTile extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.onTap,
+    this.destructive = false,
   });
 
   final IconData icon;
@@ -673,6 +712,7 @@ class _ProfileMenuTile extends StatelessWidget {
   final String? subtitle;
   final Widget? trailing;
   final VoidCallback? onTap;
+  final bool destructive;
 
   @override
   Widget build(BuildContext context) {
@@ -699,8 +739,10 @@ class _ProfileMenuTile extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(
-                      color: _ProfileScreenState._textColor,
+                    style: TextStyle(
+                      color: destructive
+                          ? _ProfileScreenState._brandRed
+                          : _ProfileScreenState._textColor,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),

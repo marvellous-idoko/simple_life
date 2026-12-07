@@ -8,8 +8,6 @@ class GeneralBloc extends Bloc<GeneralEvent, GeneralState> {
     on<LoadGeneralMessage>((event, emit) async {
       try {
         final savedMessage = await GeneralStorageService().getMessage();
-        print('savedMessage');
-        print(savedMessage);
         emit(GeneralState(savedMessage));
       } catch (_) {
         emit(GeneralState({}));
