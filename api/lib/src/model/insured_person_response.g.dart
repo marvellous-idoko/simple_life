@@ -80,6 +80,8 @@ class _$InsuredPersonResponse extends InsuredPersonResponse {
   @override
   final String? lastName;
   @override
+  final String? email;
+  @override
   final Date? dateOfBirth;
   @override
   final CustomerPersonalGenderEnum? gender;
@@ -100,6 +102,7 @@ class _$InsuredPersonResponse extends InsuredPersonResponse {
       this.bvn,
       this.firstName,
       this.lastName,
+      this.email,
       this.dateOfBirth,
       this.gender,
       this.phone,
@@ -125,6 +128,7 @@ class _$InsuredPersonResponse extends InsuredPersonResponse {
         bvn == other.bvn &&
         firstName == other.firstName &&
         lastName == other.lastName &&
+        email == other.email &&
         dateOfBirth == other.dateOfBirth &&
         gender == other.gender &&
         phone == other.phone &&
@@ -141,6 +145,7 @@ class _$InsuredPersonResponse extends InsuredPersonResponse {
     _$hash = $jc(_$hash, bvn.hashCode);
     _$hash = $jc(_$hash, firstName.hashCode);
     _$hash = $jc(_$hash, lastName.hashCode);
+    _$hash = $jc(_$hash, email.hashCode);
     _$hash = $jc(_$hash, dateOfBirth.hashCode);
     _$hash = $jc(_$hash, gender.hashCode);
     _$hash = $jc(_$hash, phone.hashCode);
@@ -159,6 +164,7 @@ class _$InsuredPersonResponse extends InsuredPersonResponse {
           ..add('bvn', bvn)
           ..add('firstName', firstName)
           ..add('lastName', lastName)
+          ..add('email', email)
           ..add('dateOfBirth', dateOfBirth)
           ..add('gender', gender)
           ..add('phone', phone)
@@ -202,6 +208,10 @@ class InsuredPersonResponseBuilder
   String? get lastName => _$this._lastName;
   set lastName(covariant String? lastName) => _$this._lastName = lastName;
 
+  String? _email;
+  String? get email => _$this._email;
+  set email(covariant String? email) => _$this._email = email;
+
   Date? _dateOfBirth;
   Date? get dateOfBirth => _$this._dateOfBirth;
   set dateOfBirth(covariant Date? dateOfBirth) =>
@@ -235,6 +245,7 @@ class InsuredPersonResponseBuilder
       _bvn = $v.bvn;
       _firstName = $v.firstName;
       _lastName = $v.lastName;
+      _email = $v.email;
       _dateOfBirth = $v.dateOfBirth;
       _gender = $v.gender;
       _phone = $v.phone;
@@ -269,6 +280,7 @@ class InsuredPersonResponseBuilder
             bvn: bvn,
             firstName: firstName,
             lastName: lastName,
+            email: email,
             dateOfBirth: dateOfBirth,
             gender: gender,
             phone: phone,

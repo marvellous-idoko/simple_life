@@ -2,6 +2,8 @@
 
 const CACHED_VALUE_EXPIRY_TIME = 24;
 const SAVINGS_PRODUCTS_SUM_ASSURED = 100000;
+const double INDIVIDUAL_THRESHOLD = 5000000;
+
 Map<String, String> Company = {
   'HIL': 'Heirs Insurance',
   'HLA': 'Heirs Life Assurance',
@@ -246,8 +248,8 @@ Map<String, Map<String, dynamic>> SavingsPolicy = {
   'MYHEIRS': {
     'name': 'MyHeirs Plan',
     'description': 'Affordable entry-level protection for a tenant’s personal belongings and selected liabilities.',
-    'image': 'tenant_protect_bronze.png',
-    'productIcon': 'tenant_protect_bronze_icon.png',
+    'image': 'my_heirs.png',
+    'productIcon': 'my_heirs.png',
     'terms': ['3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16'],
     'availableFrequencies': [
       'monthly',
@@ -527,14 +529,14 @@ List<Object> SOURCE_OF_WEALTHS = [
 ];
 
 enum SourceOfWealth {
-  insuranceProceeds(1, 'Insurance Proceeds'),
-  salary(2, 'Salary'),
-  retirementIncome(3, 'Retirement Income'),
-  investment(4, 'Investment'),
-  businessEarnings(5, 'Business Earnings'),
-  inheritance(6, 'Inheritance'),
-  propertySales(7, 'Property Sales'),
-  gifts(8, 'Gifts');
+  insuranceProceeds(5000, 'Insurance Proceeds'),
+  salary(5001, 'Salary'),
+  retirementIncome(5002, 'Retirement Income'),
+  investment(5003, 'Investment'),
+  businessEarnings(5004, 'Business Earnings'),
+  inheritance(5005, 'Inheritance'),
+  propertySales(5006, 'Property Sales'),
+  gifts(5007, 'Gifts');
 
   final int value;
   final String title;

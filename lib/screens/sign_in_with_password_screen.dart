@@ -102,79 +102,40 @@ class _SignInWithPasswordScreenState extends State<SignInWithPasswordScreen> {
           state.message['userLastUpdated'] = DateTime.now().toIso8601String();
         }
       }
-      
 
-      // if (await isExpired('policies')) {
+      // return;
 
-      if (state.message['policies'] == null) {
-        var cPolicies = await GeneralRepository().getPolicies();
-        if (cPolicies == null) {
-          throw Exception('Unable to get policies');
-        } else {
-          var tempPolicies = [];
-          for (var policy in cPolicies) {
-            tempPolicies.add({
-              'policyName': policy.policyName,
-              'policyStatus': policy.policyStatus,
-              'policyHolder': policy.policyHolder,
-              'policyStartDate': policy.policyStartDate,
-              'policyExpiryDate': policy.policyExpiryDate,
-              'policyNumber': policy.policyNumber,
-              'paymentCycle': policy.paymentCycle,
-              'premium': policy.premium,
-              'issueDate': policy.issueDate,
-              // 'sumInsured': policy!.sumInsured,
-              'id': policy.id,
-              'underwritingUrl': policy.underwritingUrl,
-              'company': policy.company,
-              // 'currency': policy.currency,
-              "exchangeRate": policy.exchangeRate,
-              'customerId': policy.customerId,
-              'classId': policy.classId,
-            });
-          }
-          state.message['policies'] = tempPolicies;
-          state.message['policiesLastUpdated'] = DateTime.now().toIso8601String();
-        }
-      }
-      final updated = {...state.message, 'policies': state.message['policies']};
+      // if (state.message['policies'] == null) {
+      //   await loadPolicies(context);
+      // }
       if (!mounted) return;
-      await saveMessage(context, updated);
-      if (!mounted) return;
-      if (lifePolicies.contains(state.message['policy']?['type'])) {
-        createLifePolicyDocument(context);
-      } else if (motorPolicies.contains(state.message['policy']?['type'])) {
-        if (!context.mounted) return;
-        context.push(AppRoutes.registerMotor);
-        return;
-      } else if ([
-        ...HomeOwnerPolicies,
-        ...BusinessProtectPolicies,
-        ...TenantProtectPolicies,
-      ].contains(state.message['policy']?['type'])) {
-        if (!context.mounted) return;
-        context.push(AppRoutes.registerProtectee);
-        return;
-      } else if (PersonalAccidentPolicies.contains(
-        state.message['policy']?['type'],
-      )) {
-        createPersonalAccidentDocument(context);
-      } else {
-        if (state.message['profile']?['customer']?['selectedProfile'] == null) {
-          var isSelected = checkIfUserHasSelectedProfile();
-          if (isSelected == true) {
-            state.message['profile'] = loadSelectedProfile();
+      if (state.message['profile']?['customer']?['selectedProfile'] == null) {
+        final selection = await checkIfUserHasSelectedProfile(context);
+        final selectedProfile = selectedProfileMessageData(selection);
+        if (selectedProfile != null) {
+          state.message.addAll(selectedProfile);
+          await saveMessage(context, state.message);
+          if (!mounted) return;
+          if (state.message['policy']?['type'] != null) {
+            createPolicy(context);
           } else {
-            state.message['isFromlogin'] = true;
-            await saveMessage(context, state.message);
-            context.push(AppRoutes.selectProfile);
+            context.go(AppRoutes.home);
           }
         } else {
-          context.pushReplacement(AppRoutes.home);
+          state.message['isFromlogin'] = true;
+          await saveMessage(context, state.message);
+          if (!mounted) return;
+          context.go(AppRoutes.selectProfile);
+        }
+      } else {
+        if (state.message['policy']?['type'] != null) {
+          createPolicy(context);
+        } else {
+          context.go(AppRoutes.home);
         }
       }
     } catch (error) {
-      
+      print(error);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Unable to verify your password')),
@@ -188,6 +149,13 @@ class _SignInWithPasswordScreenState extends State<SignInWithPasswordScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
+      appBar: AppBar(
+        backgroundColor: AppColors.backgroundColor,
+        leading: IconButton(
+          onPressed: _goBack,
+          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+        ),
+      ),
       body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -219,23 +187,23 @@ class _SignInWithPasswordScreenState extends State<SignInWithPasswordScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: IconButton(
-                                  onPressed: _goBack,
-                                  padding: EdgeInsets.zero,
-                                  visualDensity: VisualDensity.compact,
-                                  constraints: const BoxConstraints(
-                                    minWidth: 32,
-                                    minHeight: 32,
-                                  ),
-                                  icon: const Icon(
-                                    Icons.arrow_back_ios_new_rounded,
-                                    color: _textColor,
-                                    size: 14,
-                                  ),
-                                ),
-                              ),
+                              // Align(
+                              //   alignment: Alignment.centerLeft,
+                              //   child: IconButton(
+                              //     onPressed: _goBack,
+                              //     padding: EdgeInsets.zero,
+                              //     visualDensity: VisualDensity.compact,
+                              //     constraints: const BoxConstraints(
+                              //       minWidth: 32,
+                              //       minHeight: 32,
+                              //     ),
+                              //     icon: const Icon(
+                              //       Icons.arrow_back_ios_new_rounded,
+                              //       color: _textColor,
+                              //       size: 14,
+                              //     ),
+                              //   ),
+                              // ),
                               const SizedBox(height: 12),
                               Center(
                                 child: Container(

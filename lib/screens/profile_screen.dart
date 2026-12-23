@@ -5,6 +5,7 @@ import 'package:simple_life/Bloc__state/general_bloc.dart';
 import 'package:simple_life/app_routes.dart';
 import 'package:simple_life/colors/app_colors.dart';
 import 'package:simple_life/services/auth_storage.dart';
+import 'package:simple_life/services/biometric_preferences.dart';
 import 'package:simple_life/services/general_storage.dart';
 import 'package:simple_life/widgets/app_themed_bottom_sheet.dart';
 
@@ -23,6 +24,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   bool _directDebitEnabled = false;
   bool _biometricEnabled = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshBiometricStatus();
+  }
+
+  Future<void> _refreshBiometricStatus() async {
+    final enabled = await BiometricPreferences.isLoginEnabled();
+    if (!mounted) return;
+    setState(() => _biometricEnabled = enabled);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +82,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     activePolicies: activePolicies,
                     openClaims: openClaims,
                     memberSince: memberSince,
-                    onNotifications: () => _showComingSoon('Notifications'),
+                    onNotifications: () => context.push(AppRoutes.notifications),
                     onEditPhoto: () => _showComingSoon('Profile photo'),
                   ),
                   _ProfileSection(
@@ -78,7 +91,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _ProfileMenuTile(
                         icon: Icons.person_outline_rounded,
                         label: 'Account Details',
-                        onTap: () => _showComingSoon('Account details'),
+                        onTap: () => context.push(AppRoutes.editProfile),
                       ),
                       _ProfileMenuTile(
                         icon: Icons.badge_outlined,
@@ -88,21 +101,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             : null,
                         onTap: () => _showComingSoon('KYC status'),
                       ),
-                      _ProfileMenuTile(
-                        icon: Icons.credit_card_outlined,
-                        label: 'Enable Direct Debit',
-                        trailing: Switch.adaptive(
-                          value: _directDebitEnabled,
-                          activeTrackColor: _brandRed,
-                          onChanged: (value) {
-                            setState(() => _directDebitEnabled = value);
-                          },
-                        ),
-                      ),
+                      // _ProfileMenuTile(
+                      //   icon: Icons.credit_card_outlined,
+                      //   label: 'Enable Direct Debit',
+                      //   trailing: Switch.adaptive(
+                      //     value: _directDebitEnabled,
+                      //     activeTrackColor: _brandRed,
+                      //     onChanged: (value) {
+                      //       setState(() => _directDebitEnabled = value);
+                      //     },
+                      //   ),
+                      // ),
                       _ProfileMenuTile(
                         icon: Icons.notifications_none_rounded,
                         label: 'Notifications',
-                        onTap: () => _showComingSoon('Notifications'),
+                        onTap: () => context.push(AppRoutes.notifications),
                       ),
                     ],
                   ),
@@ -118,14 +131,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _ProfileMenuTile(
                         icon: Icons.fingerprint_rounded,
                         label: 'Biometric login',
-                        subtitle: 'Use Face ID to sign in',
-                        trailing: Switch.adaptive(
-                          value: _biometricEnabled,
-                          activeTrackColor: _brandRed,
-                          onChanged: (value) {
-                            setState(() => _biometricEnabled = value);
-                          },
-                        ),
+                        subtitle: _biometricEnabled
+                            ? 'Use Face ID to sign in'
+                            : 'Biometric login is off',
+                        trailing: _biometricEnabled
+                            ? const _StatusLabel(label: 'On')
+                            : null,
+                        onTap: () async {
+                          await context.push(AppRoutes.biometricLogin);
+                          await _refreshBiometricStatus();
+                        },
                       ),
                     ],
                   ),
@@ -137,12 +152,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _ProfileMenuTile(
                         icon: Icons.privacy_tip_outlined,
                         label: 'Privacy Policy',
-                        onTap: () => _showComingSoon('Privacy policy'),
+                        onTap: () => context.push(AppRoutes.privacyPolicy),
                       ),
                       _ProfileMenuTile(
                         icon: Icons.info_outline_rounded,
                         label: 'About SimpleLife',
-                        onTap: () => _showComingSoon('About SimpleLife'),
+                        onTap: () => context.push(AppRoutes.aboutSimpleLife),
                       ),
                       _ProfileMenuTile(
                         icon: Icons.star_border_rounded,

@@ -1,6 +1,7 @@
 import 'package:built_collection/src/list.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -11,10 +12,53 @@ import 'package:simple_life/app_routes.dart';
 import 'package:simple_life/colors/app_colors.dart';
 import 'package:simple_life/utils/utils.dart';
 import 'package:simple_life/widgets/app_themed_bottom_sheet.dart';
+import 'package:simple_life/widgets/app_themed_bottom_sheet.dart' as AppTheme;
 import 'package:uuid/uuid.dart';
 
 import '../repositories/general_repository.dart';
 import '../widgets/policy_details_card.dart';
+
+Future<T?> showDismissibleBottomSheet<T>({
+  required BuildContext context,
+  required Widget Function(BuildContext sheetContext) sheetBuilder,
+  bool isScrollControlled = true,
+}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: isScrollControlled,
+    isDismissible: true,
+    enableDrag: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black.withValues(alpha: 0.45),
+    builder: (sheetContext) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Navigator.of(sheetContext).pop(),
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: GestureDetector(
+              onTap: () {},
+              child: sheetBuilder(sheetContext),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+// Future<void> openDirectDebitSetupSheet(
+//   BuildContext context,
+//   Map<String, dynamic> policy,
+// ) {
+// }
 
 class LifePolicyDetailsScreen extends StatefulWidget {
   const LifePolicyDetailsScreen({super.key});
@@ -95,7 +139,9 @@ class _LifePolicyDetailsScreenState extends State<LifePolicyDetailsScreen> {
   List<String> claimItems = [];
 
   // Map<String, dynamic> message = {};
-
+  String get policyDocumentUrl =>
+      'https://customerdocument.blob.core.windows.net/customerdocuments/'
+      '${policy['policyNumber']}-policy-document.pdf';
   @override
   void initState() {
     // TODO: implement initState
@@ -110,8 +156,9 @@ class _LifePolicyDetailsScreenState extends State<LifePolicyDetailsScreen> {
     //   disablePayPremium = true;
     // }
 
-    super.initState();
+    _checkIfPolicyDocAccepted();
     _loadClaimStatus();
+    super.initState();
   }
 
   Future<void> _loadClaimStatus() async {
@@ -298,9 +345,7 @@ class _LifePolicyDetailsScreenState extends State<LifePolicyDetailsScreen> {
 
   void _checkIfClaimAvailable() {
     if (allClaims?.isEmpty == true) {
-      print("allClaims $allClaims");
       getClaimItems();
-
       claimAvailable = true;
       disablePayPremium = false;
       // });
@@ -325,29 +370,36 @@ class _LifePolicyDetailsScreenState extends State<LifePolicyDetailsScreen> {
 
   Future<void> showClaimItemsDialog() async {
     if (claimItems.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No claim actions are currently available.'),
-        ),
+      await showAppThemedBottomSheet(
+        context,
+        theme: AppBottomSheetTheme.info,
+        title: 'Unable to make a claim',
+        message:
+            'You cannot make a claim at this time. This is usually because '
+            'your policy is already terminated or you already have a pending '
+            'claim request on this policy.',
       );
       return;
     }
-
-    final result = await showModalBottomSheet<String>(
+    final result = await showDismissibleBottomSheet<String>(
       context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.45),
-      builder: (_) => _ClaimActionsSheet(items: claimItems),
+      sheetBuilder: (_) => _ClaimActionsSheet(items: claimItems),
     );
+    if (result == null || !mounted) return;
+
+    final existingClaimant = message['claimant'];
+    final existingClaimantId = existingClaimant is Map
+        ? existingClaimant['claimantId']?.toString()
+        : null;
+
     message['claimant'] = {
       'responsibility': CLAIM_RESPONSIBILITY.US.value,
       'claimantType': CLAIMANT_TYPE.INSURED.value,
-      'claimType': _returnClaimType(result),
+      'claimType': _claimantClaimType(result).name,
       'claimantName': message['user']['name'],
-      'claimantId': message['claimant']?.claimantId ?? const Uuid().v4(),
+      'claimantId': existingClaimantId ?? const Uuid().v4(),
     };
+
     message['claim'] = {
       'claimId': const Uuid().v4(),
       'location': '',
@@ -375,7 +427,7 @@ class _LifePolicyDetailsScreenState extends State<LifePolicyDetailsScreen> {
         return;
       }
 
-      var response = await showAppThemedBottomSheet(
+      final proceed = await showAppThemedBottomSheet(
         context,
         theme: AppBottomSheetTheme.info,
         title: 'Policy Surrender Value',
@@ -385,57 +437,225 @@ class _LifePolicyDetailsScreenState extends State<LifePolicyDetailsScreen> {
             'Would you like to proceed with surrendering this policy?',
         primaryActionLabel: 'Proceed',
       );
+      if (!proceed || !mounted) return;
+    } else if (result == 'policyWithdrawalItem') {
+      await calculateTotalPremiumsPaid();
+      final totalSavings = totalPremiumsPaid;
+      if (!mounted) return;
+      if (totalSavings == null || totalSavings <= 0) {
+        await showAppThemedBottomSheet(
+          context,
+          theme: AppBottomSheetTheme.error,
+          title: 'Savings balance unavailable',
+          message:
+              'I could not retrieve your total savings right now. '
+              'Please try again.',
+        );
+        return;
+      }
 
-      if (response && mounted) {
-        final reason = await _showCancellationReasonSheet();
-        if (reason == null) return;
-        final incidentDate = Date.now();
-        final claimType = _returnClaimType(result);
+      final withdrawalOutcome = await _showPolicyWithdrawalAmountSheet(
+        totalSavings: totalSavings,
+        maxWithdrawal: totalSavings * 0.3,
+      );
+      if (!mounted || withdrawalOutcome == null) return;
+      if (withdrawalOutcome?.viewStatement == true) {
+        await _showAccountStatementSheet();
+        return;
+      }
+      print("withdrawalOutcome ${withdrawalOutcome?.amount}");
+      final percentage = await GeneralRepository()
+          .getPolicyWithdrawalAmountPercentage(
+            eskaPolicyId: policy['id'],
+            amount: withdrawalOutcome?.amount ?? 0,
+            claimId: message['claim']['claimId'],
+          );
+      message['percentageWithdrawn'] = percentage?.percentage;
+      message['withdrawalAmount'] = withdrawalOutcome?.amount;
+      message['claimType'] = _claimTypeMessageValue(result);
+      await saveMessage(context, message);
+      // return;
+      //   if (this.message.claim?.action != USER_ACTION.EDIT) {
+      //     this.message.claim = { claimId: v4() };
+      //     this.data.changeMessage(this.message);
+      //   }
+      //   this.api
+      //     .getPolicyWithdrawalAmountPercentage({
+      //       eskaPolicyId: this.message.paidPolicy.id,
+      //       amount: this.withdrawalForm.value.withdrawalAmount,
+      //       claimId: this.message.claim.claimId ?? this.message.claim.id,
+      //     })
+      //     .subscribe((response: any) => {
+      //       this.message.withdrawalAmount =
+      //         this.withdrawalForm.value.withdrawalAmount;
+      //       this.message.percentageWithdrawn = (
+      //         response.percentage * 100
+      //       ).toFixed(2);
+      //       this.data.changeMessage(this.message);
+      //       this.save(CLAIM_TYPE.POLICY_WITHDRAWAL);
+      //     });
 
-        final apiBody = {
-          ...message['claim'],
-          'dateOfIncident': incidentDate,
-          'claimType': claimType,
-          'reason': reason,
-        };
+      final storedClaim = Map<String, dynamic>.from(message['claim'] as Map);
+      message['claim'] = {
+        ...storedClaim,
+        'withdrawalAmount': withdrawalOutcome.amount,
+      };
+    } else if (result == 'cancelPolicyItem') {
+      await calculateTotalPremiumsPaid();
+      if (!mounted) return;
+      final proceed = await showAppThemedBottomSheet(
+        context,
+        theme: AppBottomSheetTheme.info,
+        title: 'Policy Cancellation',
+        message:
+            'Your total premiums paid is '
+            '${LifePolicyDetailsScreen._money(totalPremiumsPaid)}. '
+            'Are you sure you want to cancel this policy?',
+        primaryActionLabel: 'Proceed',
+      );
+      if (!proceed || !mounted) return;
+    }
+    // if (!proceed || !mounted) return;
+    final reason = await _showCancellationReasonSheet();
+    if (reason == null || !mounted) return;
+    await _submitRegisteredClaim(result: result, reason: reason);
+  }
 
-        await GeneralRepository().registerLifeClaim(
-          claimId: message['claim']['claimId'],
-          eskaPolicyId: policy['id'],
-          body: apiBody,
+  Future<void> _submitRegisteredClaim({
+    required String result,
+    required String reason,
+  }) async {
+    final incidentDate = Date.now();
+    final claimType = _returnClaimType(result);
+    final storedClaim = Map<String, dynamic>.from(message['claim'] as Map);
+
+    message['claim'] = {
+      ...storedClaim,
+      'description': reason,
+      'dateOfIncident': incidentDate.toString(),
+      'claimType': _claimTypeMessageValue(result),
+    };
+    // this.amount = this.message.withdrawalAmount;
+    //                   this.message.claimantCost = {
+    //                     amount: this.amount,
+    //                     provider: this.message.user.name,
+    //                     description: 'Withdrawal',
+    //                     date: this.dateOfIncident,
+    //                     providerType: PROVIDER_TYPE.CUSTOMER,
+    //                   };
+    //                   this.data.changeMessage(this.message);
+    //                   this.api
+    //                     .addClaimantCost({
+    //                       claimantId: this.message.claimant.claimantId,
+    //                       body: this.message.claimantCost,
+    //                     })
+    //                     .subscribe(() => {
+    //                       this.message.isClaim = true;
+    //                       this.data.changeMessage(this.message);
+    //                       this.router.navigateByUrl('/check-user-bank-accounts');
+    final apiBody = {
+      ...storedClaim,
+      'description': reason,
+      'dateOfIncident': incidentDate,
+      'claimType': claimType,
+      'reason': reason,
+    };
+    if (message['profile']['customer']['accountNumber'] == null ||
+        message['profile']['customer']['bankName'] == null) {
+      final proceed = await showAppThemedBottomSheet(
+        context,
+        theme: AppBottomSheetTheme.info,
+        title: 'Policy Surrender Value',
+        message: 'update your profile to complete your claim',
+        primaryActionLabel: 'Update',
+      );
+      if (proceed == true)
+        context.go(AppRoutes.signup);
+      else
+        return;
+    } else {
+      await registerLifeClaim(apiBody);
+      await addClaimant(result: result);
+      if (result == 'policyWithdrawalItem') {
+        await addClaimantCost(
+          amount: message['withdrawalAmount'] ?? 0,
+          dateOfIncident: incidentDate,
+          provider: message['user']['name'],
         );
       }
+      await submitClaim();
       if (!mounted) return;
       await saveMessage(context, message);
-      // message['claim'] = {
-      //   "description": reason,
-      //   "dateOfIncident": Date.now(),
-      //   "claimId": Uuid().v4(),
-      //   "location": '',
-      //   "causeOfLoss": 0,
-      //   "resultOfLoss": 0,
-      //   "policyNumber": policy['policyNumber'],
-      //   "policyName": policy['policyName'],
-      //   "claimType": _returnClaimType(result),
-      // };
-      // await GeneralRepository().registerLifeClaim(
-      //   claimId: message['claim']['claimId'],
-      //   eskaPolicyId: policy['id'],
-      //   body: message['claim'],
-      // );
-      // if (!mounted) return;
-      // await saveMessage(context, message);
     }
   }
 
-  Future<String?> _showCancellationReasonSheet() {
-    return showModalBottomSheet<String>(
+  Future<void> registerLifeClaim(Map<dynamic, dynamic> apiBody) async {
+    return await GeneralRepository().registerLifeClaim(
+      claimId: message['claim']['claimId'],
+      eskaPolicyId: policy['id'],
+      body: apiBody,
+    );
+  }
+
+  Future<void> addClaimant({required String result}) async {
+    final raw = Map<String, dynamic>.from(message['claimant'] as Map);
+
+    final claimant = $Claimant(
+      (b) => b
+        ..claimantId = raw['claimantId']?.toString()
+        ..claimantName = raw['claimantName']?.toString()
+        ..responsibility = ClaimantResponsibilityEnum.us
+        ..claimantType = ClaimantClaimantTypeEnum.insured
+        ..claimType = _claimantClaimType(result),
+    );
+    if (result == 'policyWithdrawalItem') {
+      claimant.toBuilder().details.replace(
+        BuiltList<ClaimantDetailsInner>([
+          ClaimantDetailsInner(
+            (b) => b
+              ..key = 'percentage'
+              ..value = message['withdrawalAmount'].toString(),
+          ),
+        ]),
+      );
+    }
+
+    return GeneralRepository().addClaimant(
+      claimId: message['claim']['claimId'],
+      company: policy['company'],
+      claimant: claimant,
+    );
+  }
+
+  Future<_PolicyWithdrawalSheetOutcome?> _showPolicyWithdrawalAmountSheet({
+    required double totalSavings,
+    required double maxWithdrawal,
+  }) {
+    return showDismissibleBottomSheet<_PolicyWithdrawalSheetOutcome>(
       context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.45),
-      builder: (_) => _PolicyCancellationReasonSheet(
+      sheetBuilder: (_) => _PolicyWithdrawalAmountSheet(
+        totalSavings: totalSavings,
+        maxWithdrawal: maxWithdrawal,
+      ),
+    );
+  }
+
+  Future<void> _showAccountStatementSheet() async {
+    await showAppThemedBottomSheet(
+      context,
+      theme: AppBottomSheetTheme.info,
+      title: 'Account Statement',
+      message:
+          'Your full account statement is not available in the app yet. '
+          'Contact support if you need a copy for this policy.',
+      primaryActionLabel: 'Close',
+    );
+  }
+
+  Future<String?> _showCancellationReasonSheet() {
+    return showDismissibleBottomSheet<String>(
+      context: context,
+      sheetBuilder: (_) => _PolicyCancellationReasonSheet(
         reasons: POLICY_CANCELLATION_REASONS.values.toList(growable: false),
       ),
     );
@@ -459,6 +679,7 @@ class _LifePolicyDetailsScreenState extends State<LifePolicyDetailsScreen> {
         policy['policyName'] == SavingsPolicy['HEIRSSAVE']?['name'] ||
         policy['policyName'] == SavingsPolicy['HEIRSSAVEEXTRA']?['name']) {
       if (validDays < 30) {
+        // if (validDays < 3000) {
         claimItems = [
           'cancelPolicyItem',
           'surrenderPolicyItem',
@@ -520,6 +741,269 @@ class _LifePolicyDetailsScreenState extends State<LifePolicyDetailsScreen> {
       _ => RegisterLifeClaimRequestClaimTypeEnum.policyCancellation,
     };
   }
+
+  String _claimTypeMessageValue(String? result) {
+    return switch (result) {
+      'surrenderPolicyItem' => CLAIM_TYPE.SURRENDER_POLICY.value,
+      'policyWithdrawalItem' => CLAIM_TYPE.POLICY_WITHDRAWAL.value,
+      'cancelPolicyItem' => CLAIM_TYPE.POLICY_CANCELLATION.value,
+      _ => CLAIM_TYPE.POLICY_CANCELLATION.value,
+    };
+  }
+
+  ClaimantClaimTypeEnum _claimantClaimType(String? result) {
+    return switch (result) {
+      'surrenderPolicyItem' => ClaimantClaimTypeEnum.surrender,
+      'policyWithdrawalItem' => ClaimantClaimTypeEnum.policyWithdrawal,
+      'cancelPolicyItem' => ClaimantClaimTypeEnum.policyCancellation,
+      _ => ClaimantClaimTypeEnum.policyCancellation,
+    };
+  }
+
+  calculateTotalPremiumsPaid() async {
+    totalPremiumsPaid = 0;
+    var response = await GeneralRepository().getPolicyPremiums(
+      policyNumber: policy['policyNumber'],
+    );
+    // .subscribe((response) => {
+    //   response.forEach((res) => {
+    //     this.totalPremiumsPaid += res.amount;
+    //   });
+    // });
+    if (response?.isNotEmpty == true) {
+      response?.forEach(
+        (res) => totalPremiumsPaid += double.parse(res.amount.toString()),
+      );
+    }
+  }
+
+  Future<void> addBankAccount() async {
+    var usersAccounts = await GeneralRepository().getUserBankAccounts();
+    // return;
+    print("jnsdjdjj k ${message['profile']['customer']}");
+
+    if (usersAccounts?.isNotEmpty == true) {
+      await GeneralRepository().setPolicyAccount(
+        eskaPolicyId: policy['id'],
+        body: {"bankAccountId": usersAccounts?[0].bankAccountId},
+      );
+      message['isClaim'] = false;
+      print("jje jej ${message['claimantCost']}");
+      await saveMessage(context, message);
+      if ((message['claim']?['claimType'] ==
+                  CLAIM_TYPE.POLICY_CANCELLATION.value &&
+              totalPremiumsPaid > INDIVIDUAL_THRESHOLD) ||
+          (message['claim']?['claimType'] ==
+                  CLAIM_TYPE.POLICY_WITHDRAWAL.value &&
+              message['claimantCost']?['amount'] > INDIVIDUAL_THRESHOLD)) {
+        // context.go(AppRoutes.generateCtr.path);
+      } else {
+        // createAccount()
+      }
+    } else {
+      final bankAccountId = const Uuid().v4();
+      final bankAccount = BankAccount(
+        (b) => b
+          ..bank = message['profile']['customer']['bankName']
+          ..bankCode = 'N/A'
+          ..accountNumber = message['profile']['customer']['accountNumber']
+          ..accountHolder =
+              message['profile']['customer']['firstName'] +
+              ' ' +
+              message['profile']['customer']['lastName']
+          ..bankId = '7aa1ef8f-504f-4489-8aba-6df5ed332c58'
+          ..bankAccountId = bankAccountId,
+      );
+
+      print(bankAccount);
+      // {
+      //     "id": 1,
+      //     "bankCode": "033",
+      //     "bankName": "UBA Plc",
+      //     "nipcode": "000004"
+      // },
+      await GeneralRepository().registerBankAccount(bankAccount: bankAccount);
+    }
+  }
+
+  List<String> savingsPolicies = [
+    SavingsPolicy['HEIRSCOUPLE']?['name'],
+    SavingsPolicy['HEIRSSALARY']?['name'],
+    SavingsPolicy['MYHEIRS']?['name'],
+    SavingsPolicy['HEIRSSAVE']?['name'],
+    // SavingsPolicy['HEIRSSAVEEXTRA']?['name'],
+    SavingsPolicy['HEIRSENTREPRENUER']?['name'],
+  ];
+
+  double totalPremiumsPaid = 0;
+
+  submitClaim() async {
+    final startDate = DateTime.tryParse(
+      policy['policyStartDate']?.toString() ?? '',
+    );
+    final validDays = DateTime.now()
+        .difference(startDate ?? DateTime.now())
+        .inDays;
+    // print(validDays);
+    // print(policy['policyName']);
+    // return;
+    var claimStatus = UpdateClaimStatusRequestStatusEnum.submitted;
+    if (!savingsPolicies.contains(policy['policyName']) ||
+        (savingsPolicies.contains(policy['policyName']) && validDays < 181)) {
+      claimStatus = UpdateClaimStatusRequestStatusEnum.cXPending;
+    }
+    await GeneralRepository().updateClaimStatus(
+      claimId: message['claim']['claimId'],
+      company: policy['company'],
+      status: claimStatus,
+    );
+    await GeneralRepository().finalizeClaimSubmission(
+      claimId: message['claim']['claimId'],
+      company: policy['company'],
+    );
+
+    await addBankAccount();
+
+    if (!mounted) return;
+    await showAppThemedBottomSheet(
+      context,
+      theme: AppBottomSheetTheme.info,
+      title: 'Claim submitted',
+      message: 'Your claim has been submitted successfully.',
+      primaryActionLabel: 'Ok',
+    );
+  }
+
+  Future<void> addClaimantCost({
+    required amount,
+    required Date dateOfIncident,
+    required provider,
+  }) async {
+    amount = message['withdrawalAmount'];
+    message['claimantCost'] = {
+      'amount': message['withdrawalAmount'],
+      'provider': message['user']['name'],
+      'description': 'Withdrawal',
+      'date': dateOfIncident.toString(),
+      'providerType': 'Customer',
+    };
+    await saveMessage(context, message);
+    await GeneralRepository().addClaimantCost(
+      claimantId: message['claimant']['claimantId'],
+      body: {...message['claimantCost'], 'date': dateOfIncident},
+    );
+
+    // .subscribe(() => {
+    //   this.message.isClaim = true;
+    //   this.data.changeMessage(this.message);
+    //   this.router.navigateByUrl('/check-user-bank-accounts');
+    // });
+  }
+
+  Future<void> _checkIfPolicyDocAccepted() async {
+    final policyDocAccepted = await GeneralRepository()
+        .getPolicyDocumentIsAccepted(
+          message['currentlyViewedPolicy']['policyNumber']?.toString() ?? '',
+        );
+    if (!policyDocAccepted) {
+      await AppTheme.showAppThemedBottomSheet(
+        context,
+        theme: AppBottomSheetTheme.info,
+        title: 'Policy Document Acknowledgement',
+        message: 'Please acknowledge the policy document to continue.',
+        // primaryActionLabel: 'Ok',
+      );
+      final result = await _showPolicyAcknowledgement(context);
+      if (result == true) {
+        await GeneralRepository().acknowledgePolicyDocument(
+          message['currentlyViewedPolicy']['policyNumber'],
+        );
+        await showAppThemedBottomSheet(
+          context,
+          theme: AppBottomSheetTheme.success,
+          title: 'Policy Document Acknowledged',
+          message: 'Policy document acknowledged successfully.',
+        );
+      }else{
+        context.pop(context);
+      }
+    }
+  }
+
+  Future<bool> _showPolicyAcknowledgement(BuildContext context) async {
+    try {
+      final result = await showModalBottomSheet<bool>(
+        context: context,
+        useSafeArea: true,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        barrierColor: Colors.black.withValues(alpha: 0.45),
+        builder: (_) =>
+            _PolicyAcknowledgementSheet(policyDocumentUrl: policyDocumentUrl),
+      );
+      return result ?? false;
+    } catch (e) {
+      print('Error showing policy acknowledgement: $e');
+      return false;
+    }
+  }
+  //   switch (policy['policyName']) {
+  //               case SavingsPolicy.HEIRSCOUPLE:
+  //               case SavingsPolicy.HEIRSSALARY:
+  //               case SavingsPolicy.MYHEIRS:
+  //               case SavingsPolicy.HEIRSSAVE:
+  //               case SavingsPolicy.HEIRSSAVEEXTRA:
+  //               case SavingsPolicy.HEIRSENTREPRENUER:
+  //                 this.claimantDetails$.pipe().subscribe((claimant) => {
+  //                   // if(claimant[0].reserveAmount <= this.fastClaimMaxAmount){
+  //                   //   this.message.claim.fastClaim = true;
+  //                   //   this.data.changeMessage(this.message);
+  //                   //   this.api.updateClaimStatus({
+  //                   //     claimId: this.message.claim.claimId,
+  //                   //     company: Company.HLA,
+  //                   //     body: { status: CLAIM_STATUS.MEMO_ACCEPTED },
+  //                   //   }).subscribe(res=>{
+  //                   //     const generatedVoucherId = v4();
+  //                   //     let voucher = {
+  //                   //       claimId: this.message.claim.claimId,
+  //                   //       email: this.message.user.email,
+  //                   //       name: this.message.user.name,
+  //                   //       phoneNumber: this.message.user.phone,
+  //                   //       company:  Company.HLA,
+  //                   //       claimantIds: [this.message.claimant.claimantId],
+  //                   //       recipientType: "Insured" as const,
+  //                   //     };
+  //                   //     this.api.prepareDischargeVoucher({
+  //                   //       voucherId: generatedVoucherId,
+  //                   //       body: voucher,
+  //                   //     }).subscribe(()=>{
+  //                   //       this.api.authorizeVouchers({
+  //                   //         body: {
+  //                   //           voucherIds: [generatedVoucherId],
+  //                   //           fastClaim: true,
+  //                   //         }
+  //                   //       }).subscribe(res=>{
+  //                   //         this.dialog.closeAll();
+  //                   //       setTimeout(() => {
+  //                   //         this.voucherList$.subscribe((res: any)=>{
+  //                   //           this.viewVoucher(res[0]);
+  //                   //         })
+  //                   //       }, 1000);
+  //                   //       })
+  //                   //     })
+  //                   //   })
+  //                   // }
+  //                 })
+  //                 break;
+  //               default:
+  //                 this.updateClaimStatus(CLAIM_STATUS.CX_PENDING);
+  //                 break;
+  //             }
+  //           });
+  //       },
+  //       (error) => {}
+  //     );
+  // }
 }
 
 class _Header extends StatelessWidget {
@@ -867,7 +1351,7 @@ class _QuickActions extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.45),
-      builder: (_) => _MoreActionsSheet(policy: policy),
+      builder: (_) => _MoreActionsSheet(policy: policy, hostContext: context),
     );
   }
 
@@ -1883,6 +2367,258 @@ class _DetailValue extends StatelessWidget {
   }
 }
 
+class _PolicyWithdrawalSheetOutcome {
+  const _PolicyWithdrawalSheetOutcome.proceed(this.amount)
+    : viewStatement = false;
+
+  const _PolicyWithdrawalSheetOutcome.viewStatement()
+    : amount = null,
+      viewStatement = true;
+
+  final double? amount;
+  final bool viewStatement;
+}
+
+class _PolicyWithdrawalAmountSheet extends StatefulWidget {
+  const _PolicyWithdrawalAmountSheet({
+    required this.totalSavings,
+    required this.maxWithdrawal,
+  });
+
+  final double totalSavings;
+  final double maxWithdrawal;
+
+  @override
+  State<_PolicyWithdrawalAmountSheet> createState() =>
+      _PolicyWithdrawalAmountSheetState();
+}
+
+class _PolicyWithdrawalAmountSheetState
+    extends State<_PolicyWithdrawalAmountSheet> {
+  final _amountController = TextEditingController();
+  String? _amountError;
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    super.dispose();
+  }
+
+  double? get _parsedAmount {
+    final raw = _amountController.text.trim().replaceAll(',', '');
+    if (raw.isEmpty) return null;
+    return double.tryParse(raw);
+  }
+
+  bool get _canProceed {
+    final amount = _parsedAmount;
+    return amount != null && amount > 0 && amount <= widget.maxWithdrawal;
+  }
+
+  void _validateAmount() {
+    final amount = _parsedAmount;
+    setState(() {
+      if (amount == null) {
+        _amountError = 'Enter a withdrawal amount';
+      } else if (amount <= 0) {
+        _amountError = 'Amount must be greater than zero';
+      } else if (amount > widget.maxWithdrawal) {
+        _amountError =
+            'Amount cannot exceed 30% of your savings '
+            '(${LifePolicyDetailsScreen._money(widget.maxWithdrawal)})';
+      } else {
+        _amountError = null;
+      }
+    });
+  }
+
+  void _proceed() {
+    _validateAmount();
+    final amount = _parsedAmount;
+    if (!_canProceed || amount == null) return;
+    Navigator.pop(context, _PolicyWithdrawalSheetOutcome.proceed(amount));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 520),
+      child: Material(
+        color: Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        clipBehavior: Clip.antiAlias,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            10,
+            20,
+            24 + bottomInset + bottomPadding,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD9DCE2),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'Policy Withdrawal',
+                style: TextStyle(
+                  color: AppColors.textColor,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Total savings: ${LifePolicyDetailsScreen._money(widget.totalSavings)}',
+                style: const TextStyle(color: AppColors.primary, fontSize: 11),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                '(** Please note that this withdrawal amount CANNOT exceed 30% '
+                'of your total savings. Also note that policy withdrawal CAN '
+                'only be done ONCE per year & TWICE during the entire '
+                'policy duration)',
+                style: TextStyle(
+                  color: AppColors.mutedColor,
+                  fontSize: 11,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Maximum withdrawable (30%): '
+                '${LifePolicyDetailsScreen._money(widget.maxWithdrawal)}',
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _amountController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                ],
+                onChanged: (_) {
+                  if (_amountError != null) _validateAmount();
+                  setState(() {});
+                },
+                decoration: InputDecoration(
+                  labelText: 'Withdrawal amount',
+                  prefixText: '₦ ',
+                  errorText: _amountError,
+                  hintText: '0.00',
+                  hintStyle: const TextStyle(
+                    color: AppColors.mutedColor,
+                    fontSize: 12,
+                  ),
+                  filled: true,
+                  fillColor: const Color(0xFFFAFAFB),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFFE2E4E9)),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFFE2E4E9)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.4,
+                    ),
+                  ),
+                  errorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFFE05252)),
+                  ),
+                  focusedErrorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFE05252),
+                      width: 1.4,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 50,
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(
+                          context,
+                          const _PolicyWithdrawalSheetOutcome.viewStatement(),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          side: const BorderSide(color: AppColors.primary),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: const Text(
+                          'View Account Statement',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 11),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: SizedBox(
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: _canProceed ? _proceed : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: const Color(0xFFE3E4E8),
+                          disabledForegroundColor: const Color(0xFFAAADB5),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: const Text('Proceed'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _PolicyCancellationReasonSheet extends StatefulWidget {
   const _PolicyCancellationReasonSheet({required this.reasons});
 
@@ -1918,66 +2654,127 @@ class _PolicyCancellationReasonSheetState
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final reasons = [...widget.reasons, _otherReason];
 
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
-        child: Material(
-          color: Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          clipBehavior: Clip.antiAlias,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(20, 10, 20, 24 + bottomInset),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFD9DCE2),
-                      borderRadius: BorderRadius.circular(4),
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 520),
+      child: Material(
+        color: Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        clipBehavior: Clip.antiAlias,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            10,
+            20,
+            24 + bottomInset + bottomPadding,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD9DCE2),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'Reason for your claim',
+                style: TextStyle(
+                  color: AppColors.textColor,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Please select the option that best describes your reason.',
+                style: TextStyle(color: AppColors.mutedColor, fontSize: 11),
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                initialValue: _selectedReason,
+                isExpanded: true,
+                menuMaxHeight: 320,
+                dropdownColor: Colors.white,
+                icon: const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: AppColors.mutedColor,
+                ),
+                hint: const Text(
+                  'Select a reason',
+                  style: TextStyle(color: AppColors.mutedColor, fontSize: 12),
+                ),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: const Color(0xFFFAFAFB),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFFE2E4E9)),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFFE2E4E9)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.4,
                     ),
                   ),
                 ),
-                const SizedBox(height: 22),
-                const Text(
-                  'Reason for your claim',
-                  style: TextStyle(
-                    color: AppColors.textColor,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-
-                const SizedBox(height: 6),
-                const Text(
-                  'Please select the option that best describes your reason.',
-                  style: TextStyle(color: AppColors.mutedColor, fontSize: 11),
-                ),
-                const SizedBox(height: 16),
-                DropdownButtonFormField<String>(
-                  initialValue: _selectedReason,
-                  isExpanded: true,
-                  menuMaxHeight: 320,
-                  dropdownColor: Colors.white,
-                  icon: const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    color: AppColors.mutedColor,
-                  ),
-                  hint: const Text(
-                    'Select a reason',
-                    style: TextStyle(color: AppColors.mutedColor, fontSize: 12),
-                  ),
+                items: reasons
+                    .map(
+                      (reason) => DropdownMenuItem<String>(
+                        value: reason,
+                        child: Text(
+                          reason,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textColor,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    )
+                    .toList(growable: false),
+                onChanged: (reason) {
+                  setState(() => _selectedReason = reason);
+                  if (reason != _otherReason) {
+                    FocusScope.of(context).unfocus();
+                  }
+                },
+              ),
+              if (_isOtherReason) ...[
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _otherReasonController,
+                  autofocus: true,
+                  minLines: 3,
+                  maxLines: 5,
+                  textCapitalization: TextCapitalization.sentences,
+                  onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
+                    hintText: 'Type your reason here',
+                    hintStyle: const TextStyle(
+                      color: AppColors.mutedColor,
+                      fontSize: 12,
+                    ),
                     filled: true,
                     fillColor: const Color(0xFFFAFAFB),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 14,
-                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: const BorderSide(color: Color(0xFFE2E4E9)),
@@ -1994,108 +2791,50 @@ class _PolicyCancellationReasonSheetState
                       ),
                     ),
                   ),
-                  items: reasons
-                      .map(
-                        (reason) => DropdownMenuItem<String>(
-                          value: reason,
-                          child: Text(
-                            reason,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textColor,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                            ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 50,
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          side: const BorderSide(color: AppColors.primary),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
-                      )
-                      .toList(growable: false),
-                  onChanged: (reason) {
-                    setState(() => _selectedReason = reason);
-                    if (reason != _otherReason) {
-                      FocusScope.of(context).unfocus();
-                    }
-                  },
-                ),
-                if (_isOtherReason) ...[
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _otherReasonController,
-                    autofocus: true,
-                    minLines: 3,
-                    maxLines: 5,
-                    textCapitalization: TextCapitalization.sentences,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      hintText: 'Type your reason here',
-                      hintStyle: const TextStyle(
-                        color: AppColors.mutedColor,
-                        fontSize: 12,
+                        child: const Text('Cancel'),
                       ),
-                      filled: true,
-                      fillColor: const Color(0xFFFAFAFB),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Color(0xFFE2E4E9)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Color(0xFFE2E4E9)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                          color: AppColors.primary,
-                          width: 1.4,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: SizedBox(
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: _canContinue ? _submit : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: const Color(0xFFE3E4E8),
+                          disabledForegroundColor: const Color(0xFFAAADB5),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
+                        child: const Text('Continue'),
                       ),
                     ),
                   ),
                 ],
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 50,
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.pop(context),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.primary,
-                            side: const BorderSide(color: AppColors.primary),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          child: const Text('Cancel'),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: SizedBox(
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: _canContinue ? _submit : null,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
-                            disabledBackgroundColor: const Color(0xFFE3E4E8),
-                            disabledForegroundColor: const Color(0xFFAAADB5),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          child: const Text('Continue'),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -2111,6 +2850,477 @@ class _PolicyCancellationReasonSheetState
   }
 }
 
+class _DirectDebitSetupSheet extends StatefulWidget {
+  const _DirectDebitSetupSheet({
+    required this.policy,
+    required this.hostContext,
+  });
+
+  final Map<String, dynamic> policy;
+  final BuildContext hostContext;
+
+  @override
+  State<_DirectDebitSetupSheet> createState() => _DirectDebitSetupSheetState();
+}
+
+class _DirectDebitSetupSheetState extends State<_DirectDebitSetupSheet> {
+  final _accountController = TextEditingController();
+  Map<String, dynamic>? _selectedBank;
+  Map<String, dynamic>? _bankInfo;
+
+  DateTime? _startDate;
+  String? _accountError;
+  String? _bankError;
+  String? _dateError;
+  String? _verifyError;
+  bool _submitting = false;
+  bool _verifyingAccount = false;
+
+  String? get _accountName {
+    final name = _bankInfo?['accountName'];
+    if (name == null) return null;
+    final text = name.toString().trim();
+    return text.isEmpty ? null : text;
+  }
+
+  Map<String, dynamic>? _parseVerifyPayload(dynamic data) {
+    if (data is List && data.isNotEmpty) {
+      final first = data.first;
+      if (first is Map) return Map<String, dynamic>.from(first);
+    }
+    if (data is Map) return Map<String, dynamic>.from(data);
+    return null;
+  }
+
+  void _clearVerification() {
+    _bankInfo = null;
+    _verifyError = null;
+  }
+
+  Map<String, dynamic>? _buildSheetResult() {
+    final accountNumber = _accountController.text.trim();
+    if (_accountName == null || _startDate == null || accountNumber.length != 10) {
+      return null;
+    }
+    return {
+      ...?_bankInfo,
+      'accountNumber': accountNumber,
+      'startDate': DateFormat('yyyy-MM-dd').format(_startDate!),
+      'bankName': _selectedBank?['bankName'],
+      'bankCode': _selectedBank?['bankCode'],
+      'nipcode': _selectedBank?['nipcode'],
+    };
+  }
+
+  @override
+  void dispose() {
+    _accountController.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _fieldDecoration({
+    required String label,
+    String? errorText,
+    Widget? suffixIcon,
+  }) {
+    return InputDecoration(
+      labelText: label,
+      errorText: errorText,
+      suffixIcon: suffixIcon,
+      filled: true,
+      fillColor: const Color(0xFFFAFAFB),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFFE2E4E9)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFFE2E4E9)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFFE05252)),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFFE05252), width: 1.4),
+      ),
+    );
+  }
+
+  bool get _canSubmit {
+    final account = _accountController.text.trim();
+    return account.length == 10 &&
+        _selectedBank != null &&
+        _startDate != null &&
+        _accountName != null &&
+        _verifyError == null &&
+        !_submitting &&
+        !_verifyingAccount;
+  }
+
+  void _maybeVerifyAccount() {
+    final account = _accountController.text.trim();
+    if (account.length == 10 && _selectedBank != null) {
+      _verifyAccount();
+    }
+  }
+
+  void _validate() {
+    final account = _accountController.text.trim();
+    setState(() {
+      if (account.isEmpty) {
+        _accountError = 'Enter your account number';
+      } else if (account.length != 10) {
+        _accountError = 'Account number must be 10 digits';
+      } else {
+        _accountError = null;
+      }
+      _bankError = _selectedBank == null ? 'Select your bank' : null;
+      _dateError = _startDate == null ? 'Select a start date' : null;
+    });
+  }
+
+  Future<void> _pickStartDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _startDate ?? now,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 3),
+    );
+    if (picked == null) return;
+    setState(() {
+      _startDate = picked;
+      _dateError = null;
+    });
+  }
+  Future<void> _verifyAccount() async {
+    final accountNumber = _accountController.text.trim();
+    if (accountNumber.length != 10 || _selectedBank == null) return;
+
+    setState(() {
+      _verifyingAccount = true;
+      _verifyError = null;
+    });
+
+    try {
+      final nipcode = _selectedBank!['nipcode']?.toString() ?? '';
+      final response = await GeneralRepository().verifyAccount(
+        accountNumber,
+        nipcode,
+      );
+      if (!mounted) return;
+
+      if (response == null) {
+        setState(() {
+          _clearVerification();
+          _verifyError = 'Could not verify this account. Please try again.';
+          _verifyingAccount = false;
+        });
+        return;
+      }
+
+      final raw = response is Map ? response['data'] : response;
+      final parsed = _parseVerifyPayload(raw);
+      final accountName = parsed?['accountName']?.toString().trim();
+
+      setState(() {
+        _bankInfo = parsed;
+        _verifyingAccount = false;
+        _verifyError =
+            accountName == null || accountName.isEmpty
+            ? 'Account name not found for this account number.'
+            : null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _clearVerification();
+        _verifyError = 'Could not verify this account. Please try again.';
+        _verifyingAccount = false;
+      });
+    }
+  }
+
+  Future<void> _submit() async {
+    _validate();
+    if (!_canSubmit) {
+      if (_accountName == null && _verifyError == null) {
+        await _verifyAccount();
+      }
+      return;
+    }
+
+    setState(() => _submitting = true);
+
+    try {
+      final accountNumber = _accountController.text.trim();
+      final bankName = _selectedBank!['bankName'].toString();
+      final bankCode = _selectedBank!['bankCode']?.toString() ?? '';
+      final startDate = DateFormat('yyyy-MM-dd').format(_startDate!);
+      final message = Map<String, dynamic>.from(
+        context.read<GeneralBloc>().state.message,
+      );
+      message['directDebit'] = {
+        'accountNumber': accountNumber,
+        'accountName': _accountName,
+        'bankName': bankName,
+        'bankCode': bankCode,
+        'startDate': startDate,
+        'policyId': widget.policy['id'],
+        'policyNumber': widget.policy['policyNumber'],
+        ...?_bankInfo,
+      };
+      await saveMessage(context, message);
+
+      if (!mounted) return;
+      final result = _buildSheetResult();
+      Navigator.pop(context, result);
+
+      if (!widget.hostContext.mounted) return;
+      await showAppThemedBottomSheet(
+        widget.hostContext,
+        theme: AppBottomSheetTheme.success,
+        title: 'Direct debit setup',
+        message:
+            'We have recorded your direct debit details. Premiums will be collected '
+            'from $bankName (${_accountName!}, ••••${accountNumber.substring(accountNumber.length - 4)}) '
+            'starting ${DateFormat.yMMMd().format(_startDate!)}.',
+        primaryActionLabel: 'Done',
+      );
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 520),
+      child: Material(
+        color: Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        clipBehavior: Clip.antiAlias,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            10,
+            20,
+            24 + bottomInset + bottomPadding,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD9DCE2),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'Enable Direct Debit',
+                style: TextStyle(
+                  color: AppColors.textColor,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Set up automatic premium payments from your bank account.',
+                style: TextStyle(
+                  color: AppColors.mutedColor,
+                  fontSize: 11,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 18),
+              DropdownMenu<Map<String, dynamic>>(
+                initialSelection: _selectedBank,
+                enableSearch: true,
+                enableFilter: true,
+                requestFocusOnTap: true,
+                expandedInsets: EdgeInsets.zero,
+                label: const Text('Bank'),
+                onSelected: (value) {
+                  setState(() {
+                    _selectedBank = value;
+                    _bankError = null;
+                    _clearVerification();
+                  });
+                  _maybeVerifyAccount();
+                },
+                dropdownMenuEntries: NIBSS_BANKS.map((bank) {
+                  return DropdownMenuEntry<Map<String, dynamic>>(
+                    value: bank,
+                    label: bank['bankName'].toString(),
+                  );
+                }).toList(),
+              ),
+              if (_bankError != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  _bankError!,
+                  style: const TextStyle(color: Color(0xFFE05252), fontSize: 12),
+                ),
+              ],
+              const SizedBox(height: 14),
+              TextField(
+                controller: _accountController,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(10),
+                ],
+                onChanged: (_) {
+                  setState(_clearVerification);
+                  if (_accountError != null) _validate();
+                  _maybeVerifyAccount();
+                },
+                decoration: _fieldDecoration(
+                  label: 'Account number',
+                  errorText: _accountError,
+                ),
+              ),
+              if (_verifyingAccount) ...[
+                const SizedBox(height: 10),
+                const LinearProgressIndicator(
+                  minHeight: 2,
+                  color: AppColors.primary,
+                  backgroundColor: Color(0xFFE8EAEE),
+                ),
+              ],
+              if (_verifyError != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _verifyError!,
+                  style: const TextStyle(
+                    color: Color(0xFFE05252),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+              if (_accountName != null) ...[
+                const SizedBox(height: 10),
+                const Text(
+                  'Account name',
+                  style: TextStyle(
+                    color: AppColors.mutedColor,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _accountName!,
+                  style: const TextStyle(
+                    color: AppColors.textColor,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 14),
+              InkWell(
+                onTap: _pickStartDate,
+                borderRadius: BorderRadius.circular(14),
+                child: InputDecorator(
+                  decoration: _fieldDecoration(
+                    label: 'Start date',
+                    errorText: _dateError,
+                    suffixIcon: const Icon(
+                      Icons.calendar_today_outlined,
+                      size: 18,
+                      color: AppColors.mutedColor,
+                    ),
+                  ),
+                  child: Text(
+                    _startDate == null
+                        ? 'Select start date'
+                        : DateFormat.yMMMd().format(_startDate!),
+                    style: TextStyle(
+                      color: _startDate == null
+                          ? AppColors.mutedColor
+                          : AppColors.textColor,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 50,
+                      child: OutlinedButton(
+                        onPressed:
+                            _submitting ? null : () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          side: const BorderSide(color: AppColors.primary),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: const Text('Cancel'),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: SizedBox(
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: _canSubmit ? _submit : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: const Color(0xFFE3E4E8),
+                          disabledForegroundColor: const Color(0xFFAAADB5),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: _submitting
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text('Submit'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ClaimActionsSheet extends StatelessWidget {
   const _ClaimActionsSheet({required this.items});
 
@@ -2118,56 +3328,55 @@ class _ClaimActionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
-        child: Material(
-          color: Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFD9DCE2),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 520),
+      child: Material(
+        color: Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(20, 10, 20, 24 + bottomPadding),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD9DCE2),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                 ),
-                const SizedBox(height: 22),
-                const Text(
-                  'Make Claim',
-                  style: TextStyle(
-                    color: AppColors.textColor,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'Make Claim',
+                style: TextStyle(
+                  color: AppColors.textColor,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
                 ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Select the claim action you want to perform.',
-                  style: TextStyle(color: AppColors.mutedColor, fontSize: 11),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Select the claim action you want to perform.',
+                style: TextStyle(color: AppColors.mutedColor, fontSize: 11),
+              ),
+              const SizedBox(height: 14),
+              ...items.map(
+                (item) => _MoreActionTile(
+                  icon: _iconFor(item),
+                  tint: _tintFor(item),
+                  title: _titleFor(item),
+                  subtitle: _subtitleFor(item),
+                  onTap: () => _selectAction(context, item),
                 ),
-                const SizedBox(height: 14),
-                ...items.map(
-                  (item) => _MoreActionTile(
-                    icon: _iconFor(item),
-                    tint: _tintFor(item),
-                    title: _titleFor(item),
-                    subtitle: _subtitleFor(item),
-                    onTap: () => _selectAction(context, item),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -2212,17 +3421,18 @@ class _ClaimActionsSheet extends StatelessWidget {
 
   static void _selectAction(BuildContext context, String item) {
     Navigator.pop(context, item);
-    // final messenger = ScaffoldMessenger.of(context);
-    // messenger.showSnackBar(
-    //   SnackBar(content: Text('${_titleFor(item)} is not available yet.')),
-    // );
   }
 }
 
 class _MoreActionsSheet extends StatelessWidget {
-  const _MoreActionsSheet({required this.policy});
+  const _MoreActionsSheet({required this.policy, required this.hostContext});
 
   final Map<String, dynamic> policy;
+  final BuildContext hostContext;
+
+  String get policyDocumentUrl =>
+      'https://customerdocument.blob.core.windows.net/customerdocuments/'
+      '${policy['policyNumber']}-policy-document.pdf';
 
   @override
   Widget build(BuildContext context) {
@@ -2265,7 +3475,7 @@ class _MoreActionsSheet extends StatelessWidget {
                   tint: const Color(0xFF7066E8),
                   title: 'Enable Direct Debit',
                   subtitle: 'Set up automatic premium payments',
-                  onTap: () => _unavailable(context, 'Direct debit'),
+                  onTap: () => _openDirectDebit(context),
                 ),
                 _MoreActionTile(
                   icon: Icons.query_stats_rounded,
@@ -2281,8 +3491,12 @@ class _MoreActionsSheet extends StatelessWidget {
                   subtitle: 'Download your term certificate',
                   onTap: () {
                     Navigator.pop(context);
-                    _showPolicyAcknowledgement(context);
+                    openUrl(policyDocumentUrl);
                   },
+                  // onTap: =>openUrl(policyDocumentUrl)
+                  //   // Navigator.pop(context);
+                  //   ;
+                  // ,
                 ),
               ],
             ),
@@ -2299,14 +3513,14 @@ class _MoreActionsSheet extends StatelessWidget {
     ).showSnackBar(SnackBar(content: Text('$feature is not available yet.')));
   }
 
-  void _showPolicyAcknowledgement(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.45),
-      builder: (_) => const _PolicyAcknowledgementSheet(),
+  Future<void> _openDirectDebit(BuildContext sheetContext) async {
+    Navigator.pop(sheetContext);
+    await showDismissibleBottomSheet<Map<String, dynamic>>(
+      context: hostContext,
+      sheetBuilder: (_) => _DirectDebitSetupSheet(
+        policy: policy,
+        hostContext: hostContext,
+      ),
     );
   }
 }
@@ -2388,7 +3602,9 @@ class _MoreActionTile extends StatelessWidget {
 }
 
 class _PolicyAcknowledgementSheet extends StatefulWidget {
-  const _PolicyAcknowledgementSheet();
+  const _PolicyAcknowledgementSheet({required this.policyDocumentUrl});
+
+  final String policyDocumentUrl;
 
   @override
   State<_PolicyAcknowledgementSheet> createState() =>
@@ -2485,7 +3701,7 @@ class _PolicyAcknowledgementSheetState
                     ),
                   ),
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () => openUrl(widget.policyDocumentUrl),
                   child: const Text(
                     'View Policy Document  →',
                     style: TextStyle(
@@ -2502,12 +3718,7 @@ class _PolicyAcknowledgementSheetState
                   child: FilledButton(
                     onPressed: _canContinue
                         ? () {
-                            Navigator.pop(context);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Policy terms accepted.'),
-                              ),
-                            );
+                            Navigator.pop(context, true);
                           }
                         : null,
                     style: FilledButton.styleFrom(

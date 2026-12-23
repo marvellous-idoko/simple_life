@@ -12,7 +12,7 @@ class _$BankAccount extends BankAccount {
   @override
   final String? bankCode;
   @override
-  final num? accountNumber;
+  final String? accountNumber;
   @override
   final String? accountHolder;
   @override
@@ -87,9 +87,9 @@ class BankAccountBuilder implements Builder<BankAccount, BankAccountBuilder> {
   String? get bankCode => _$this._bankCode;
   set bankCode(String? bankCode) => _$this._bankCode = bankCode;
 
-  num? _accountNumber;
-  num? get accountNumber => _$this._accountNumber;
-  set accountNumber(num? accountNumber) =>
+  String? _accountNumber;
+  String? get accountNumber => _$this._accountNumber;
+  set accountNumber(String? accountNumber) =>
       _$this._accountNumber = accountNumber;
 
   String? _accountHolder;

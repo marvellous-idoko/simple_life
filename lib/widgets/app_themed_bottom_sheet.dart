@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:simple_life/colors/app_colors.dart';
+import 'package:simple_life/widgets/prince_chat_avatar.dart';
 
 /// Result of [showAppThemedBottomSheet]:
 /// - `true` — primary (custom) action tapped
@@ -8,7 +9,7 @@ import 'package:simple_life/colors/app_colors.dart';
 enum AppBottomSheetTheme { success, warning, error, info }
 
 const _princeChatAvatar = 'assets/images/happy_prince.svg';
-const _princeChatAgentName = 'Prince';
+const _princeChatAgentName = 'Prince AI';
 
 class _ThemeSpec {
   const _ThemeSpec({
@@ -134,7 +135,7 @@ class AppThemedBottomSheet extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _PrinceChatAvatar(accent: spec.accent),
+                          PrinceChatAvatar(accent: spec.accent),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
@@ -292,38 +293,3 @@ class AppThemedBottomSheet extends StatelessWidget {
   }
 }
 
-class _PrinceChatAvatar extends StatelessWidget {
-  const _PrinceChatAvatar({required this.accent});
-
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 48,
-      height: 48,
-      decoration: BoxDecoration(
-        color: AppColors.backgroundMuted,
-        shape: BoxShape.circle,
-        border: Border.all(color: accent.withValues(alpha: 0.35)),
-      ),
-      padding: const EdgeInsets.all(6),
-      child: ClipOval(
-        child: Image.asset(
-          'assets/images/happy_prince.png',
-          width: 48,
-          height: 48,
-          fit: BoxFit.cover,
-        ),
-      ),
-
-      // SvgPicture.asset(
-      //   _princeChatAvatar,
-      //   semanticsLabel: 'Prince chat agent',
-      //   width: 36,
-      //   height: 36,
-      //   fit: BoxFit.contain,
-      // ),
-    );
-  }
-}

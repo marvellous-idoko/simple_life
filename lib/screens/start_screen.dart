@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:simple_life/Bloc__state/general_bloc.dart';
 import 'package:simple_life/app_routes.dart';
+import 'package:simple_life/utils/utils.dart';
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -14,6 +17,24 @@ class StartScreen extends StatefulWidget {
 }
 
 class _StartScreenState extends State<StartScreen> {
+  
+  
+  Map<String, dynamic>? message;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _prepareWelcomeMessage());
+  }
+
+  Future<void> _prepareWelcomeMessage() async {
+    if (!mounted) return;
+    message = Map<String, dynamic>.from(
+      context.read<GeneralBloc>().state.message,
+    );
+    message!['policy'] = <String, dynamic>{};
+    await saveMessage(context, message!);
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -27,7 +48,12 @@ class _StartScreenState extends State<StartScreen> {
               child: Column(
                 children: [
                   const Spacer(flex: 4),
-                  const _SimpleLifeLogo(),
+                  Image.asset(
+                    'assets/images/globe.png',
+                    width: 88,
+                    height: 88,
+                    fit: BoxFit.contain,
+                  ),
                   const Spacer(flex: 4),
                   const Text(
                     'Welcome',
@@ -40,6 +66,7 @@ class _StartScreenState extends State<StartScreen> {
                       letterSpacing: -1,
                     ),
                   ),
+
                   const SizedBox(height: 18),
                   const Text(
                     'What would you like to do?',
@@ -103,7 +130,7 @@ class _StartScreenState extends State<StartScreen> {
                           ),
                           SizedBox(height: 7),
                           Text(
-                            'Make a claim, Renew policy and more',
+                            'Make a claim, Renew Policy and More',
                             style: TextStyle(
                               color: StartScreen._secondaryColor,
                               fontSize: 16,
@@ -123,54 +150,6 @@ class _StartScreenState extends State<StartScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _SimpleLifeLogo extends StatelessWidget {
-  const _SimpleLifeLogo();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 88,
-          height: 88,
-          decoration: const BoxDecoration(
-            color: Color(0xFFD7D7D7),
-            shape: BoxShape.circle,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: const Icon(
-            Icons.public,
-            color: StartScreen._brandRed,
-            size: 91,
-          ),
-        ),
-        const SizedBox(height: 10),
-        const Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: 'Simple',
-                style: TextStyle(color: StartScreen._headingColor),
-              ),
-              TextSpan(
-                text: 'Life',
-                style: TextStyle(color: StartScreen._brandRed),
-              ),
-            ],
-          ),
-          style: TextStyle(
-            fontSize: 25,
-            height: 1,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -1.2,
-          ),
-        ),
-      ],
     );
   }
 }

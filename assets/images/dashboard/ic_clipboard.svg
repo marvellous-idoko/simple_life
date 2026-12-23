@@ -1,0 +1,24 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="142" height="147" viewBox="0 0 142 147" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="ClipboardText" filter="url(#filter0_dd_0_366)">
+<path id="Vector" d="M67 53H75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#6B7280"/>
+<path id="Vector_2" d="M67 49H75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#6B7280"/>
+<path id="Vector_3" d="M75 39H80C80.2652 39 80.5196 39.1054 80.7071 39.2929C80.8946 39.4804 81 39.7348 81 40V61C81 61.2652 80.8946 61.5196 80.7071 61.7071C80.5196 61.8946 80.2652 62 80 62H62C61.7348 62 61.4804 61.8946 61.2929 61.7071C61.1054 61.5196 61 61.2652 61 61V40C61 39.7348 61.1054 39.4804 61.2929 39.2929C61.4804 39.1054 61.7348 39 62 39H67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#6B7280"/>
+<path id="Vector_4" d="M66 43V42C66 40.6739 66.5268 39.4021 67.4645 38.4645C68.4021 37.5268 69.6739 37 71 37C72.3261 37 73.5979 37.5268 74.5355 38.4645C75.4732 39.4021 76 40.6739 76 42V43H66Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#6B7280"/>
+</g>
+<defs>
+<filter id="filter0_dd_0_366" x="-5" y="-2" width="152" height="152" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="24"/>
+<feGaussianBlur stdDeviation="30"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.309804 0 0 0 0 0.27451 0 0 0 0 0.898039 0 0 0 0.12 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_366"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="8"/>
+<feGaussianBlur stdDeviation="10"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.309804 0 0 0 0 0.27451 0 0 0 0 0.898039 0 0 0 0.06 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_0_366" result="effect2_dropShadow_0_366"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_0_366" result="shape"/>
+</filter>
+</defs>
+</svg>

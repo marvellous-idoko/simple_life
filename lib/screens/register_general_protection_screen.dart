@@ -210,19 +210,19 @@ class _RegisterProtecteeScreenState extends State<RegisterProtecteeScreen> {
                           if (HomeOwnerPolicies.contains(
                             message['policy']['type'],
                           )) ...[
-                            _FieldLabel('What building material was used?'),
-                            const SizedBox(height: 11),
-                            _FormDropdown(
-                              value: _buildingMaterial,
-                              hint: 'Please select your building material',
-                              items: const [
+                          _FieldLabel('What building material was used?'),
+                          const SizedBox(height: 11),
+                          _FormDropdown(
+                            value: _buildingMaterial,
+                            hint: 'Please select your building material',
+                            items: const [
                                 {'value': "concrete", 'label': 'Concrete'},
                                 {'value': "clay", 'label': 'Clay'},
                                 {'value': 'wood', 'label': 'Wood'},
-                              ],
-                              onChanged: (value) => setState(() {
-                                _buildingMaterial = value;
-                              }),
+                            ],
+                            onChanged: (value) => setState(() {
+                              _buildingMaterial = value;
+                            }),
                               validator: (v) =>
                                   v == null ? 'Select building material' : null,
                             ),
@@ -279,6 +279,7 @@ class _RegisterProtecteeScreenState extends State<RegisterProtecteeScreen> {
                                     : null,
                               ),
                             ],
+
                             const SizedBox(height: 14),
                           ],
                           _FieldLabel('Building Address?'),
@@ -320,43 +321,43 @@ class _RegisterProtecteeScreenState extends State<RegisterProtecteeScreen> {
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(26, 12, 26, 16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: SizedBox(
-                          height: 50,
-                          child: FilledButton(
-                            onPressed: _isSubmitting ? null : _proceed,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: _brandRed,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(26, 12, 26, 16),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 50,
+                            child: FilledButton(
+                              onPressed: _isSubmitting ? null : _proceed,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: _brandRed,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                               ),
+                              child: _isSubmitting
+                                  ? const SizedBox.square(
+                                      dimension: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.4,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Text(
+                                      'Proceed',
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                             ),
-                            child: _isSubmitting
-                                ? const SizedBox.square(
-                                    dimension: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.4,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : const Text(
-                                    'Proceed',
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -424,10 +425,10 @@ class _RegisterProtecteeScreenState extends State<RegisterProtecteeScreen> {
                 content: Text(
                   'Value entered has exceeded the total estimated mobile items $cap',
                 ),
-              ),
-            );
-          return;
-        }
+        ),
+      );
+      return;
+    }
 
         final remaining = cap - calculateTotalMobileItems(item);
         ScaffoldMessenger.of(context)
@@ -450,9 +451,9 @@ class _RegisterProtecteeScreenState extends State<RegisterProtecteeScreen> {
                 content: Text(
                   'Value entered has exceeded the total estimated stationary items $cap',
                 ),
-              ),
-            );
-          return;
+          ),
+        );
+        return;
         }
         final remaining = cap - calculateTotalStationaryItems(item);
         ScaffoldMessenger.of(context)

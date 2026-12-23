@@ -69,6 +69,9 @@ abstract class CustomerPersonalBuilder {
   String? get lastName;
   set lastName(String? lastName);
 
+  String? get email;
+  set email(String? email);
+
   Date? get dateOfBirth;
   set dateOfBirth(Date? dateOfBirth);
 
@@ -88,6 +91,8 @@ class _$$CustomerPersonal extends $CustomerPersonal {
   @override
   final String? lastName;
   @override
+  final String? email;
+  @override
   final Date? dateOfBirth;
   @override
   final CustomerPersonalGenderEnum? gender;
@@ -103,6 +108,7 @@ class _$$CustomerPersonal extends $CustomerPersonal {
   _$$CustomerPersonal._(
       {this.firstName,
       this.lastName,
+      this.email,
       this.dateOfBirth,
       this.gender,
       this.phone,
@@ -122,6 +128,7 @@ class _$$CustomerPersonal extends $CustomerPersonal {
     return other is $CustomerPersonal &&
         firstName == other.firstName &&
         lastName == other.lastName &&
+        email == other.email &&
         dateOfBirth == other.dateOfBirth &&
         gender == other.gender &&
         phone == other.phone &&
@@ -133,6 +140,7 @@ class _$$CustomerPersonal extends $CustomerPersonal {
     var _$hash = 0;
     _$hash = $jc(_$hash, firstName.hashCode);
     _$hash = $jc(_$hash, lastName.hashCode);
+    _$hash = $jc(_$hash, email.hashCode);
     _$hash = $jc(_$hash, dateOfBirth.hashCode);
     _$hash = $jc(_$hash, gender.hashCode);
     _$hash = $jc(_$hash, phone.hashCode);
@@ -146,6 +154,7 @@ class _$$CustomerPersonal extends $CustomerPersonal {
     return (newBuiltValueToStringHelper(r'$CustomerPersonal')
           ..add('firstName', firstName)
           ..add('lastName', lastName)
+          ..add('email', email)
           ..add('dateOfBirth', dateOfBirth)
           ..add('gender', gender)
           ..add('phone', phone)
@@ -167,6 +176,10 @@ class $CustomerPersonalBuilder
   String? _lastName;
   String? get lastName => _$this._lastName;
   set lastName(covariant String? lastName) => _$this._lastName = lastName;
+
+  String? _email;
+  String? get email => _$this._email;
+  set email(covariant String? email) => _$this._email = email;
 
   Date? _dateOfBirth;
   Date? get dateOfBirth => _$this._dateOfBirth;
@@ -196,6 +209,7 @@ class $CustomerPersonalBuilder
     if ($v != null) {
       _firstName = $v.firstName;
       _lastName = $v.lastName;
+      _email = $v.email;
       _dateOfBirth = $v.dateOfBirth;
       _gender = $v.gender;
       _phone = $v.phone;
@@ -223,6 +237,7 @@ class $CustomerPersonalBuilder
         _$$CustomerPersonal._(
           firstName: firstName,
           lastName: lastName,
+          email: email,
           dateOfBirth: dateOfBirth,
           gender: gender,
           phone: phone,

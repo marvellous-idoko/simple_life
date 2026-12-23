@@ -32,6 +32,7 @@ Method | HTTP request | Description
 [**addBeneficiaryShareToWholeLifeLimitedDocument**](DefaultApi.md#addbeneficiarysharetowholelifelimiteddocument) | **PATCH** /document/{documentId}/whole-life-limited/beneficiary-share/{beneficiaryId} | 
 [**addCargoToMarineCargoDocument**](DefaultApi.md#addcargotomarinecargodocument) | **PATCH** /document/{documentId}/marine-cargo/{cargoId}/{clause} | 
 [**addClaimant**](DefaultApi.md#addclaimant) | **POST** /claim/{claimId}/claimant/{company} | 
+[**addClaimantCost**](DefaultApi.md#addclaimantcost) | **PATCH** /claimant/{claimantId}/cost | 
 [**addCustomerTo3rdPartyDocument**](DefaultApi.md#addcustomerto3rdpartydocument) | **PATCH** /document/{documentId}/3rd-party | 
 [**addCustomerTo3rdPartyFireAndTheftDocument**](DefaultApi.md#addcustomerto3rdpartyfireandtheftdocument) | **PATCH** /document/{documentId}/3rd-party-fire-and-theft | 
 [**addCustomerTo3rdPartyPlusDocument**](DefaultApi.md#addcustomerto3rdpartyplusdocument) | **PATCH** /document/{documentId}/3rd-party-plus | 
@@ -129,6 +130,8 @@ Method | HTTP request | Description
 [**createBeneficiary**](DefaultApi.md#createbeneficiary) | **POST** /beneficiary/{beneficiaryId} | 
 [**createBusinessProtectDocument**](DefaultApi.md#createbusinessprotectdocument) | **POST** /document/{documentId}/business-protect | 
 [**createBusinessProtectPlusDocument**](DefaultApi.md#createbusinessprotectplusdocument) | **POST** /document/{documentId}/business-protect-plus | 
+[**createClaim**](DefaultApi.md#createclaim) | **POST** /claim/{claimId}/policy/{eskaPolicyId} | 
+[**createClaimInterest**](DefaultApi.md#createclaiminterest) | **POST** /claim/{claimId}/claim-interest/{eskaInterestSerial} | 
 [**createComprehensiveDocument**](DefaultApi.md#createcomprehensivedocument) | **POST** /document/{documentId}/comprehensive | 
 [**createCoupleDocument**](DefaultApi.md#createcoupledocument) | **POST** /document/{documentId}/couple | 
 [**createCreditLifeDocument**](DefaultApi.md#createcreditlifedocument) | **POST** /document/{documentId}/credit-life | 
@@ -168,6 +171,7 @@ Method | HTTP request | Description
 [**createTriplePayDocument**](DefaultApi.md#createtriplepaydocument) | **POST** /document/{documentId}/triple-pay | 
 [**createWholeLifeDocument**](DefaultApi.md#createwholelifedocument) | **POST** /document/{documentId}/whole-life | 
 [**createWholeLifeLimitedDocument**](DefaultApi.md#createwholelifelimiteddocument) | **POST** /document/{documentId}/whole-life-limited | 
+[**deleteBankAccount**](DefaultApi.md#deletebankaccount) | **DELETE** /user/bank-account | 
 [**deleteBeneficiaryShareFromCoupleDocument**](DefaultApi.md#deletebeneficiarysharefromcoupledocument) | **DELETE** /document/{documentId}/couple/beneficiary-share/{beneficiaryId} | 
 [**deleteBeneficiaryShareFromCreditLifeDocument**](DefaultApi.md#deletebeneficiarysharefromcreditlifedocument) | **DELETE** /document/{documentId}/credit-life/beneficiary-share/{beneficiaryId} | 
 [**deleteBeneficiaryShareFromEndowmentDocument**](DefaultApi.md#deletebeneficiarysharefromendowmentdocument) | **DELETE** /document/{documentId}/endowment/beneficiary-share/{beneficiaryId} | 
@@ -260,6 +264,7 @@ Method | HTTP request | Description
 [**getAccidentSilverInterestPremium**](DefaultApi.md#getaccidentsilverinterestpremium) | **GET** /document/{documentId}/personal-accident-silver/{accidentId}/premium | 
 [**getAccidentSilverQuote**](DefaultApi.md#getaccidentsilverquote) | **GET** /personal-accident/quote/silver | 
 [**getAllClaimsPerPolicy**](DefaultApi.md#getallclaimsperpolicy) | **GET** /policy/{eskaPolicyId}/claims/{company} | 
+[**getAttachments**](DefaultApi.md#getattachments) | **GET** /query-attachment/{queryDomainId} | 
 [**getBeneficiariesByLoggedInUser**](DefaultApi.md#getbeneficiariesbyloggedinuser) | **GET** /beneficiaries | 
 [**getBeneficiaryById**](DefaultApi.md#getbeneficiarybyid) | **GET** /beneficiary/{beneficiaryId} | 
 [**getBeneficiaryShareFromCoupleDocument**](DefaultApi.md#getbeneficiarysharefromcoupledocument) | **GET** /document/{documentId}/couple/beneficiary-share/{beneficiaryId} | 
@@ -295,6 +300,7 @@ Method | HTTP request | Description
 [**getCargoFromMarineCargoDocument**](DefaultApi.md#getcargofrommarinecargodocument) | **GET** /document/{documentId}/marine-cargo/{cargoId}/{clause} | 
 [**getCargoInterestPremium**](DefaultApi.md#getcargointerestpremium) | **GET** /document/{documentId}/marine-cargo/{cargoId}/premium/{clause} | 
 [**getCartItem**](DefaultApi.md#getcartitem) | **GET** /cart/{cartId} | 
+[**getClaimantCostAmount**](DefaultApi.md#getclaimantcostamount) | **GET** /claimant/{claimantId}/cost | 
 [**getClaimants**](DefaultApi.md#getclaimants) | **GET** /claim/{claimId}/claimant/{company} | 
 [**getComprehensiveDocument**](DefaultApi.md#getcomprehensivedocument) | **GET** /document/{documentId}/comprehensive | 
 [**getComprehensiveDocumentPremium**](DefaultApi.md#getcomprehensivedocumentpremium) | **GET** /document/{documentId}/comprehensive/premium | 
@@ -311,6 +317,8 @@ Method | HTTP request | Description
 [**getCreditLifeSumAssuredQuote**](DefaultApi.md#getcreditlifesumassuredquote) | **GET** /credit-life/quote-assured/{sumAssured}/{dob}/{term}/{frequency} | 
 [**getCustomerById**](DefaultApi.md#getcustomerbyid) | **GET** /customer/{customerId} | 
 [**getCustomersByLoggedInUser**](DefaultApi.md#getcustomersbyloggedinuser) | **GET** /customers | 
+[**getDriverLicense**](DefaultApi.md#getdriverlicense) | **GET** /claim/{claimId}/motor-driver/license | 
+[**getEnabledCampaigns**](DefaultApi.md#getenabledcampaigns) | **GET** /campaign/enabled | 
 [**getEndowmentDocument**](DefaultApi.md#getendowmentdocument) | **GET** /documents/{documentId}/endowment | 
 [**getEndowmentPremium**](DefaultApi.md#getendowmentpremium) | **GET** /document/{documentId}/endowment/premium | 
 [**getEndowmentPremiumQuote**](DefaultApi.md#getendowmentpremiumquote) | **GET** /endowment/quote-premium/{premium}/{dob}/{term}/{frequency} | 
@@ -377,6 +385,8 @@ Method | HTTP request | Description
 [**getLegacyClaimStatus**](DefaultApi.md#getlegacyclaimstatus) | **GET** /legacy-claim/policy/{policyNumber}/is-terminated | 
 [**getLgas**](DefaultApi.md#getlgas) | **GET** /lga | 
 [**getLoggedInUser**](DefaultApi.md#getloggedinuser) | **GET** /user | 
+[**getLossCauses**](DefaultApi.md#getlosscauses) | **GET** /loss-cause/class/{eskaClassId} | 
+[**getLossResult**](DefaultApi.md#getlossresult) | **GET** /loss-result/class/{eskaClassId} | 
 [**getMarineCargo**](DefaultApi.md#getmarinecargo) | **GET** /cargo/{cargoId} | 
 [**getMarineCargoDocument**](DefaultApi.md#getmarinecargodocument) | **GET** /document/{documentId}/marine-cargo/{clause} | 
 [**getMarineCargoQuote**](DefaultApi.md#getmarinecargoquote) | **GET** /marine-cargo/quote/{amount}/{exchangeRate}/{clause}/{loading} | 
@@ -413,11 +423,13 @@ Method | HTTP request | Description
 [**getPersonFromAccidentPlatinumDocument**](DefaultApi.md#getpersonfromaccidentplatinumdocument) | **GET** /document/{documentId}/personal-accident-platinum/{accidentId} | 
 [**getPersonFromAccidentSilverDocument**](DefaultApi.md#getpersonfromaccidentsilverdocument) | **GET** /document/{documentId}/personal-accident-silver/{accidentId} | 
 [**getPolicies**](DefaultApi.md#getpolicies) | **GET** /policy | 
+[**getPolicyAccount**](DefaultApi.md#getpolicyaccount) | **GET** /policy/{eskaPolicyId}/account | 
 [**getPolicyBeneficiariesByEskaPolicyId**](DefaultApi.md#getpolicybeneficiariesbyeskapolicyid) | **GET** /policy/{eskaPolicyId}/beneficiary | 
 [**getPolicyInterestsByEskaPolicyId**](DefaultApi.md#getpolicyinterestsbyeskapolicyid) | **GET** /policy/{eskaPolicyId}/interests/{eskaClassId} | 
 [**getPolicyMissedPremiumByEskaPolicyId**](DefaultApi.md#getpolicymissedpremiumbyeskapolicyid) | **GET** /policy/missed-premium/{eskaPolicyId}/company/{company} | 
 [**getPolicyPremiums**](DefaultApi.md#getpolicypremiums) | **GET** /premium/{policyNumber} | 
 [**getPolicyUpcomingPremiumByEskaPolicyId**](DefaultApi.md#getpolicyupcomingpremiumbyeskapolicyid) | **GET** /policy/upcoming-premium/{eskaPolicyId}/company/{company} | 
+[**getPolicyWithdrawalAmountPercentage**](DefaultApi.md#getpolicywithdrawalamountpercentage) | **GET** /policy/{eskaPolicyId}/{amount}/percentage/{claimId} | 
 [**getPostedPolicyPremiumByEskaPolicyId**](DefaultApi.md#getpostedpolicypremiumbyeskapolicyid) | **GET** /policy/posted-premium/{eskaPolicyId} | 
 [**getRenterById**](DefaultApi.md#getrenterbyid) | **GET** /renter/{renterId} | 
 [**getSalaryDocument**](DefaultApi.md#getsalarydocument) | **GET** /document/{documentId}/salary | 
@@ -432,6 +444,7 @@ Method | HTTP request | Description
 [**getSavePremium**](DefaultApi.md#getsavepremium) | **GET** /document/{documentId}/save/premium | 
 [**getSavePremiumQuote**](DefaultApi.md#getsavepremiumquote) | **GET** /save/quote-premium/{premium}/{contribution}/{dob}/{term}/{frequency} | 
 [**getSaveSumAssuredQuote**](DefaultApi.md#getsavesumassuredquote) | **GET** /save/quote-assured/{sumAssured}/{savings}/{dob}/{term}/{frequency} | 
+[**getSelectedCustomerAndInsuredPerson**](DefaultApi.md#getselectedcustomerandinsuredperson) | **GET** /user/selected-customer-and-insured-person | 
 [**getShopFromBusinessProtectDocument**](DefaultApi.md#getshopfrombusinessprotectdocument) | **GET** /document/{documentId}/business-protect/{renterId} | 
 [**getShopFromBusinessProtectPlusDocument**](DefaultApi.md#getshopfrombusinessprotectplusdocument) | **GET** /document/{documentId}/business-protect-plus/{renterId} | 
 [**getSinglePolicy**](DefaultApi.md#getsinglepolicy) | **GET** /policy/{eskaPolicyId}/company/{company} | 
@@ -476,6 +489,7 @@ Method | HTTP request | Description
 [**getTriplePayPremium**](DefaultApi.md#gettriplepaypremium) | **GET** /document/{documentId}/triple-pay/premium | 
 [**getTriplePayPremiumQuote**](DefaultApi.md#gettriplepaypremiumquote) | **GET** /triple-pay/quote-premium/{premium}/{dob}/{term}/{frequency} | 
 [**getTriplePaySumAssuredQuote**](DefaultApi.md#gettriplepaysumassuredquote) | **GET** /triple-pay/quote-assured/{sumAssured}/{dob}/{term}/{frequency} | 
+[**getUserBankAccounts**](DefaultApi.md#getuserbankaccounts) | **GET** /user/bank-account | 
 [**getWholeLifeAssuredQuote**](DefaultApi.md#getwholelifeassuredquote) | **GET** /whole-life/quote-assured/{sumAssured}/{dob}/{term}/{frequency} | 
 [**getWholeLifeDocument**](DefaultApi.md#getwholelifedocument) | **GET** /document/{documentId}/whole-life | 
 [**getWholeLifeDocumentPremium**](DefaultApi.md#getwholelifedocumentpremium) | **GET** /document/{documentId}/whole-life/premium | 
@@ -485,6 +499,7 @@ Method | HTTP request | Description
 [**getWholeLifeLimitedPremiumQuote**](DefaultApi.md#getwholelifelimitedpremiumquote) | **GET** /whole-life-limited/quote-premium/{premium}/{dob}/{term}/{frequency} | 
 [**getWholeLifePremiumQuote**](DefaultApi.md#getwholelifepremiumquote) | **GET** /whole-life/quote-premium/{premium}/{dob}/{term}/{frequency} | 
 [**isPasswordLogin**](DefaultApi.md#ispasswordlogin) | **POST** /user/is-login-by-password | 
+[**logUserBiometricIn**](DefaultApi.md#loguserbiometricin) | **POST** /user/biometric-login | 
 [**logUserIn**](DefaultApi.md#loguserin) | **POST** /user/login | 
 [**logUserInPayment**](DefaultApi.md#loguserinpayment) | **POST** /user/login/payment | 
 [**payFor3rdPartyDocument**](DefaultApi.md#payfor3rdpartydocument) | **GET** /document/{documentId}/3rd-party/pay/{payId} | 
@@ -544,6 +559,7 @@ Method | HTTP request | Description
 [**registerAccidentGoldPayment**](DefaultApi.md#registeraccidentgoldpayment) | **POST** /document/{documentId}/personal-accident-gold/pay/{payId} | 
 [**registerAccidentPlatinumPayment**](DefaultApi.md#registeraccidentplatinumpayment) | **POST** /document/{documentId}/personal-accident-platinum/pay/{payId} | 
 [**registerAccidentSilverPayment**](DefaultApi.md#registeraccidentsilverpayment) | **POST** /document/{documentId}/personal-accident-silver/pay/{payId} | 
+[**registerBankAccount**](DefaultApi.md#registerbankaccount) | **POST** /user/bank-account | 
 [**registerBusinessProtectPayment**](DefaultApi.md#registerbusinessprotectpayment) | **POST** /document/{documentId}/business-protect/pay/{payId} | 
 [**registerBusinessProtectPlusPayment**](DefaultApi.md#registerbusinessprotectpluspayment) | **POST** /document/{documentId}/business-protect-plus/pay/{payId} | 
 [**registerComprehensivePayment**](DefaultApi.md#registercomprehensivepayment) | **POST** /document/{documentId}/comprehensive/pay/{payId} | 
@@ -585,16 +601,20 @@ Method | HTTP request | Description
 [**registerTermAssurancePayment**](DefaultApi.md#registertermassurancepayment) | **POST** /document/{documentId}/term-assurance/pay/{payId} | 
 [**registerTravellerPayment**](DefaultApi.md#registertravellerpayment) | **POST** /document/{documentId}/traveller/pay/{payId} | 
 [**registerTriplePayPayment**](DefaultApi.md#registertriplepaypayment) | **POST** /document/{documentId}/triple-pay/pay/{payId} | 
+[**registerUserProfile**](DefaultApi.md#registeruserprofile) | **POST** /user/register-profile | 
 [**registerUserWithoutPassword**](DefaultApi.md#registeruserwithoutpassword) | **POST** /user/register | 
 [**registerWholeLifeLimitedPayment**](DefaultApi.md#registerwholelifelimitedpayment) | **POST** /document/{documentId}/whole-life-limited/pay/{payId} | 
 [**registerWholeLifePayment**](DefaultApi.md#registerwholelifepayment) | **POST** /document/{documentId}/whole-life/pay/{payId} | 
 [**removeClaimant**](DefaultApi.md#removeclaimant) | **DELETE** /claim/{claimId}/claimant/{company} | 
 [**resetOtp**](DefaultApi.md#resetotp) | **POST** /user/reset | 
+[**selectCustomerAndInsuredPerson**](DefaultApi.md#selectcustomerandinsuredperson) | **PATCH** /customer/{customerId}/insured-person/{personId}/selected | 
 [**sendBuyActionToCustomerExperience**](DefaultApi.md#sendbuyactiontocustomerexperience) | **POST** /customer-experience/{company}/contact/{phoneNumber} | 
+[**setPolicyAccount**](DefaultApi.md#setpolicyaccount) | **POST** /policy/{eskaPolicyId}/account | 
 [**signUpUser**](DefaultApi.md#signupuser) | **POST** /user/signup | 
 [**updateClaimStatus**](DefaultApi.md#updateclaimstatus) | **PATCH** /claim/{claimId}/status/{company} | 
 [**updateCustomer**](DefaultApi.md#updatecustomer) | **PATCH** /customer/{customerId} | 
 [**updateCustomerAddress**](DefaultApi.md#updatecustomeraddress) | **PATCH** /customer/{customerId}/address | 
+[**updateCustomerAndInsuredPerson**](DefaultApi.md#updatecustomerandinsuredperson) | **PUT** /customer/{customerId}/insured-person/{personId} | 
 [**updateCustomerIdCard**](DefaultApi.md#updatecustomeridcard) | **PATCH** /customer/{customerId}/id-card | 
 [**updateCustomerIdDetails**](DefaultApi.md#updatecustomeriddetails) | **PATCH** /customer/{customerId}/id-details | 
 [**updateCustomerUtilityBill**](DefaultApi.md#updatecustomerutilitybill) | **PATCH** /customer/{customerId}/utility-bill | 
@@ -602,6 +622,9 @@ Method | HTTP request | Description
 [**updateInsuredPersonPhoto**](DefaultApi.md#updateinsuredpersonphoto) | **PATCH** /insured-person/{personId}/photo | 
 [**updateInsuredPersonSignature**](DefaultApi.md#updateinsuredpersonsignature) | **PATCH** /insured-person/{personId}/signature | 
 [**updateMotorParticulars**](DefaultApi.md#updatemotorparticulars) | **PUT** /motor/{motorId} | 
+[**updateUserFcmToken**](DefaultApi.md#updateuserfcmtoken) | **PATCH** /user/fcm-token | 
+[**uploadAttachment**](DefaultApi.md#uploadattachment) | **POST** /query-attachment/{queryDomainId} | 
+[**uploadDriverLicense**](DefaultApi.md#uploaddriverlicense) | **POST** /claim/{claimId}/motor-driver/license | 
 [**uploadFrontSide**](DefaultApi.md#uploadfrontside) | **PATCH** /motor/{motorId}/front-side | 
 [**uploadLeftSide**](DefaultApi.md#uploadleftside) | **PATCH** /motor/{motorId}/left-side | 
 [**uploadRearSide**](DefaultApi.md#uploadrearside) | **PATCH** /motor/{motorId}/rear-side | 
@@ -1655,6 +1678,50 @@ Name | Type | Description  | Notes
  **claimId** | **String**|  | 
  **company** | **String**|  | 
  **claimant** | [**Claimant**](Claimant.md)|  | [optional] 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **addClaimantCost**
+> addClaimantCost(claimantId, claimantCost)
+
+
+
+Add Claimant Cost
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final String claimantId = 1a409cfa-cc12-4034-abd2-cc2308be29f2; // String | 
+final ClaimantCost claimantCost = ; // ClaimantCost | 
+
+try {
+    api.addClaimantCost(claimantId, claimantCost);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->addClaimantCost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **claimantId** | **String**|  | 
+ **claimantCost** | [**ClaimantCost**](ClaimantCost.md)|  | [optional] 
 
 ### Return type
 
@@ -6019,6 +6086,96 @@ void (empty response body)
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **createClaim**
+> createClaim(claimId, eskaPolicyId, createClaimRequest)
+
+
+
+Create a Claim
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final String claimId = 1a409cfa-cc12-4034-abd2-cc2308be29f2; // String | 
+final num eskaPolicyId = 8.14; // num | 
+final CreateClaimRequest createClaimRequest = ; // CreateClaimRequest | 
+
+try {
+    api.createClaim(claimId, eskaPolicyId, createClaimRequest);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->createClaim: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **claimId** | **String**|  | 
+ **eskaPolicyId** | **num**|  | 
+ **createClaimRequest** | [**CreateClaimRequest**](CreateClaimRequest.md)|  | [optional] 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **createClaimInterest**
+> createClaimInterest(claimId, eskaInterestSerial)
+
+
+
+Create Claim Interest
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final String claimId = 1a409cfa-cc12-4034-abd2-cc2308be29f2; // String | 
+final num eskaInterestSerial = 8.14; // num | 
+
+try {
+    api.createClaimInterest(claimId, eskaInterestSerial);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->createClaimInterest: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **claimId** | **String**|  | 
+ **eskaInterestSerial** | **num**|  | 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **createComprehensiveDocument**
 > createComprehensiveDocument(documentId, create3rdPartyDocumentRequest)
 
@@ -7717,6 +7874,48 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **documentId** | **String**|  | 
  **deathCover** | [**DeathCover**](DeathCover.md)|  | [optional] 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **deleteBankAccount**
+> deleteBankAccount(deleteBankAccountRequest)
+
+
+
+Delete User Bank Account
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final DeleteBankAccountRequest deleteBankAccountRequest = ; // DeleteBankAccountRequest | 
+
+try {
+    api.deleteBankAccount(deleteBankAccountRequest);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->deleteBankAccount: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **deleteBankAccountRequest** | [**DeleteBankAccountRequest**](DeleteBankAccountRequest.md)|  | [optional] 
 
 ### Return type
 
@@ -11780,6 +11979,49 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **getAttachments**
+> BuiltList<GetAttachments200ResponseInner> getAttachments(queryDomainId)
+
+
+
+Get Attachments
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final String queryDomainId = f453db02-6337-4797-922c-2fb836b3a146; // String | 
+
+try {
+    final response = api.getAttachments(queryDomainId);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->getAttachments: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **queryDomainId** | **String**|  | 
+
+### Return type
+
+[**BuiltList&lt;GetAttachments200ResponseInner&gt;**](GetAttachments200ResponseInner.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **getBeneficiariesByLoggedInUser**
 > BuiltList<Beneficiary> getBeneficiariesByLoggedInUser()
 
@@ -13337,6 +13579,50 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **getClaimantCostAmount**
+> getClaimantCostAmount(claimantId, getPolicyPremiums200ResponseInner)
+
+
+
+Get Claimant Cost Amount
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final String claimantId = 1a409cfa-cc12-4034-abd2-cc2308be29f2; // String | 
+final GetPolicyPremiums200ResponseInner getPolicyPremiums200ResponseInner = ; // GetPolicyPremiums200ResponseInner | 
+
+try {
+    api.getClaimantCostAmount(claimantId, getPolicyPremiums200ResponseInner);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->getClaimantCostAmount: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **claimantId** | **String**|  | 
+ **getPolicyPremiums200ResponseInner** | [**GetPolicyPremiums200ResponseInner**](GetPolicyPremiums200ResponseInner.md)|  | [optional] 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **getClaimants**
 > BuiltList<GetClaimants200ResponseInner> getClaimants(claimId, company)
 
@@ -14041,6 +14327,88 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**BuiltList&lt;Customer&gt;**](Customer.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getDriverLicense**
+> GetDriverLicense200Response getDriverLicense(claimId)
+
+
+
+Get License of Driver
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final String claimId = 1a409cfa-cc12-4034-abd2-cc2308be29f2; // String | 
+
+try {
+    final response = api.getDriverLicense(claimId);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->getDriverLicense: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **claimId** | **String**|  | 
+
+### Return type
+
+[**GetDriverLicense200Response**](GetDriverLicense200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getEnabledCampaigns**
+> BuiltList<GetEnabledCampaigns200ResponseInner> getEnabledCampaigns()
+
+
+
+Get Enabled Campaigns
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+
+try {
+    final response = api.getEnabledCampaigns();
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->getEnabledCampaigns: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**BuiltList&lt;GetEnabledCampaigns200ResponseInner&gt;**](GetEnabledCampaigns200ResponseInner.md)
 
 ### Authorization
 
@@ -16973,6 +17341,92 @@ This endpoint does not need any parameter.
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **getLossCauses**
+> JsonObject getLossCauses(eskaClassId)
+
+
+
+Get Loss Causes
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final num eskaClassId = 8.14; // num | 
+
+try {
+    final response = api.getLossCauses(eskaClassId);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->getLossCauses: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **eskaClassId** | **num**|  | 
+
+### Return type
+
+[**JsonObject**](JsonObject.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getLossResult**
+> JsonObject getLossResult(eskaClassId)
+
+
+
+Get Loss Result
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final num eskaClassId = 8.14; // num | 
+
+try {
+    final response = api.getLossResult(eskaClassId);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->getLossResult: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **eskaClassId** | **num**|  | 
+
+### Return type
+
+[**JsonObject**](JsonObject.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **getMarineCargo**
 > CargoParticulars getMarineCargo(cargoId)
 
@@ -18587,6 +19041,49 @@ This endpoint does not need any parameter.
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **getPolicyAccount**
+> BuiltList<BankAccount> getPolicyAccount(eskaPolicyId)
+
+
+
+Get an Account for Policy
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final num eskaPolicyId = 8.14; // num | 
+
+try {
+    final response = api.getPolicyAccount(eskaPolicyId);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->getPolicyAccount: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **eskaPolicyId** | **num**|  | 
+
+### Return type
+
+[**BuiltList&lt;BankAccount&gt;**](BankAccount.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **getPolicyBeneficiariesByEskaPolicyId**
 > JsonObject getPolicyBeneficiariesByEskaPolicyId(eskaPolicyId)
 
@@ -18796,6 +19293,53 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**BuiltList&lt;PolicyPremiumDue&gt;**](PolicyPremiumDue.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getPolicyWithdrawalAmountPercentage**
+> GetPolicyWithdrawalAmountPercentage200Response getPolicyWithdrawalAmountPercentage(eskaPolicyId, amount, claimId)
+
+
+
+Get Policy Withdrawal Amount Percentage
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final num eskaPolicyId = 8.14; // num | 
+final num amount = 8.14; // num | 
+final String claimId = 1a409cfa-cc12-4034-abd2-cc2308be29f2; // String | 
+
+try {
+    final response = api.getPolicyWithdrawalAmountPercentage(eskaPolicyId, amount, claimId);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->getPolicyWithdrawalAmountPercentage: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **eskaPolicyId** | **num**|  | 
+ **amount** | **num**|  | 
+ **claimId** | **String**|  | 
+
+### Return type
+
+[**GetPolicyWithdrawalAmountPercentage200Response**](GetPolicyWithdrawalAmountPercentage200Response.md)
 
 ### Authorization
 
@@ -19450,6 +19994,45 @@ Name | Type | Description  | Notes
 ### Authorization
 
 No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getSelectedCustomerAndInsuredPerson**
+> SelectedCustomerInsuredPersonResponse getSelectedCustomerAndInsuredPerson()
+
+
+
+Returns the customer and insured person marked `isSelected: true` for the authenticated user.
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+
+try {
+    final response = api.getSelectedCustomerAndInsuredPerson();
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->getSelectedCustomerAndInsuredPerson: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**SelectedCustomerInsuredPersonResponse**](SelectedCustomerInsuredPersonResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
 
 ### HTTP request headers
 
@@ -21422,6 +22005,45 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **getUserBankAccounts**
+> BuiltList<BankAccount> getUserBankAccounts()
+
+
+
+Get User Bank Accounts
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+
+try {
+    final response = api.getUserBankAccounts();
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->getUserBankAccounts: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**BuiltList&lt;BankAccount&gt;**](BankAccount.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **getWholeLifeAssuredQuote**
 > SaveSumAssuredQuote getWholeLifeAssuredQuote(sumAssured, dob, term, frequency)
 
@@ -21821,6 +22443,49 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**IsPasswordLogin200Response**](IsPasswordLogin200Response.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **logUserBiometricIn**
+> AuthToken logUserBiometricIn(logUserInRequest)
+
+
+
+Log a user in with Biometric
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final LogUserInRequest logUserInRequest = ; // LogUserInRequest | 
+
+try {
+    final response = api.logUserBiometricIn(logUserInRequest);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->logUserBiometricIn: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **logUserInRequest** | [**LogUserInRequest**](LogUserInRequest.md)|  | [optional] 
+
+### Return type
+
+[**AuthToken**](AuthToken.md)
 
 ### Authorization
 
@@ -24489,6 +25154,48 @@ void (empty response body)
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **registerBankAccount**
+> registerBankAccount(bankAccount)
+
+
+
+Register Bank Account
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final BankAccount bankAccount = ; // BankAccount | 
+
+try {
+    api.registerBankAccount(bankAccount);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->registerBankAccount: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **bankAccount** | [**BankAccount**](BankAccount.md)|  | [optional] 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **registerBusinessProtectPayment**
 > registerBusinessProtectPayment(documentId, payId, payEntry)
 
@@ -26375,6 +27082,49 @@ void (empty response body)
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **registerUserProfile**
+> RegisterUserProfileResponse registerUserProfile(registerUserProfileRequest)
+
+
+
+Creates a user with password, an individual customer, and an insured person in one request. Initial customer and insured person are marked selected.
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final RegisterUserProfileRequest registerUserProfileRequest = ; // RegisterUserProfileRequest | 
+
+try {
+    final response = api.registerUserProfile(registerUserProfileRequest);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->registerUserProfile: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **registerUserProfileRequest** | [**RegisterUserProfileRequest**](RegisterUserProfileRequest.md)|  | 
+
+### Return type
+
+[**RegisterUserProfileResponse**](RegisterUserProfileResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **registerUserWithoutPassword**
 > registerUserWithoutPassword(registerUserWithoutPasswordRequest)
 
@@ -26597,6 +27347,51 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **selectCustomerAndInsuredPerson**
+> CustomerInsuredPersonPairResponse selectCustomerAndInsuredPerson(customerId, personId)
+
+
+
+Marks the given customer and insured person as selected (`isSelected: true`) and clears selection on other records owned by the user.
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final String customerId = customerId_example; // String | 
+final String personId = personId_example; // String | 
+
+try {
+    final response = api.selectCustomerAndInsuredPerson(customerId, personId);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->selectCustomerAndInsuredPerson: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **customerId** | **String**|  | 
+ **personId** | **String**|  | 
+
+### Return type
+
+[**CustomerInsuredPersonPairResponse**](CustomerInsuredPersonPairResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **sendBuyActionToCustomerExperience**
 > sendBuyActionToCustomerExperience(company, phoneNumber, sendBuyActionToCustomerExperienceRequest)
 
@@ -26643,6 +27438,50 @@ void (empty response body)
 ### Authorization
 
 [apiKey](../README.md#apiKey), [appId](../README.md#appId)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **setPolicyAccount**
+> setPolicyAccount(eskaPolicyId, deleteBankAccountRequest)
+
+
+
+Set an Account for Policy
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final num eskaPolicyId = 8.14; // num | 
+final DeleteBankAccountRequest deleteBankAccountRequest = ; // DeleteBankAccountRequest | 
+
+try {
+    api.setPolicyAccount(eskaPolicyId, deleteBankAccountRequest);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->setPolicyAccount: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **eskaPolicyId** | **num**|  | 
+ **deleteBankAccountRequest** | [**DeleteBankAccountRequest**](DeleteBankAccountRequest.md)|  | [optional] 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
 
 ### HTTP request headers
 
@@ -26815,6 +27654,53 @@ Name | Type | Description  | Notes
 ### Return type
 
 void (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **updateCustomerAndInsuredPerson**
+> CustomerInsuredPersonPairResponse updateCustomerAndInsuredPerson(customerId, personId, updateCustomerAndInsuredPersonRequest)
+
+
+
+Updates customer and insured person profile fields and marks the pair as selected.
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final String customerId = customerId_example; // String | 
+final String personId = personId_example; // String | 
+final UpdateCustomerAndInsuredPersonRequest updateCustomerAndInsuredPersonRequest = ; // UpdateCustomerAndInsuredPersonRequest | 
+
+try {
+    final response = api.updateCustomerAndInsuredPerson(customerId, personId, updateCustomerAndInsuredPersonRequest);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->updateCustomerAndInsuredPerson: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **customerId** | **String**|  | 
+ **personId** | **String**|  | 
+ **updateCustomerAndInsuredPersonRequest** | [**UpdateCustomerAndInsuredPersonRequest**](UpdateCustomerAndInsuredPersonRequest.md)|  | 
+
+### Return type
+
+[**CustomerInsuredPersonPairResponse**](CustomerInsuredPersonPairResponse.md)
 
 ### Authorization
 
@@ -27119,6 +28005,137 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **motorId** | **String**|  | 
  **motorParticulars** | [**MotorParticulars**](MotorParticulars.md)|  | [optional] 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **updateUserFcmToken**
+> JsonObject updateUserFcmToken(updateFcmTokenRequest)
+
+
+
+Stores the FCM device token for the authenticated user (push notifications).
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final UpdateFcmTokenRequest updateFcmTokenRequest = ; // UpdateFcmTokenRequest | 
+
+try {
+    final response = api.updateUserFcmToken(updateFcmTokenRequest);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->updateUserFcmToken: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **updateFcmTokenRequest** | [**UpdateFcmTokenRequest**](UpdateFcmTokenRequest.md)|  | 
+
+### Return type
+
+[**JsonObject**](JsonObject.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **uploadAttachment**
+> uploadAttachment(queryDomainId, upload)
+
+
+
+Upload a supporting document
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final String queryDomainId = f453db02-6337-4797-922c-2fb836b3a146; // String | 
+final Upload upload = ; // Upload | 
+
+try {
+    api.uploadAttachment(queryDomainId, upload);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->uploadAttachment: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **queryDomainId** | **String**|  | 
+ **upload** | [**Upload**](Upload.md)|  | [optional] 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **uploadDriverLicense**
+> uploadDriverLicense(claimId, upload)
+
+
+
+Upload License of Driver
+
+### Example
+```dart
+import 'package:openapi/api.dart';
+
+final api = Openapi().getDefaultApi();
+final String claimId = 1a409cfa-cc12-4034-abd2-cc2308be29f2; // String | 
+final Upload upload = ; // Upload | 
+
+try {
+    api.uploadDriverLicense(claimId, upload);
+} on DioException catch (e) {
+    print('Exception when calling DefaultApi->uploadDriverLicense: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **claimId** | **String**|  | 
+ **upload** | [**Upload**](Upload.md)|  | [optional] 
 
 ### Return type
 

@@ -15,6 +15,7 @@ class ApiClient {
 
   ApiClient({
     String baseUrl = 'https://retail-api.staging.heirslifeassurance.com',
+   // String baseUrl = 'http://localhost:8005',
     // String baseUrl = 'http://10.0.2.2:8005',
     // String baseUrl = 'https://live-retail-api.prod.heirslifeassurance.com',
   }) {

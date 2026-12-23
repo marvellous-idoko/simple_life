@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **bank** | **String** | Bank Name | [optional] 
 **bankCode** | **String** | CBN Bank Code | [optional] 
-**accountNumber** | **num** | Account Number | [optional] 
+**accountNumber** | **String** | Account Number | [optional] 
 **accountHolder** | **String** |  | [optional] 
 **bankId** | **String** | Bank Id | [optional] 
 **bankAccountId** | **String** | Bank Account Id | [optional] 

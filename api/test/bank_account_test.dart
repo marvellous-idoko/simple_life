@@ -20,7 +20,7 @@ void main() {
     });
 
     // Account Number
-    // num accountNumber
+    // String accountNumber
     test('to test the property `accountNumber`', () async {
       // TODO
     });

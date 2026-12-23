@@ -29,7 +29,7 @@ abstract class BankAccount implements Built<BankAccount, BankAccountBuilder> {
 
   /// Account Number
   @BuiltValueField(wireName: r'accountNumber')
-  num? get accountNumber;
+  String? get accountNumber;
 
   @BuiltValueField(wireName: r'accountHolder')
   String? get accountHolder;
@@ -83,7 +83,7 @@ class _$BankAccountSerializer implements PrimitiveSerializer<BankAccount> {
       yield r'accountNumber';
       yield serializers.serialize(
         object.accountNumber,
-        specifiedType: const FullType(num),
+        specifiedType: const FullType(String),
       );
     }
     if (object.accountHolder != null) {
@@ -149,8 +149,8 @@ class _$BankAccountSerializer implements PrimitiveSerializer<BankAccount> {
         case r'accountNumber':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType.nullable(num),
-          ) as num?;
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
           if (valueDes == null) continue;
           result.accountNumber = valueDes;
           break;

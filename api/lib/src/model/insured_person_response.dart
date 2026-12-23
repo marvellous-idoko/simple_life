@@ -17,6 +17,7 @@ part 'insured_person_response.g.dart';
 /// Properties:
 /// * [firstName] 
 /// * [lastName] 
+/// * [email] 
 /// * [dateOfBirth] 
 /// * [gender] 
 /// * [phone] 
@@ -143,6 +144,13 @@ class _$InsuredPersonResponseSerializer implements PrimitiveSerializer<InsuredPe
         specifiedType: const FullType(String),
       );
     }
+    if (object.email != null) {
+      yield r'email';
+      yield serializers.serialize(
+        object.email,
+        specifiedType: const FullType(String),
+      );
+    }
   }
 
   @override
@@ -253,6 +261,14 @@ class _$InsuredPersonResponseSerializer implements PrimitiveSerializer<InsuredPe
           ) as String?;
           if (valueDes == null) continue;
           result.bvn = valueDes;
+          break;
+        case r'email':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.email = valueDes;
           break;
         default:
           unhandled.add(key);

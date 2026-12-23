@@ -4,6 +4,7 @@ abstract class AppRoutes {
   static const String getQuote = '/get-quote';
   static const String getQuoteProductDetails = '/get-quote-product-details/:id';
   static const String home = '/home';
+  static const String myRewards = '/my-rewards';
   static const String signup = '/signup';
   static const String signInWithPassword = '/sign-in-with-password';
   static const String signInWithOtp = '/sign-in-with-otp';
@@ -18,6 +19,10 @@ abstract class AppRoutes {
   static const String buy = '/buy';
   static const String wallet = '/wallet';
   static const String profile = '/profile';
+  static const String privacyPolicy = '/privacy-policy';
+  static const String aboutSimpleLife = '/about-simple-life';
+  static const String notifications = '/notifications';
+  static const String biometricLogin = '/biometric-login';
   static const String editProfile = '/profile/edit';
   static const String lifeProducts = '/life-products';
   static const String lifeProductForm = '/life-products/:code/apply';

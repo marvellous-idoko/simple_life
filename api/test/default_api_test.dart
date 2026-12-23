@@ -168,6 +168,13 @@ void main() {
       // TODO
     });
 
+    // Add Claimant Cost
+    //
+    //Future addClaimantCost(String claimantId, { ClaimantCost claimantCost }) async
+    test('test addClaimantCost', () async {
+      // TODO
+    });
+
     // Add customer to document
     //
     //Future addCustomerTo3rdPartyDocument(String documentId, { CustomerId customerId }) async
@@ -847,6 +854,20 @@ void main() {
       // TODO
     });
 
+    // Create a Claim
+    //
+    //Future createClaim(String claimId, num eskaPolicyId, { CreateClaimRequest createClaimRequest }) async
+    test('test createClaim', () async {
+      // TODO
+    });
+
+    // Create Claim Interest
+    //
+    //Future createClaimInterest(String claimId, num eskaInterestSerial) async
+    test('test createClaimInterest', () async {
+      // TODO
+    });
+
     // Create comprehensive document
     //
     //Future createComprehensiveDocument(String documentId, { Create3rdPartyDocumentRequest create3rdPartyDocumentRequest }) async
@@ -1117,6 +1138,13 @@ void main() {
     //
     //Future createWholeLifeLimitedDocument(String documentId, { DeathCover deathCover }) async
     test('test createWholeLifeLimitedDocument', () async {
+      // TODO
+    });
+
+    // Delete User Bank Account
+    //
+    //Future deleteBankAccount({ DeleteBankAccountRequest deleteBankAccountRequest }) async
+    test('test deleteBankAccount', () async {
       // TODO
     });
 
@@ -1764,6 +1792,13 @@ void main() {
       // TODO
     });
 
+    // Get Attachments
+    //
+    //Future<BuiltList<GetAttachments200ResponseInner>> getAttachments(String queryDomainId) async
+    test('test getAttachments', () async {
+      // TODO
+    });
+
     // Get a users registered Beneficiaries
     //
     //Future<BuiltList<Beneficiary>> getBeneficiariesByLoggedInUser() async
@@ -2009,6 +2044,13 @@ void main() {
       // TODO
     });
 
+    // Get Claimant Cost Amount
+    //
+    //Future getClaimantCostAmount(String claimantId, { GetPolicyPremiums200ResponseInner getPolicyPremiums200ResponseInner }) async
+    test('test getClaimantCostAmount', () async {
+      // TODO
+    });
+
     // Get all Claimants
     //
     //Future<BuiltList<GetClaimants200ResponseInner>> getClaimants(String claimId, String company) async
@@ -2118,6 +2160,20 @@ void main() {
     //
     //Future<BuiltList<Customer>> getCustomersByLoggedInUser() async
     test('test getCustomersByLoggedInUser', () async {
+      // TODO
+    });
+
+    // Get License of Driver
+    //
+    //Future<GetDriverLicense200Response> getDriverLicense(String claimId) async
+    test('test getDriverLicense', () async {
+      // TODO
+    });
+
+    // Get Enabled Campaigns
+    //
+    //Future<BuiltList<GetEnabledCampaigns200ResponseInner>> getEnabledCampaigns() async
+    test('test getEnabledCampaigns', () async {
       // TODO
     });
 
@@ -2583,6 +2639,20 @@ void main() {
       // TODO
     });
 
+    // Get Loss Causes
+    //
+    //Future<JsonObject> getLossCauses(num eskaClassId) async
+    test('test getLossCauses', () async {
+      // TODO
+    });
+
+    // Get Loss Result
+    //
+    //Future<JsonObject> getLossResult(num eskaClassId) async
+    test('test getLossResult', () async {
+      // TODO
+    });
+
     // get particulars for marine cargo
     //
     //Future<CargoParticulars> getMarineCargo(String cargoId) async
@@ -2835,6 +2905,13 @@ void main() {
       // TODO
     });
 
+    // Get an Account for Policy
+    //
+    //Future<BuiltList<BankAccount>> getPolicyAccount(num eskaPolicyId) async
+    test('test getPolicyAccount', () async {
+      // TODO
+    });
+
     // Get Policy Beneficiaries
     //
     //Future<JsonObject> getPolicyBeneficiariesByEskaPolicyId(num eskaPolicyId) async
@@ -2867,6 +2944,13 @@ void main() {
     //
     //Future<BuiltList<PolicyPremiumDue>> getPolicyUpcomingPremiumByEskaPolicyId(num eskaPolicyId, String company) async
     test('test getPolicyUpcomingPremiumByEskaPolicyId', () async {
+      // TODO
+    });
+
+    // Get Policy Withdrawal Amount Percentage
+    //
+    //Future<GetPolicyWithdrawalAmountPercentage200Response> getPolicyWithdrawalAmountPercentage(num eskaPolicyId, num amount, String claimId) async
+    test('test getPolicyWithdrawalAmountPercentage', () async {
       // TODO
     });
 
@@ -2965,6 +3049,13 @@ void main() {
     //
     //Future<SaveSumAssuredQuote> getSaveSumAssuredQuote(num sumAssured, num savings, String dob, num term, String frequency) async
     test('test getSaveSumAssuredQuote', () async {
+      // TODO
+    });
+
+    // Returns the customer and insured person marked `isSelected: true` for the authenticated user.
+    //
+    //Future<SelectedCustomerInsuredPersonResponse> getSelectedCustomerAndInsuredPerson() async
+    test('test getSelectedCustomerAndInsuredPerson', () async {
       // TODO
     });
 
@@ -3276,6 +3367,13 @@ void main() {
       // TODO
     });
 
+    // Get User Bank Accounts
+    //
+    //Future<BuiltList<BankAccount>> getUserBankAccounts() async
+    test('test getUserBankAccounts', () async {
+      // TODO
+    });
+
     // Get Quote for Premium Payment
     //
     //Future<SaveSumAssuredQuote> getWholeLifeAssuredQuote(num sumAssured, String dob, num term, String frequency) async
@@ -3336,6 +3434,13 @@ void main() {
     //
     //Future<IsPasswordLogin200Response> isPasswordLogin({ ResetOtpRequest resetOtpRequest }) async
     test('test isPasswordLogin', () async {
+      // TODO
+    });
+
+    // Log a user in with Biometric
+    //
+    //Future<AuthToken> logUserBiometricIn({ LogUserInRequest logUserInRequest }) async
+    test('test logUserBiometricIn', () async {
       // TODO
     });
 
@@ -3752,6 +3857,13 @@ void main() {
       // TODO
     });
 
+    // Register Bank Account
+    //
+    //Future registerBankAccount({ BankAccount bankAccount }) async
+    test('test registerBankAccount', () async {
+      // TODO
+    });
+
     // Register Holder Payment
     //
     //Future registerBusinessProtectPayment(String documentId, String payId, { PayEntry payEntry }) async
@@ -4039,6 +4151,13 @@ void main() {
       // TODO
     });
 
+    // Creates a user with password, an individual customer, and an insured person in one request. Initial customer and insured person are marked selected.
+    //
+    //Future<RegisterUserProfileResponse> registerUserProfile(RegisterUserProfileRequest registerUserProfileRequest) async
+    test('test registerUserProfile', () async {
+      // TODO
+    });
+
     // create a user without password
     //
     //Future registerUserWithoutPassword({ RegisterUserWithoutPasswordRequest registerUserWithoutPasswordRequest }) async
@@ -4074,10 +4193,24 @@ void main() {
       // TODO
     });
 
+    // Marks the given customer and insured person as selected (`isSelected: true`) and clears selection on other records owned by the user.
+    //
+    //Future<CustomerInsuredPersonPairResponse> selectCustomerAndInsuredPerson(String customerId, String personId) async
+    test('test selectCustomerAndInsuredPerson', () async {
+      // TODO
+    });
+
     // Connect with Customer Experience
     //
     //Future sendBuyActionToCustomerExperience(String company, String phoneNumber, { SendBuyActionToCustomerExperienceRequest sendBuyActionToCustomerExperienceRequest }) async
     test('test sendBuyActionToCustomerExperience', () async {
+      // TODO
+    });
+
+    // Set an Account for Policy
+    //
+    //Future setPolicyAccount(num eskaPolicyId, { DeleteBankAccountRequest deleteBankAccountRequest }) async
+    test('test setPolicyAccount', () async {
       // TODO
     });
 
@@ -4106,6 +4239,13 @@ void main() {
     //
     //Future updateCustomerAddress(String customerId, { Address address }) async
     test('test updateCustomerAddress', () async {
+      // TODO
+    });
+
+    // Updates customer and insured person profile fields and marks the pair as selected.
+    //
+    //Future<CustomerInsuredPersonPairResponse> updateCustomerAndInsuredPerson(String customerId, String personId, UpdateCustomerAndInsuredPersonRequest updateCustomerAndInsuredPersonRequest) async
+    test('test updateCustomerAndInsuredPerson', () async {
       // TODO
     });
 
@@ -4155,6 +4295,27 @@ void main() {
     //
     //Future updateMotorParticulars(String motorId, { MotorParticulars motorParticulars }) async
     test('test updateMotorParticulars', () async {
+      // TODO
+    });
+
+    // Stores the FCM device token for the authenticated user (push notifications).
+    //
+    //Future<JsonObject> updateUserFcmToken(UpdateFcmTokenRequest updateFcmTokenRequest) async
+    test('test updateUserFcmToken', () async {
+      // TODO
+    });
+
+    // Upload a supporting document
+    //
+    //Future uploadAttachment(String queryDomainId, { Upload upload }) async
+    test('test uploadAttachment', () async {
+      // TODO
+    });
+
+    // Upload License of Driver
+    //
+    //Future uploadDriverLicense(String claimId, { Upload upload }) async
+    test('test uploadDriverLicense', () async {
       // TODO
     });
 

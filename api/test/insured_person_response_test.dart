@@ -17,6 +17,11 @@ void main() {
       // TODO
     });
 
+    // String email
+    test('to test the property `email`', () async {
+      // TODO
+    });
+
     // Date dateOfBirth
     test('to test the property `dateOfBirth`', () async {
       // TODO

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:simple_life/app_routes.dart';
 import 'package:simple_life/navigation/app_page_transitions.dart';
+import 'package:simple_life/navigation/shell_navigation.dart';
 import 'package:simple_life/screens/beneficiaries_screen.dart';
+import 'package:simple_life/screens/event_details_screen.dart';
 import 'package:simple_life/screens/general-policy-summary.dart';
 import 'package:simple_life/screens/general_products_screen.dart';
 import 'package:simple_life/screens/get_quote_product_details_screen.dart';
@@ -21,8 +23,16 @@ import 'package:simple_life/screens/personal_accident_policy_summary.dart';
 import 'package:simple_life/screens/motor_policy_quote_form.dart';
 import 'package:simple_life/screens/register_general_protection_screen.dart';
 import 'package:simple_life/screens/register_motor_screen.dart';
+import 'package:simple_life/screens/my_claims_screen.dart';
 import 'package:simple_life/screens/my_policies_screen.dart';
+import 'package:simple_life/screens/my_rewards_screen.dart';
+import 'package:simple_life/screens/notifications_screen.dart';
+import 'package:simple_life/screens/privacy_policy_screen.dart';
+import 'package:simple_life/screens/about_simple_life_screen.dart';
+import 'package:simple_life/screens/biometric_login_screen.dart';
+import 'package:simple_life/screens/edit_profile_screen.dart';
 import 'package:simple_life/screens/profile_screen.dart';
+import 'package:simple_life/screens/wallet_screen.dart';
 import 'package:simple_life/screens/select_profile_screen.dart';
 import 'package:simple_life/screens/sign_in_with_otp_screen.dart';
 import 'package:simple_life/screens/sign_in_with_password_screen.dart';
@@ -62,6 +72,34 @@ final GoRouter appRoutes = GoRouter(
       child: (context, state) => const SelectProfileScreen(),
     ),
     slideGoRoute(
+      path: AppRoutes.aboutSimpleLife,
+      child: (context, state) => const AboutSimpleLifeScreen(),
+    ),
+    slideGoRoute(
+      path: AppRoutes.biometricLogin,
+      child: (context, state) => const BiometricLoginScreen(),
+    ),
+    // slideGoRoute(
+    //   path: AppRoutes.editProfile,
+    //   child: (context, state) => EditProfileScreen(
+    //     startEditing: state.extra == true,
+    //   ),
+    // ),
+    slideGoRoute(
+      path: AppRoutes.editProfile,
+      child: (context, state) => SignupScreen(),
+    ),
+    // slideGoRoute(
+    //   path: AppRoutes.editProfile,
+    //   child: (context, state) => EditProfileScreen(
+    //     startEditing: state.extra == true,
+    //   ),
+    // ),
+    slideGoRoute(
+      path: AppRoutes.privacyPolicy,
+      child: (context, state) => const PrivacyPolicyScreen(),
+    ),
+    slideGoRoute(
       path: AppRoutes.lifeProducts,
       child: (context, state) => const LifeProductsScreen(),
     ),
@@ -77,6 +115,22 @@ final GoRouter appRoutes = GoRouter(
     slideGoRoute(
       path: AppRoutes.beneficiaries,
       child: (context, state) => const BeneficiariesScreen(),
+    ),
+    slideGoRoute(
+      path: AppRoutes.makeClaim,
+      child: (context, state) => const EventDetailsScreen(),
+    ),
+    slideGoRoute(
+      path: AppRoutes.myClaims,
+      child: (context, state) => const MyClaimsScreen(),
+    ),
+    slideGoRoute(
+      path: AppRoutes.notifications,
+      child: (context, state) => const NotificationsScreen(),
+    ),
+    slideGoRoute(
+      path: AppRoutes.myRewards,
+      child: (context, state) => const MyRewardsScreen(),
     ),
     slideGoRoute(
       path: AppRoutes.lifeProductDetails,
@@ -137,11 +191,8 @@ final GoRouter appRoutes = GoRouter(
             child: AppBottomBar(
               currentIndex: navigationShell.currentIndex,
               onTap: (index) {
-                if (index >= navigationShell.route.branches.length) return;
-                navigationShell.goBranch(
-                  index,
-                  initialLocation: index == navigationShell.currentIndex,
-                );
+                if (index >= shellTabRoots.length) return;
+                context.go(shellTabRoots[index]);
               },
             ),
           ),
@@ -193,10 +244,7 @@ final GoRouter appRoutes = GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.wallet,
-              builder: (context, state) => const _ShellPlaceholder(
-                icon: Icons.account_balance_wallet_outlined,
-                title: 'Wallet',
-              ),
+              builder: (context, state) => const WalletScreen(),
             ),
           ],
         ),

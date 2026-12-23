@@ -89,6 +89,7 @@ Class | Method | HTTP request | Description
 [*DefaultApi*](doc/DefaultApi.md) | [**addBeneficiaryShareToWholeLifeLimitedDocument**](doc/DefaultApi.md#addbeneficiarysharetowholelifelimiteddocument) | **PATCH** /document/{documentId}/whole-life-limited/beneficiary-share/{beneficiaryId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**addCargoToMarineCargoDocument**](doc/DefaultApi.md#addcargotomarinecargodocument) | **PATCH** /document/{documentId}/marine-cargo/{cargoId}/{clause} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**addClaimant**](doc/DefaultApi.md#addclaimant) | **POST** /claim/{claimId}/claimant/{company} | 
+[*DefaultApi*](doc/DefaultApi.md) | [**addClaimantCost**](doc/DefaultApi.md#addclaimantcost) | **PATCH** /claimant/{claimantId}/cost | 
 [*DefaultApi*](doc/DefaultApi.md) | [**addCustomerTo3rdPartyDocument**](doc/DefaultApi.md#addcustomerto3rdpartydocument) | **PATCH** /document/{documentId}/3rd-party | 
 [*DefaultApi*](doc/DefaultApi.md) | [**addCustomerTo3rdPartyFireAndTheftDocument**](doc/DefaultApi.md#addcustomerto3rdpartyfireandtheftdocument) | **PATCH** /document/{documentId}/3rd-party-fire-and-theft | 
 [*DefaultApi*](doc/DefaultApi.md) | [**addCustomerTo3rdPartyPlusDocument**](doc/DefaultApi.md#addcustomerto3rdpartyplusdocument) | **PATCH** /document/{documentId}/3rd-party-plus | 
@@ -186,6 +187,8 @@ Class | Method | HTTP request | Description
 [*DefaultApi*](doc/DefaultApi.md) | [**createBeneficiary**](doc/DefaultApi.md#createbeneficiary) | **POST** /beneficiary/{beneficiaryId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**createBusinessProtectDocument**](doc/DefaultApi.md#createbusinessprotectdocument) | **POST** /document/{documentId}/business-protect | 
 [*DefaultApi*](doc/DefaultApi.md) | [**createBusinessProtectPlusDocument**](doc/DefaultApi.md#createbusinessprotectplusdocument) | **POST** /document/{documentId}/business-protect-plus | 
+[*DefaultApi*](doc/DefaultApi.md) | [**createClaim**](doc/DefaultApi.md#createclaim) | **POST** /claim/{claimId}/policy/{eskaPolicyId} | 
+[*DefaultApi*](doc/DefaultApi.md) | [**createClaimInterest**](doc/DefaultApi.md#createclaiminterest) | **POST** /claim/{claimId}/claim-interest/{eskaInterestSerial} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**createComprehensiveDocument**](doc/DefaultApi.md#createcomprehensivedocument) | **POST** /document/{documentId}/comprehensive | 
 [*DefaultApi*](doc/DefaultApi.md) | [**createCoupleDocument**](doc/DefaultApi.md#createcoupledocument) | **POST** /document/{documentId}/couple | 
 [*DefaultApi*](doc/DefaultApi.md) | [**createCreditLifeDocument**](doc/DefaultApi.md#createcreditlifedocument) | **POST** /document/{documentId}/credit-life | 
@@ -225,6 +228,7 @@ Class | Method | HTTP request | Description
 [*DefaultApi*](doc/DefaultApi.md) | [**createTriplePayDocument**](doc/DefaultApi.md#createtriplepaydocument) | **POST** /document/{documentId}/triple-pay | 
 [*DefaultApi*](doc/DefaultApi.md) | [**createWholeLifeDocument**](doc/DefaultApi.md#createwholelifedocument) | **POST** /document/{documentId}/whole-life | 
 [*DefaultApi*](doc/DefaultApi.md) | [**createWholeLifeLimitedDocument**](doc/DefaultApi.md#createwholelifelimiteddocument) | **POST** /document/{documentId}/whole-life-limited | 
+[*DefaultApi*](doc/DefaultApi.md) | [**deleteBankAccount**](doc/DefaultApi.md#deletebankaccount) | **DELETE** /user/bank-account | 
 [*DefaultApi*](doc/DefaultApi.md) | [**deleteBeneficiaryShareFromCoupleDocument**](doc/DefaultApi.md#deletebeneficiarysharefromcoupledocument) | **DELETE** /document/{documentId}/couple/beneficiary-share/{beneficiaryId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**deleteBeneficiaryShareFromCreditLifeDocument**](doc/DefaultApi.md#deletebeneficiarysharefromcreditlifedocument) | **DELETE** /document/{documentId}/credit-life/beneficiary-share/{beneficiaryId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**deleteBeneficiaryShareFromEndowmentDocument**](doc/DefaultApi.md#deletebeneficiarysharefromendowmentdocument) | **DELETE** /document/{documentId}/endowment/beneficiary-share/{beneficiaryId} | 
@@ -317,6 +321,7 @@ Class | Method | HTTP request | Description
 [*DefaultApi*](doc/DefaultApi.md) | [**getAccidentSilverInterestPremium**](doc/DefaultApi.md#getaccidentsilverinterestpremium) | **GET** /document/{documentId}/personal-accident-silver/{accidentId}/premium | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getAccidentSilverQuote**](doc/DefaultApi.md#getaccidentsilverquote) | **GET** /personal-accident/quote/silver | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getAllClaimsPerPolicy**](doc/DefaultApi.md#getallclaimsperpolicy) | **GET** /policy/{eskaPolicyId}/claims/{company} | 
+[*DefaultApi*](doc/DefaultApi.md) | [**getAttachments**](doc/DefaultApi.md#getattachments) | **GET** /query-attachment/{queryDomainId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getBeneficiariesByLoggedInUser**](doc/DefaultApi.md#getbeneficiariesbyloggedinuser) | **GET** /beneficiaries | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getBeneficiaryById**](doc/DefaultApi.md#getbeneficiarybyid) | **GET** /beneficiary/{beneficiaryId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getBeneficiaryShareFromCoupleDocument**](doc/DefaultApi.md#getbeneficiarysharefromcoupledocument) | **GET** /document/{documentId}/couple/beneficiary-share/{beneficiaryId} | 
@@ -352,6 +357,7 @@ Class | Method | HTTP request | Description
 [*DefaultApi*](doc/DefaultApi.md) | [**getCargoFromMarineCargoDocument**](doc/DefaultApi.md#getcargofrommarinecargodocument) | **GET** /document/{documentId}/marine-cargo/{cargoId}/{clause} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getCargoInterestPremium**](doc/DefaultApi.md#getcargointerestpremium) | **GET** /document/{documentId}/marine-cargo/{cargoId}/premium/{clause} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getCartItem**](doc/DefaultApi.md#getcartitem) | **GET** /cart/{cartId} | 
+[*DefaultApi*](doc/DefaultApi.md) | [**getClaimantCostAmount**](doc/DefaultApi.md#getclaimantcostamount) | **GET** /claimant/{claimantId}/cost | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getClaimants**](doc/DefaultApi.md#getclaimants) | **GET** /claim/{claimId}/claimant/{company} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getComprehensiveDocument**](doc/DefaultApi.md#getcomprehensivedocument) | **GET** /document/{documentId}/comprehensive | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getComprehensiveDocumentPremium**](doc/DefaultApi.md#getcomprehensivedocumentpremium) | **GET** /document/{documentId}/comprehensive/premium | 
@@ -368,6 +374,8 @@ Class | Method | HTTP request | Description
 [*DefaultApi*](doc/DefaultApi.md) | [**getCreditLifeSumAssuredQuote**](doc/DefaultApi.md#getcreditlifesumassuredquote) | **GET** /credit-life/quote-assured/{sumAssured}/{dob}/{term}/{frequency} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getCustomerById**](doc/DefaultApi.md#getcustomerbyid) | **GET** /customer/{customerId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getCustomersByLoggedInUser**](doc/DefaultApi.md#getcustomersbyloggedinuser) | **GET** /customers | 
+[*DefaultApi*](doc/DefaultApi.md) | [**getDriverLicense**](doc/DefaultApi.md#getdriverlicense) | **GET** /claim/{claimId}/motor-driver/license | 
+[*DefaultApi*](doc/DefaultApi.md) | [**getEnabledCampaigns**](doc/DefaultApi.md#getenabledcampaigns) | **GET** /campaign/enabled | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getEndowmentDocument**](doc/DefaultApi.md#getendowmentdocument) | **GET** /documents/{documentId}/endowment | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getEndowmentPremium**](doc/DefaultApi.md#getendowmentpremium) | **GET** /document/{documentId}/endowment/premium | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getEndowmentPremiumQuote**](doc/DefaultApi.md#getendowmentpremiumquote) | **GET** /endowment/quote-premium/{premium}/{dob}/{term}/{frequency} | 
@@ -434,6 +442,8 @@ Class | Method | HTTP request | Description
 [*DefaultApi*](doc/DefaultApi.md) | [**getLegacyClaimStatus**](doc/DefaultApi.md#getlegacyclaimstatus) | **GET** /legacy-claim/policy/{policyNumber}/is-terminated | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getLgas**](doc/DefaultApi.md#getlgas) | **GET** /lga | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getLoggedInUser**](doc/DefaultApi.md#getloggedinuser) | **GET** /user | 
+[*DefaultApi*](doc/DefaultApi.md) | [**getLossCauses**](doc/DefaultApi.md#getlosscauses) | **GET** /loss-cause/class/{eskaClassId} | 
+[*DefaultApi*](doc/DefaultApi.md) | [**getLossResult**](doc/DefaultApi.md#getlossresult) | **GET** /loss-result/class/{eskaClassId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getMarineCargo**](doc/DefaultApi.md#getmarinecargo) | **GET** /cargo/{cargoId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getMarineCargoDocument**](doc/DefaultApi.md#getmarinecargodocument) | **GET** /document/{documentId}/marine-cargo/{clause} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getMarineCargoQuote**](doc/DefaultApi.md#getmarinecargoquote) | **GET** /marine-cargo/quote/{amount}/{exchangeRate}/{clause}/{loading} | 
@@ -470,11 +480,13 @@ Class | Method | HTTP request | Description
 [*DefaultApi*](doc/DefaultApi.md) | [**getPersonFromAccidentPlatinumDocument**](doc/DefaultApi.md#getpersonfromaccidentplatinumdocument) | **GET** /document/{documentId}/personal-accident-platinum/{accidentId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getPersonFromAccidentSilverDocument**](doc/DefaultApi.md#getpersonfromaccidentsilverdocument) | **GET** /document/{documentId}/personal-accident-silver/{accidentId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getPolicies**](doc/DefaultApi.md#getpolicies) | **GET** /policy | 
+[*DefaultApi*](doc/DefaultApi.md) | [**getPolicyAccount**](doc/DefaultApi.md#getpolicyaccount) | **GET** /policy/{eskaPolicyId}/account | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getPolicyBeneficiariesByEskaPolicyId**](doc/DefaultApi.md#getpolicybeneficiariesbyeskapolicyid) | **GET** /policy/{eskaPolicyId}/beneficiary | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getPolicyInterestsByEskaPolicyId**](doc/DefaultApi.md#getpolicyinterestsbyeskapolicyid) | **GET** /policy/{eskaPolicyId}/interests/{eskaClassId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getPolicyMissedPremiumByEskaPolicyId**](doc/DefaultApi.md#getpolicymissedpremiumbyeskapolicyid) | **GET** /policy/missed-premium/{eskaPolicyId}/company/{company} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getPolicyPremiums**](doc/DefaultApi.md#getpolicypremiums) | **GET** /premium/{policyNumber} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getPolicyUpcomingPremiumByEskaPolicyId**](doc/DefaultApi.md#getpolicyupcomingpremiumbyeskapolicyid) | **GET** /policy/upcoming-premium/{eskaPolicyId}/company/{company} | 
+[*DefaultApi*](doc/DefaultApi.md) | [**getPolicyWithdrawalAmountPercentage**](doc/DefaultApi.md#getpolicywithdrawalamountpercentage) | **GET** /policy/{eskaPolicyId}/{amount}/percentage/{claimId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getPostedPolicyPremiumByEskaPolicyId**](doc/DefaultApi.md#getpostedpolicypremiumbyeskapolicyid) | **GET** /policy/posted-premium/{eskaPolicyId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getRenterById**](doc/DefaultApi.md#getrenterbyid) | **GET** /renter/{renterId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getSalaryDocument**](doc/DefaultApi.md#getsalarydocument) | **GET** /document/{documentId}/salary | 
@@ -489,6 +501,7 @@ Class | Method | HTTP request | Description
 [*DefaultApi*](doc/DefaultApi.md) | [**getSavePremium**](doc/DefaultApi.md#getsavepremium) | **GET** /document/{documentId}/save/premium | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getSavePremiumQuote**](doc/DefaultApi.md#getsavepremiumquote) | **GET** /save/quote-premium/{premium}/{contribution}/{dob}/{term}/{frequency} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getSaveSumAssuredQuote**](doc/DefaultApi.md#getsavesumassuredquote) | **GET** /save/quote-assured/{sumAssured}/{savings}/{dob}/{term}/{frequency} | 
+[*DefaultApi*](doc/DefaultApi.md) | [**getSelectedCustomerAndInsuredPerson**](doc/DefaultApi.md#getselectedcustomerandinsuredperson) | **GET** /user/selected-customer-and-insured-person | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getShopFromBusinessProtectDocument**](doc/DefaultApi.md#getshopfrombusinessprotectdocument) | **GET** /document/{documentId}/business-protect/{renterId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getShopFromBusinessProtectPlusDocument**](doc/DefaultApi.md#getshopfrombusinessprotectplusdocument) | **GET** /document/{documentId}/business-protect-plus/{renterId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getSinglePolicy**](doc/DefaultApi.md#getsinglepolicy) | **GET** /policy/{eskaPolicyId}/company/{company} | 
@@ -533,6 +546,7 @@ Class | Method | HTTP request | Description
 [*DefaultApi*](doc/DefaultApi.md) | [**getTriplePayPremium**](doc/DefaultApi.md#gettriplepaypremium) | **GET** /document/{documentId}/triple-pay/premium | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getTriplePayPremiumQuote**](doc/DefaultApi.md#gettriplepaypremiumquote) | **GET** /triple-pay/quote-premium/{premium}/{dob}/{term}/{frequency} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getTriplePaySumAssuredQuote**](doc/DefaultApi.md#gettriplepaysumassuredquote) | **GET** /triple-pay/quote-assured/{sumAssured}/{dob}/{term}/{frequency} | 
+[*DefaultApi*](doc/DefaultApi.md) | [**getUserBankAccounts**](doc/DefaultApi.md#getuserbankaccounts) | **GET** /user/bank-account | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getWholeLifeAssuredQuote**](doc/DefaultApi.md#getwholelifeassuredquote) | **GET** /whole-life/quote-assured/{sumAssured}/{dob}/{term}/{frequency} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getWholeLifeDocument**](doc/DefaultApi.md#getwholelifedocument) | **GET** /document/{documentId}/whole-life | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getWholeLifeDocumentPremium**](doc/DefaultApi.md#getwholelifedocumentpremium) | **GET** /document/{documentId}/whole-life/premium | 
@@ -542,6 +556,7 @@ Class | Method | HTTP request | Description
 [*DefaultApi*](doc/DefaultApi.md) | [**getWholeLifeLimitedPremiumQuote**](doc/DefaultApi.md#getwholelifelimitedpremiumquote) | **GET** /whole-life-limited/quote-premium/{premium}/{dob}/{term}/{frequency} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**getWholeLifePremiumQuote**](doc/DefaultApi.md#getwholelifepremiumquote) | **GET** /whole-life/quote-premium/{premium}/{dob}/{term}/{frequency} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**isPasswordLogin**](doc/DefaultApi.md#ispasswordlogin) | **POST** /user/is-login-by-password | 
+[*DefaultApi*](doc/DefaultApi.md) | [**logUserBiometricIn**](doc/DefaultApi.md#loguserbiometricin) | **POST** /user/biometric-login | 
 [*DefaultApi*](doc/DefaultApi.md) | [**logUserIn**](doc/DefaultApi.md#loguserin) | **POST** /user/login | 
 [*DefaultApi*](doc/DefaultApi.md) | [**logUserInPayment**](doc/DefaultApi.md#loguserinpayment) | **POST** /user/login/payment | 
 [*DefaultApi*](doc/DefaultApi.md) | [**payFor3rdPartyDocument**](doc/DefaultApi.md#payfor3rdpartydocument) | **GET** /document/{documentId}/3rd-party/pay/{payId} | 
@@ -601,6 +616,7 @@ Class | Method | HTTP request | Description
 [*DefaultApi*](doc/DefaultApi.md) | [**registerAccidentGoldPayment**](doc/DefaultApi.md#registeraccidentgoldpayment) | **POST** /document/{documentId}/personal-accident-gold/pay/{payId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**registerAccidentPlatinumPayment**](doc/DefaultApi.md#registeraccidentplatinumpayment) | **POST** /document/{documentId}/personal-accident-platinum/pay/{payId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**registerAccidentSilverPayment**](doc/DefaultApi.md#registeraccidentsilverpayment) | **POST** /document/{documentId}/personal-accident-silver/pay/{payId} | 
+[*DefaultApi*](doc/DefaultApi.md) | [**registerBankAccount**](doc/DefaultApi.md#registerbankaccount) | **POST** /user/bank-account | 
 [*DefaultApi*](doc/DefaultApi.md) | [**registerBusinessProtectPayment**](doc/DefaultApi.md#registerbusinessprotectpayment) | **POST** /document/{documentId}/business-protect/pay/{payId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**registerBusinessProtectPlusPayment**](doc/DefaultApi.md#registerbusinessprotectpluspayment) | **POST** /document/{documentId}/business-protect-plus/pay/{payId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**registerComprehensivePayment**](doc/DefaultApi.md#registercomprehensivepayment) | **POST** /document/{documentId}/comprehensive/pay/{payId} | 
@@ -642,16 +658,20 @@ Class | Method | HTTP request | Description
 [*DefaultApi*](doc/DefaultApi.md) | [**registerTermAssurancePayment**](doc/DefaultApi.md#registertermassurancepayment) | **POST** /document/{documentId}/term-assurance/pay/{payId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**registerTravellerPayment**](doc/DefaultApi.md#registertravellerpayment) | **POST** /document/{documentId}/traveller/pay/{payId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**registerTriplePayPayment**](doc/DefaultApi.md#registertriplepaypayment) | **POST** /document/{documentId}/triple-pay/pay/{payId} | 
+[*DefaultApi*](doc/DefaultApi.md) | [**registerUserProfile**](doc/DefaultApi.md#registeruserprofile) | **POST** /user/register-profile | 
 [*DefaultApi*](doc/DefaultApi.md) | [**registerUserWithoutPassword**](doc/DefaultApi.md#registeruserwithoutpassword) | **POST** /user/register | 
 [*DefaultApi*](doc/DefaultApi.md) | [**registerWholeLifeLimitedPayment**](doc/DefaultApi.md#registerwholelifelimitedpayment) | **POST** /document/{documentId}/whole-life-limited/pay/{payId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**registerWholeLifePayment**](doc/DefaultApi.md#registerwholelifepayment) | **POST** /document/{documentId}/whole-life/pay/{payId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**removeClaimant**](doc/DefaultApi.md#removeclaimant) | **DELETE** /claim/{claimId}/claimant/{company} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**resetOtp**](doc/DefaultApi.md#resetotp) | **POST** /user/reset | 
+[*DefaultApi*](doc/DefaultApi.md) | [**selectCustomerAndInsuredPerson**](doc/DefaultApi.md#selectcustomerandinsuredperson) | **PATCH** /customer/{customerId}/insured-person/{personId}/selected | 
 [*DefaultApi*](doc/DefaultApi.md) | [**sendBuyActionToCustomerExperience**](doc/DefaultApi.md#sendbuyactiontocustomerexperience) | **POST** /customer-experience/{company}/contact/{phoneNumber} | 
+[*DefaultApi*](doc/DefaultApi.md) | [**setPolicyAccount**](doc/DefaultApi.md#setpolicyaccount) | **POST** /policy/{eskaPolicyId}/account | 
 [*DefaultApi*](doc/DefaultApi.md) | [**signUpUser**](doc/DefaultApi.md#signupuser) | **POST** /user/signup | 
 [*DefaultApi*](doc/DefaultApi.md) | [**updateClaimStatus**](doc/DefaultApi.md#updateclaimstatus) | **PATCH** /claim/{claimId}/status/{company} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**updateCustomer**](doc/DefaultApi.md#updatecustomer) | **PATCH** /customer/{customerId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**updateCustomerAddress**](doc/DefaultApi.md#updatecustomeraddress) | **PATCH** /customer/{customerId}/address | 
+[*DefaultApi*](doc/DefaultApi.md) | [**updateCustomerAndInsuredPerson**](doc/DefaultApi.md#updatecustomerandinsuredperson) | **PUT** /customer/{customerId}/insured-person/{personId} | 
 [*DefaultApi*](doc/DefaultApi.md) | [**updateCustomerIdCard**](doc/DefaultApi.md#updatecustomeridcard) | **PATCH** /customer/{customerId}/id-card | 
 [*DefaultApi*](doc/DefaultApi.md) | [**updateCustomerIdDetails**](doc/DefaultApi.md#updatecustomeriddetails) | **PATCH** /customer/{customerId}/id-details | 
 [*DefaultApi*](doc/DefaultApi.md) | [**updateCustomerUtilityBill**](doc/DefaultApi.md#updatecustomerutilitybill) | **PATCH** /customer/{customerId}/utility-bill | 
@@ -659,6 +679,9 @@ Class | Method | HTTP request | Description
 [*DefaultApi*](doc/DefaultApi.md) | [**updateInsuredPersonPhoto**](doc/DefaultApi.md#updateinsuredpersonphoto) | **PATCH** /insured-person/{personId}/photo | 
 [*DefaultApi*](doc/DefaultApi.md) | [**updateInsuredPersonSignature**](doc/DefaultApi.md#updateinsuredpersonsignature) | **PATCH** /insured-person/{personId}/signature | 
 [*DefaultApi*](doc/DefaultApi.md) | [**updateMotorParticulars**](doc/DefaultApi.md#updatemotorparticulars) | **PUT** /motor/{motorId} | 
+[*DefaultApi*](doc/DefaultApi.md) | [**updateUserFcmToken**](doc/DefaultApi.md#updateuserfcmtoken) | **PATCH** /user/fcm-token | 
+[*DefaultApi*](doc/DefaultApi.md) | [**uploadAttachment**](doc/DefaultApi.md#uploadattachment) | **POST** /query-attachment/{queryDomainId} | 
+[*DefaultApi*](doc/DefaultApi.md) | [**uploadDriverLicense**](doc/DefaultApi.md#uploaddriverlicense) | **POST** /claim/{claimId}/motor-driver/license | 
 [*DefaultApi*](doc/DefaultApi.md) | [**uploadFrontSide**](doc/DefaultApi.md#uploadfrontside) | **PATCH** /motor/{motorId}/front-side | 
 [*DefaultApi*](doc/DefaultApi.md) | [**uploadLeftSide**](doc/DefaultApi.md#uploadleftside) | **PATCH** /motor/{motorId}/left-side | 
 [*DefaultApi*](doc/DefaultApi.md) | [**uploadRearSide**](doc/DefaultApi.md#uploadrearside) | **PATCH** /motor/{motorId}/rear-side | 
@@ -676,9 +699,6 @@ Class | Method | HTTP request | Description
  - [AddMotorTo3rdPartyDocumentRequest](doc/AddMotorTo3rdPartyDocumentRequest.md)
  - [Address](doc/Address.md)
  - [Agent](doc/Agent.md)
- - [AgentInvitation](doc/AgentInvitation.md)
- - [AgentLicense](doc/AgentLicense.md)
- - [AgentSubmission](doc/AgentSubmission.md)
  - [AggregatorPartner](doc/AggregatorPartner.md)
  - [Allocation](doc/Allocation.md)
  - [Allocations](doc/Allocations.md)
@@ -713,29 +733,34 @@ Class | Method | HTTP request | Description
  - [CompanyCustomer](doc/CompanyCustomer.md)
  - [CompanyPartner](doc/CompanyPartner.md)
  - [Create3rdPartyDocumentRequest](doc/Create3rdPartyDocumentRequest.md)
+ - [CreateClaimRequest](doc/CreateClaimRequest.md)
  - [CreatePasswordRequest](doc/CreatePasswordRequest.md)
  - [Customer](doc/Customer.md)
  - [CustomerIDVerification](doc/CustomerIDVerification.md)
  - [CustomerIDVerificationData](doc/CustomerIDVerificationData.md)
  - [CustomerIDVerificationError](doc/CustomerIDVerificationError.md)
  - [CustomerId](doc/CustomerId.md)
+ - [CustomerInsuredPersonPairResponse](doc/CustomerInsuredPersonPairResponse.md)
  - [CustomerPersonal](doc/CustomerPersonal.md)
  - [CustomerSanctionListVerification](doc/CustomerSanctionListVerification.md)
  - [DamageUpload](doc/DamageUpload.md)
  - [DeathCover](doc/DeathCover.md)
+ - [DeleteBankAccountRequest](doc/DeleteBankAccountRequest.md)
  - [DiscountRate](doc/DiscountRate.md)
  - [Document](doc/Document.md)
  - [DocumentInterestsInner](doc/DocumentInterestsInner.md)
  - [DocumentReferral](doc/DocumentReferral.md)
  - [Driver](doc/Driver.md)
- - [EskaAgent](doc/EskaAgent.md)
  - [ExistingPolicy](doc/ExistingPolicy.md)
  - [FlutterwaveEvent](doc/FlutterwaveEvent.md)
  - [Get3rdPartyQuoteOptions200Response](doc/Get3rdPartyQuoteOptions200Response.md)
  - [Get3rdPartyQuoteOptions200ResponsePremium](doc/Get3rdPartyQuoteOptions200ResponsePremium.md)
+ - [GetAttachments200ResponseInner](doc/GetAttachments200ResponseInner.md)
  - [GetBusinessProtectQuote200Response](doc/GetBusinessProtectQuote200Response.md)
  - [GetCargoFromMarineCargoDocument200Response](doc/GetCargoFromMarineCargoDocument200Response.md)
  - [GetClaimants200ResponseInner](doc/GetClaimants200ResponseInner.md)
+ - [GetDriverLicense200Response](doc/GetDriverLicense200Response.md)
+ - [GetEnabledCampaigns200ResponseInner](doc/GetEnabledCampaigns200ResponseInner.md)
  - [GetHouseFromHomeProtectPlusDocument200Response](doc/GetHouseFromHomeProtectPlusDocument200Response.md)
  - [GetLegacyClaimStatus200Response](doc/GetLegacyClaimStatus200Response.md)
  - [GetLgas200ResponseInner](doc/GetLgas200ResponseInner.md)
@@ -746,9 +771,9 @@ Class | Method | HTTP request | Description
  - [GetPaymentStatus200Response](doc/GetPaymentStatus200Response.md)
  - [GetPaystackKey200Response](doc/GetPaystackKey200Response.md)
  - [GetPolicyPremiums200ResponseInner](doc/GetPolicyPremiums200ResponseInner.md)
+ - [GetPolicyWithdrawalAmountPercentage200Response](doc/GetPolicyWithdrawalAmountPercentage200Response.md)
  - [GetRenterById200Response](doc/GetRenterById200Response.md)
  - [GetSavePremiumQuote200Response](doc/GetSavePremiumQuote200Response.md)
- - [Guarantor](doc/Guarantor.md)
  - [HealthForm](doc/HealthForm.md)
  - [HouseItem](doc/HouseItem.md)
  - [IdCardDetails](doc/IdCardDetails.md)
@@ -757,7 +782,10 @@ Class | Method | HTTP request | Description
  - [IndividualProtectionDocument](doc/IndividualProtectionDocument.md)
  - [IndividualProtectionDocumentBasic](doc/IndividualProtectionDocumentBasic.md)
  - [IndividualSavingsDocument](doc/IndividualSavingsDocument.md)
+ - [InsuredPerson](doc/InsuredPerson.md)
+ - [InsuredPersonAllOfHealth](doc/InsuredPersonAllOfHealth.md)
  - [InsuredPersonResponse](doc/InsuredPersonResponse.md)
+ - [InsuredPersonSupplementaryInput](doc/InsuredPersonSupplementaryInput.md)
  - [InterestRate](doc/InterestRate.md)
  - [IsPasswordLogin200Response](doc/IsPasswordLogin200Response.md)
  - [LifePremium](doc/LifePremium.md)
@@ -795,6 +823,8 @@ Class | Method | HTTP request | Description
  - [Rating](doc/Rating.md)
  - [RegisterLifeClaimRequest](doc/RegisterLifeClaimRequest.md)
  - [RegisterPaystackPaymentRequest](doc/RegisterPaystackPaymentRequest.md)
+ - [RegisterUserProfileRequest](doc/RegisterUserProfileRequest.md)
+ - [RegisterUserProfileResponse](doc/RegisterUserProfileResponse.md)
  - [RegisterUserWithoutPasswordRequest](doc/RegisterUserWithoutPasswordRequest.md)
  - [RemitaMandate](doc/RemitaMandate.md)
  - [RemoveClaimantRequest](doc/RemoveClaimantRequest.md)
@@ -805,6 +835,7 @@ Class | Method | HTTP request | Description
  - [RiderResponse](doc/RiderResponse.md)
  - [Role](doc/Role.md)
  - [SaveSumAssuredQuote](doc/SaveSumAssuredQuote.md)
+ - [SelectedCustomerInsuredPersonResponse](doc/SelectedCustomerInsuredPersonResponse.md)
  - [SendBuyActionToCustomerExperienceRequest](doc/SendBuyActionToCustomerExperienceRequest.md)
  - [SignUpUserRequest](doc/SignUpUserRequest.md)
  - [StatementPremium](doc/StatementPremium.md)
@@ -814,8 +845,11 @@ Class | Method | HTTP request | Description
  - [UBABranch](doc/UBABranch.md)
  - [UBAStaffReferrer](doc/UBAStaffReferrer.md)
  - [UpdateClaimStatusRequest](doc/UpdateClaimStatusRequest.md)
+ - [UpdateCustomerAndInsuredPersonRequest](doc/UpdateCustomerAndInsuredPersonRequest.md)
  - [UpdateCustomerRequest](doc/UpdateCustomerRequest.md)
+ - [UpdateFcmTokenRequest](doc/UpdateFcmTokenRequest.md)
  - [Upload](doc/Upload.md)
+ - [User](doc/User.md)
  - [ValidateOTPRequest](doc/ValidateOTPRequest.md)
  - [Voucher](doc/Voucher.md)
 

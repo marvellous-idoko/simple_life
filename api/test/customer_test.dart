@@ -17,6 +17,11 @@ void main() {
       // TODO
     });
 
+    // String email
+    test('to test the property `email`', () async {
+      // TODO
+    });
+
     // Date dateOfBirth
     test('to test the property `dateOfBirth`', () async {
       // TODO
@@ -42,6 +47,11 @@ void main() {
       // TODO
     });
 
+    // String policyHolderId
+    test('to test the property `policyHolderId`', () async {
+      // TODO
+    });
+
     // String idCardImgUrl
     test('to test the property `idCardImgUrl`', () async {
       // TODO
@@ -59,6 +69,58 @@ void main() {
 
     // IdDetails idDetails
     test('to test the property `idDetails`', () async {
+      // TODO
+    });
+
+    // String type
+    test('to test the property `type`', () async {
+      // TODO
+    });
+
+    // String bvn
+    test('to test the property `bvn`', () async {
+      // TODO
+    });
+
+    // Bank account number
+    // String accountNumber
+    test('to test the property `accountNumber`', () async {
+      // TODO
+    });
+
+    // String bankName
+    test('to test the property `bankName`', () async {
+      // TODO
+    });
+
+    // PEP declaration; may be empty when not set
+    // String isPep
+    test('to test the property `isPep`', () async {
+      // TODO
+    });
+
+    // int sourceOfIncome
+    test('to test the property `sourceOfIncome`', () async {
+      // TODO
+    });
+
+    // String sourceOfIncomeText
+    test('to test the property `sourceOfIncomeText`', () async {
+      // TODO
+    });
+
+    // int maritalStatus
+    test('to test the property `maritalStatus`', () async {
+      // TODO
+    });
+
+    // int profession
+    test('to test the property `profession`', () async {
+      // TODO
+    });
+
+    // bool isSelected
+    test('to test the property `isSelected`', () async {
       // TODO
     });
 

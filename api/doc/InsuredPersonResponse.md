@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **firstName** | **String** |  | [optional] 
 **lastName** | **String** |  | [optional] 
+**email** | **String** |  | [optional] 
 **dateOfBirth** | [**Date**](Date.md) |  | [optional] 
 **gender** | **String** |  | [optional] 
 **phone** | **String** |  | [optional] 

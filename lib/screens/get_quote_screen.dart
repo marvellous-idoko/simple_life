@@ -15,7 +15,7 @@ class GetQuoteScreen extends StatelessWidget {
     _QuotePlan(
       code: '1',
       name: 'My Car',
-      productIcon: 'assets/images/car_insurance.png',
+      productIcon: 'assets/images/new_icons/motor_insurance.png',
       background: Color(0xFFFCE8DF),
       accent: Color(0xFFD98457),
     ),
@@ -23,7 +23,7 @@ class GetQuoteScreen extends StatelessWidget {
       code: '2',
       name: 'My Property',
       // productIcon: Icons.trending_up_rounded,
-      productIcon: 'assets/images/Homeowner.png',
+      productIcon: 'assets/images/new_icons/home_insurance.png',
       background: Color(0xFFF9E5F0),
       accent: Color(0xFFE875A5),
     ),
@@ -31,7 +31,7 @@ class GetQuoteScreen extends StatelessWidget {
       code: '3',
       name: 'My Family',
       // productIcon: Icons.people_alt_rounded,
-      productIcon: 'assets/images/Couple__Investment.png',
+      productIcon: 'assets/images/new_icons/family.png',
 
       background: Color(0xFFFCE8DF),
       accent: Color(0xFFB96B48),
@@ -40,7 +40,7 @@ class GetQuoteScreen extends StatelessWidget {
       code: '4',
       name: 'My Business',
       // productIcon: Icons.groups_2_rounded,
-      productIcon: 'assets/images/Couple__Investment.png',
+      productIcon: 'assets/images/new_icons/business-protect.png',
 
       background: Color(0xFFF9E5F0),
       accent: Color(0xFFD65D91),
@@ -59,8 +59,7 @@ class GetQuoteScreen extends StatelessWidget {
       code: '6',
       name: 'Tenants Protection',
       // productIcon: Icons.lock_person_rounded,
-      productIcon: 'assets/images/Couple__Investment.png',
-
+      productIcon: 'assets/images/new_icons/tenant-protect.png',
       background: AppColors.backgroundColor,
       accent: AppColors.backgroundColor,
     ),
@@ -69,7 +68,7 @@ class GetQuoteScreen extends StatelessWidget {
       name: 'Fire & Peril',
       // productIcon: Icons.diversity_1_rounded,
       // productIcon: 'assets/images/Couple__Investment.png',
-      productIcon: 'assets/images/fire-damages.png',
+      productIcon: 'assets/images/new_icons/fire_insurance.png',
       background: AppColors.backgroundColor,
       accent: Color(0xFFC87851),
     ),
@@ -77,7 +76,7 @@ class GetQuoteScreen extends StatelessWidget {
       code: '8',
       name: 'Personal Accident',
       // productIcon: Icons.stacked_line_chart_rounded,
-      productIcon: 'assets/images/Couple__Investment.png',
+      productIcon: 'assets/images/new_icons/personal_accident.png',  
 
       background: Color(0xFFE3F1E8),
       accent: Color(0xFFDF9A24),
@@ -87,7 +86,7 @@ class GetQuoteScreen extends StatelessWidget {
       code: '9',
       name: 'Savings & Investment',
       // productIcon: Icons.stacked_line_chart_rounded,
-      productIcon: 'assets/images/Couple__Investment.png',
+      productIcon: 'assets/images/new_icons/savings.png',
 
       background: Color(0xFFE3F1E8),
       accent: Color(0xFFDF9A24),
@@ -102,7 +101,7 @@ class GetQuoteScreen extends StatelessWidget {
         title: const Text('What are you quoting for?'),
         centerTitle: false,
         titleSpacing: 0.0,
-        backgroundColor: Colors.transparent,
+        // backgroundColor: AppColors.backgroundColor,
         elevation: 2.0,
         // Controls the drop shadow depth
 
@@ -205,7 +204,7 @@ class _QuotePlanCard extends StatelessWidget {
                   color: AppColors.primary,
                   fontSize: 13,
                   height: 1.25,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.normal,
                 ),
               ),
             ],

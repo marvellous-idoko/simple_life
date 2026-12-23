@@ -83,6 +83,13 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: AppColors.backgroundColor,
+        leading: IconButton(
+          onPressed: _goBack,
+          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+        ),
+      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -98,29 +105,29 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: IconButton(
-                                onPressed: _goBack,
-                                padding: EdgeInsets.zero,
-                                visualDensity: VisualDensity.compact,
-                                constraints: const BoxConstraints(
-                                  minWidth: 32,
-                                  minHeight: 32,
-                                ),
-                                icon: const Icon(
-                                  Icons.arrow_back_ios_new_rounded,
-                                  color: _headingColor,
-                                  size: 14,
-                                ),
-                              ),
-                            ),
+                            // Align(
+                            //   alignment: Alignment.centerLeft,
+                            //   child: IconButton(
+                            //     onPressed: _goBack,
+                            //     padding: EdgeInsets.zero,
+                            //     visualDensity: VisualDensity.compact,
+                            //     constraints: const BoxConstraints(
+                            //       minWidth: 32,
+                            //       minHeight: 32,
+                            //     ),
+                            //     icon: const Icon(
+                            //       Icons.arrow_back_ios_new_rounded,
+                            //       color: _headingColor,
+                            //       size: 14,
+                            //     ),
+                            //   ),
+                            // ),
                             const SizedBox(height: 20),
                             Center(
                               child: Image.asset(
                                 'assets/images/login_illustration.png',
-                                width: 176,
-                                height: 266,
+                                width: 156,
+                                height: 246,
                                 fit: BoxFit.contain,
                               ),
                             ),
@@ -136,17 +143,17 @@ class _LoginScreenState extends State<LoginScreen> {
                                 letterSpacing: -0.45,
                               ),
                             ),
-                            const SizedBox(height: 3),
-                            const Text(
-                              'Sign in to get quote',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: _secondaryColor,
-                                fontSize: 16,
-                                height: 1.25,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
+                            // const SizedBox(height: 3),
+                            // const Text(
+                            //   'Sign in to get quote',
+                            //   textAlign: TextAlign.center,
+                            //   style: TextStyle(
+                            //     color: _secondaryColor,
+                            //     fontSize: 16,
+                            //     height: 1.25,
+                            //     fontWeight: FontWeight.w400,
+                            //   ),
+                            // ),
                             const SizedBox(height: 45),
                             const Text(
                               'Email/Phone Number',
@@ -272,10 +279,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             const Spacer(),
                             const SizedBox(height: 24),
-                            const Row(
+                            Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(
+                                const Text(
                                   'Terms',
                                   style: TextStyle(
                                     color: _brandRed,
@@ -283,13 +290,17 @@ class _LoginScreenState extends State<LoginScreen> {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                SizedBox(width: 20),
-                                Text(
-                                  'Privacy Policy',
-                                  style: TextStyle(
-                                    color: _brandRed,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
+                                const SizedBox(width: 20),
+                                GestureDetector(
+                                  onTap: () =>
+                                      context.push(AppRoutes.privacyPolicy),
+                                  child: const Text(
+                                    'Privacy Policy',
+                                    style: TextStyle(
+                                      color: _brandRed,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ],

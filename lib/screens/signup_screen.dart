@@ -1,10 +1,14 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:go_router/go_router.dart';
 import 'package:openapi/openapi.dart';
+import 'package:openapi/src/model/date.dart';
+import 'package:simple_life/Bloc__state/general_bloc.dart';
 import 'package:simple_life/app_constants.dart/app_constants.dart';
 import 'package:simple_life/app_routes.dart';
 import 'package:simple_life/colors/app_colors.dart';
@@ -12,6 +16,8 @@ import 'package:simple_life/repositories/general_repository.dart';
 import 'package:simple_life/services/auth_storage.dart';
 import 'package:simple_life/utils/utils.dart';
 import 'package:simple_life/widgets/app_date_field.dart';
+import 'package:simple_life/widgets/app_themed_bottom_sheet.dart';
+import 'package:simple_life/widgets/app_themed_bottom_sheet.dart' as AppTheme;
 import 'package:uuid/uuid.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -41,17 +47,21 @@ class _SignupScreenState extends State<SignupScreen> {
       'postCode',
       'idNumber',
       'idCardUrl',
-      'accontNo',
+      'signatureUrl',
+      'accountNo',
       'utilityUrl',
+      'employer',
+      'employerAddress',
     ])
       name: TextEditingController(),
   };
 
   DateTime? _dateOfBirth;
   DateTime? _idExpiry;
-  CustomerPersonalGenderEnum? _gender;
+  RegisterUserProfileRequestGenderEnum? _gender;
   IdDetailsTypeEnum? _idType;
   bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
   bool _isSubmitting = false;
   bool _isNINverified = false;
   String? _sector;
@@ -65,9 +75,18 @@ class _SignupScreenState extends State<SignupScreen> {
   String? _locationLoadError;
   int _maritalStatus = 109;
   Map<String, dynamic>? _bank;
+  Uint8List? _ninDocumentBytes;
+  String? _ninDocumentName;
+  final _ninDocumentFieldKey = GlobalKey<FormFieldState<String>>();
+  Uint8List? _signatureBytes;
+  String? _signatureName;
+  final _signatureFieldKey = GlobalKey<FormFieldState<String>>();
   String? _proofOfAddressName;
   final _proofOfAddressFieldKey = GlobalKey<FormFieldState<String>>();
   final _imagePicker = ImagePicker();
+  MultipartFile? _proofAddressFile;
+  MultipartFile? _ninDocumentFile;
+  MultipartFile? _signatureFile;
 
   TextEditingController _controller(String name) => _controllers[name]!;
 
@@ -77,10 +96,14 @@ class _SignupScreenState extends State<SignupScreen> {
     return _lgas.where((lga) => lga.state == selectedState).toList();
   }
 
+  Map<String, dynamic>? message = {};
+
   @override
   void initState() {
     super.initState();
     _loadLocations();
+    _isSubmitting = false;
+    message = context.read<GeneralBloc>().state.message;
   }
 
   Future<void> _loadLocations() async {
@@ -189,11 +212,380 @@ class _SignupScreenState extends State<SignupScreen> {
     }
   }
 
+  Uint8List? _bytesFromBase64Image(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    var encoded = raw.trim();
+    if (encoded.contains(',')) {
+      encoded = encoded.split(',').last;
+    }
+    encoded = encoded.replaceAll(RegExp(r'\s+'), '');
+    try {
+      return base64Decode(base64.normalize(encoded));
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> _pickNinDocument(ImageSource source) async {
+    try {
+      final file = await _imagePicker.pickImage(
+        source: source,
+        imageQuality: 100,
+        maxWidth: 1920,
+      );
+      if (file == null) return;
+
+      final bytes = await file.readAsBytes();
+      final ninDocumentFile = MultipartFile.fromFileSync(file.path);
+      if (!mounted) return;
+      setState(() {
+        _ninDocumentBytes = bytes;
+        _ninDocumentName = file.name;
+        _ninDocumentFile = ninDocumentFile;
+      });
+      _ninDocumentFieldKey.currentState?.didChange(file.name);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not pick image: $error')));
+    }
+  }
+
+  void _clearNinDocument() {
+    setState(() {
+      _ninDocumentBytes = null;
+      _ninDocumentName = null;
+      _ninDocumentFile = null;
+    });
+    _ninDocumentFieldKey.currentState?.didChange(null);
+  }
+
+  Widget _ninDocumentUpload() {
+    return FormField<String>(
+      key: _ninDocumentFieldKey,
+      validator: (_) =>
+          _ninDocumentBytes == null ? 'Upload your NIN document' : null,
+      builder: (field) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'NIN document',
+                style: TextStyle(
+                  color: field.hasError
+                      ? Theme.of(context).colorScheme.error
+                      : AppColors.textColor,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Select a clear image of your NIN slip or card.',
+                style: TextStyle(color: AppColors.mutedColor, fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: field.hasError
+                        ? Theme.of(context).colorScheme.error
+                        : const Color(0xFFD9DCE1),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_ninDocumentBytes != null) ...[
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.memory(
+                            _ninDocumentBytes!,
+                            height: 140,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () =>
+                                  _pickNinDocument(ImageSource.gallery),
+                              icon: const Icon(Icons.photo_library_outlined),
+                              label: const Text('Gallery'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.primary,
+                                side: const BorderSide(
+                                  color: AppColors.primary,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () =>
+                                  _pickNinDocument(ImageSource.camera),
+                              icon: const Icon(Icons.photo_camera_outlined),
+                              label: const Text('Camera'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.primary,
+                                side: const BorderSide(
+                                  color: AppColors.primary,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_ninDocumentBytes != null) ...[
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              color: AppColors.primary,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _ninDocumentName ?? 'NIN document selected',
+                                style: const TextStyle(
+                                  color: AppColors.textColor,
+                                  fontSize: 14,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: _clearNinDocument,
+                              child: const Text('Remove'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              if (field.hasError)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, left: 4),
+                  child: Text(
+                    field.errorText!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _pickSignature(ImageSource source) async {
+    try {
+      final file = await _imagePicker.pickImage(
+        source: source,
+        imageQuality: 100,
+        maxWidth: 1920,
+      );
+      if (file == null) return;
+
+      final bytes = await file.readAsBytes();
+      final signatureFile = MultipartFile.fromFileSync(file.path);
+      if (!mounted) return;
+      setState(() {
+        _signatureBytes = bytes;
+        _signatureName = file.name;
+        _signatureFile = signatureFile;
+      });
+      _signatureFieldKey.currentState?.didChange(file.name);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not pick image: $error')));
+    }
+  }
+
+  void _clearSignature() {
+    setState(() {
+      _signatureBytes = null;
+      _signatureName = null;
+      _signatureFile = null;
+    });
+    _signatureFieldKey.currentState?.didChange(null);
+  }
+
+  Widget _signatureUpload() {
+    return FormField<String>(
+      key: _signatureFieldKey,
+      validator: (_) => _signatureFile == null ? 'Upload your signature' : null,
+      builder: (field) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Signature',
+                style: TextStyle(
+                  color: field.hasError
+                      ? Theme.of(context).colorScheme.error
+                      : AppColors.textColor,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Select a clear image of your signature.',
+                style: TextStyle(color: AppColors.mutedColor, fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: field.hasError
+                        ? Theme.of(context).colorScheme.error
+                        : const Color(0xFFD9DCE1),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_signatureBytes != null) ...[
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.memory(
+                            _signatureBytes!,
+                            height: 140,
+                            width: double.infinity,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () =>
+                                  _pickSignature(ImageSource.gallery),
+                              icon: const Icon(Icons.photo_library_outlined),
+                              label: const Text('Gallery'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.primary,
+                                side: const BorderSide(
+                                  color: AppColors.primary,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () =>
+                                  _pickSignature(ImageSource.camera),
+                              icon: const Icon(Icons.photo_camera_outlined),
+                              label: const Text('Camera'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.primary,
+                                side: const BorderSide(
+                                  color: AppColors.primary,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_signatureFile != null) ...[
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              color: AppColors.primary,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _signatureName ?? 'Signature selected',
+                                style: const TextStyle(
+                                  color: AppColors.textColor,
+                                  fontSize: 14,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: _clearSignature,
+                              child: const Text('Remove'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              if (field.hasError)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, left: 4),
+                  child: Text(
+                    field.errorText!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _pickProofOfAddress(ImageSource source) async {
     try {
       final file = await _imagePicker.pickImage(
         source: source,
-        imageQuality: 85,
+        imageQuality: 100,
         maxWidth: 1920,
       );
       if (file == null) return;
@@ -201,7 +593,7 @@ class _SignupScreenState extends State<SignupScreen> {
       final bytes = await file.readAsBytes();
       final mime = _mimeTypeForImagePath(file.path);
       final dataUrl = 'data:$mime;base64,${base64Encode(bytes)}';
-
+      _proofAddressFile = MultipartFile.fromFileSync(file.path);
       _controller('utilityUrl').text = dataUrl;
       _proofOfAddressFieldKey.currentState?.didChange(dataUrl);
       if (!mounted) return;
@@ -218,6 +610,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   void _clearProofOfAddress() {
     _controller('utilityUrl').clear();
+    _proofAddressFile = null;
     _proofOfAddressFieldKey.currentState?.didChange('');
     setState(() => _proofOfAddressName = null);
   }
@@ -376,40 +769,43 @@ class _SignupScreenState extends State<SignupScreen> {
 
   bool? _isPep;
 
-  String _normalizePhone(String? value) {
-    final digits = (value ?? '').replaceAll(RegExp(r'\D'), '');
-    if (digits.length >= 10) {
-      return digits.substring(digits.length - 10);
-    }
-    return digits;
-  }
+  String? _pregnancyStatus;
 
-  String _maskIdNumber(String idNumber) {
-    if (idNumber.length < 7) return idNumber;
-    return '${idNumber.substring(0, 3)}*****${idNumber.substring(idNumber.length - 3)}';
-  }
+  DateTime? _expectedDeliveryDate;
+
+  String? _stateOfOrigin;
+
+  var _passportFile;
+
+  String? _photoUrl;
+  String? _photoBase64;
+
+  late String _accountName;
+
+  bool _isBankVerified = false;
 
   void _applyVerifiedNinDetails() {
     final nin = userDetails['data']?['nin'];
     if (nin == null) return;
 
-    nin['photo'] = null;
+    final photo = nin['photo']?.toString();
+    _photoBase64 = photo == null ? null : photo.replaceAll(RegExp(r'\s+'), '');
     _idType = IdDetailsTypeEnum.nimc;
-    _controller('firstName').text = nin['firstname']
-        .toString()
-        .trim()
-        .toUpperCase();
+    _controller('firstName').text =
+        "${nin['firstname'].toString().trim().toUpperCase()} ${nin['middlename'].toString().trim().toUpperCase()}";
+
     _controller('lastName').text = nin['lastname']
         .toString()
         .trim()
         .toUpperCase();
-    _controller('phone').text = nin['phone'].toString().trim();
+    // _controller('phone').text = nin['phone'].toString().trim();
+    _controller('phone').text = '08060709030';
     _controller('address').text =
         '${nin['residence']?['address1'] ?? ''} ${nin['residence']?['town'] ?? ''} ${nin['residence']?['lga'] ?? ''} ${nin['residence']?['state'] ?? ''}'
             .trim();
     _gender = nin['gender'].toString().trim() == 'm'
-        ? CustomerPersonalGenderEnum.male
-        : CustomerPersonalGenderEnum.female;
+        ? RegisterUserProfileRequestGenderEnum.male
+        : RegisterUserProfileRequestGenderEnum.female;
 
     final rawBirthdate = nin['birthdate'].toString().trim();
     if (rawBirthdate.length == 10) {
@@ -420,7 +816,6 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   Future<bool> _showNinOwnershipConfirmationSheet({
-    required String idNumber,
     required String registeredPhone,
   }) {
     return showModalBottomSheet<bool>(
@@ -430,11 +825,8 @@ class _SignupScreenState extends State<SignupScreen> {
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.48),
-      builder: (sheetContext) => _NinPhoneConfirmationSheet(
-        idNumberDisplay: _maskIdNumber(idNumber),
-        registeredPhone: registeredPhone,
-        normalizePhone: _normalizePhone,
-      ),
+      builder: (sheetContext) =>
+          _NinOtpConfirmationSheet(registeredPhone: registeredPhone),
     ).then((value) => value ?? false);
   }
 
@@ -475,8 +867,22 @@ class _SignupScreenState extends State<SignupScreen> {
         return;
       }
 
+      try {
+        await GeneralRepository().createOTP(
+          email: _controller('email').text.trim(),
+          name: '${nin['firstname'] ?? ''} ${nin['lastname'] ?? ''}'.trim(),
+          phone: registeredPhone,
+        );
+      } catch (_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Unable to send an OTP. Please try again.'),
+          ),
+        );
+        return;
+      }
       final confirmed = await _showNinOwnershipConfirmationSheet(
-        idNumber: idNumber,
         registeredPhone: registeredPhone,
       );
       if (!mounted || !confirmed) return;
@@ -496,95 +902,334 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   Future<void> _register() async {
-    final isValid = _formKey.currentState?.validate() ?? false;
-    if (!isValid ||
-        _dateOfBirth == null ||
-        _idExpiry == null ||
-        _gender == null ||
-        _idType == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Complete all required fields')),
-      );
-      return;
-    }
-
-    setState(() => _isSubmitting = true);
-    final repository = GeneralRepository();
-
     try {
+      // print('occupation: $_sectorç$_occupation');
+      // return;
+      if (!_isBankVerified) return;
+      checkFormErrors();
       final firstName = _controller('firstName').text.trim();
       final lastName = _controller('lastName').text.trim();
       final email = _controller('email').text.trim();
       final phone = _controller('phone').text.trim();
       final password = _controller('password').text;
-
-      await repository.signUpUser(
-        email: email,
-        name: '$firstName $lastName',
-        phone: phone,
-        password: password,
-      );
-
-      final token = await repository.logUserIn(email, password);
-      if (token == null) {
-        throw StateError('The account was created, but sign in failed');
+      final isValid = _formKey.currentState?.validate() ?? false;
+      if (!isValid) {
+        AppTheme.showAppThemedBottomSheet(
+          context,
+          theme: AppBottomSheetTheme.error,
+          title: 'Complete all required fields',
+          message: 'Please complete all required fields',
+          primaryActionLabel: 'OK',
+        );
+        return;
       }
-      await AuthStorageService().saveToken(
-        jsonEncode({
-          'token': token.token,
-          'expiry': token.expiry,
-          'refreshToken': token.refreshToken,
-          'refreshExpiry': token.refreshExpiry,
-        }),
-      );
 
-      final address = Address(
-        (b) => b
-          ..address = _controller('address').text.trim()
-          ..streetNumber = _controller('streetNumber').text.trim()
-          ..street = _controller('street').text.trim()
-          ..city = _controller('city').text.trim()
-          ..state = _controller('state').text.trim()
-          ..country = _controller('country').text.trim()
-          ..postCode = _controller('postCode').text.trim(),
-      );
-      final idDetails = IdDetails(
-        (b) => b
-          ..number = _controller('idNumber').text.trim()
-          ..expiry = _formatDate(_idExpiry!)
-          ..type = _idType!,
-      );
-      final customer = Customer(
-        (b) => b
-          ..customerId = const Uuid().v4()
-          ..firstName = firstName
-          ..lastName = lastName
-          ..dateOfBirth = Date(
-            _dateOfBirth!.year,
-            _dateOfBirth!.month,
-            _dateOfBirth!.day,
-          )
-          ..gender = _gender
-          ..phone = phone
-          ..occupation = _controller('occupation').text.trim()
-          ..address = address as AddressBuilder?
-          ..idDetails.replace(idDetails)
-          ..idCardImgUrl = _controller('idCardUrl').text.trim()
-          ..utilityImgUrl = _controller('utilityUrl').text.trim(),
-      );
+      setState(() => _isSubmitting = true);
+      // final repository = GeneralRepository();
+      // try {
+      //   final firstName = _controller('firstName').text.trim();
+      //   final lastName = _controller('lastName').text.trim();
+      //   final email = _controller('email').text.trim();
+      //   final phone = _controller('phone').text.trim();
+      //   final password = _controller('password').text;
+      //   await repository.signUpUser(
+      //     email: email,
+      //     name: '$firstName $lastName',
+      //     phone: phone,
+      //     password: password,
+      //   );
+      //   final token = await repository.logUserIn(email, password);
+      //   if (token == null) {
+      //     throw StateError('The account was created, but sign in failed');
+      //   }
+      //   await AuthStorageService().saveToken(
+      //     jsonEncode({
+      //       'token': token.token,
+      //       'expiry': token.expiry,
+      //       'refreshToken': token.refreshToken,
+      //       'refreshExpiry': token.refreshExpiry,
+      //     }),
+      //   );
+      //   final address = Address(
+      //     (b) => b
+      //       ..address = _controller('address').text.trim()
+      //       ..streetNumber = _controller('streetNumber').text.trim()
+      //       ..street = _controller('street').text.trim()
+      //       ..city = _controller('city').text.trim()
+      //       ..state = _controller('state').text.trim()
+      //       ..country = _controller('country').text.trim()
+      //       ..postCode = _controller('postCode').text.trim(),
+      //   );
+      //   final idDetails = IdDetails(
+      //     (b) => b
+      //       ..number = _controller('idNumber').text.trim()
+      //       ..expiry = _formatDate(_idExpiry!)
+      //       ..type = _idType!,
+      //   );
+      //   final customer = Customer(
+      //     (b) => b
+      //       ..customerId = const Uuid().v4()
+      //       ..firstName = firstName
+      //       ..lastName = lastName
+      //       ..dateOfBirth = Date(
+      //         _dateOfBirth!.year,
+      //         _dateOfBirth!.month,
+      //         _dateOfBirth!.day,
+      //       )
+      //       ..gender = _gender
+      //       ..phone = phone
+      //       ..occupation = _controller('occupation').text.trim()
+      //       ..address = address as AddressBuilder?
+      //       ..idDetails.replace(idDetails)
+      //       ..idCardImgUrl = _controller('idCardUrl').text.trim()
+      //       ..utilityImgUrl = _controller('utilityUrl').text.trim(),
+      //   );
+      //   await repository.createCustomerProfile(customer);
+      //   if (!mounted) return;
+      //   ScaffoldMessenger.of(context).showSnackBar(
+      //     const SnackBar(content: Text('Registration completed successfully')),
+      //   );
+      //   context.go(AppRoutes.selectProfile);
+      // } catch (error) {
+      //   if (!mounted) return;
+      //   ScaffoldMessenger.of(context)
+      //       .showSnackBar(SnackBar(content: Text('Registration failed: $error')));
+      // } finally {
+      //   if (mounted) setState(() => _isSubmitting = false);
+      // }
 
-      await repository.createCustomerProfile(customer);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Registration completed successfully')),
+      if (_proofAddressFile == null) {
+        await showAppThemedBottomSheet(
+          context,
+          theme: AppBottomSheetTheme.error,
+          title: 'Proof of address required',
+          message: 'Please upload a proof of address',
+          primaryActionLabel: 'OK',
+        );
+        if (!mounted) return;
+      }
+      if (_ninDocumentFile == null) {
+        await showAppThemedBottomSheet(
+          context,
+          theme: AppBottomSheetTheme.error,
+          title: 'NIN document required',
+          message: 'Please upload a NIN document',
+          primaryActionLabel: 'OK',
+        );
+        if (!mounted) return;
+        return;
+      }
+      if (_signatureFile == null) {
+        await showAppThemedBottomSheet(
+          context,
+          theme: AppBottomSheetTheme.error,
+          title: 'Signature required',
+          message: 'Please upload your signature',
+          primaryActionLabel: 'OK',
+        );
+        if (!mounted) return;
+        return;
+      }
+      try {
+        _controller('utilityUrl').text = await GeneralRepository().uploadFile(
+          file: _proofAddressFile!,
+          fileName: "${firstName}_${lastName}_proof_of_address",
+        );
+      } catch (e) {
+        await showAppThemedBottomSheet(
+          context,
+          theme: AppBottomSheetTheme.error,
+          title: 'Error uploading proof of address',
+          message: 'Please try again',
+          primaryActionLabel: 'OK',
+        );
+        if (!mounted) return;
+        return;
+      }
+      try {
+        _controller('idCardUrl').text = await GeneralRepository().uploadFile(
+          file: _ninDocumentFile!,
+          fileName: "${firstName}_${lastName}_nin_document",
+        );
+      } catch (e) {
+        await showAppThemedBottomSheet(
+          context,
+          theme: AppBottomSheetTheme.error,
+          title: 'Error uploading NIN document',
+          message: 'Please try again',
+          primaryActionLabel: 'OK',
+        );
+        if (!mounted) return;
+        return;
+      }
+
+      try {
+        _controller('signatureUrl').text = await GeneralRepository().uploadFile(
+          file: _signatureFile!,
+          fileName: "${firstName}_${lastName}_signature",
+        );
+      } catch (e) {
+        await showAppThemedBottomSheet(
+          context,
+          theme: AppBottomSheetTheme.error,
+          title: 'Error uploading signature',
+          message: 'Please try again',
+          primaryActionLabel: 'OK',
+        );
+        if (!mounted) return;
+        return;
+      }
+      try {
+        final bytes = _bytesFromBase64Image(_photoBase64);
+        if (bytes == null) {
+          throw const FormatException(
+            'Missing or invalid passport photo from NIN',
+          );
+        }
+        final passportFileName = '${firstName}_${lastName}_passport';
+        _photoUrl = await GeneralRepository().uploadFile(
+          file: MultipartFile.fromBytes(bytes, filename: passportFileName),
+          fileName: passportFileName,
+        );
+      } catch (e) {
+        await showAppThemedBottomSheet(
+          context,
+          theme: AppBottomSheetTheme.error,
+          title: 'Error uploading passport',
+          message: 'Please try again',
+          primaryActionLabel: 'OK',
+        );
+        if (!mounted) return;
+        return;
+      }
+      // try {
+
+      final payload = {
+        "identity": _controller('email').text.trim(),
+        "email": _controller('email').text.trim(),
+        "name": '$firstName $lastName',
+        "firstName": firstName,
+        "lastName": lastName,
+        "password": password,
+        "confirmPassword": password,
+        "phone": phone,
+        "dateOfBirth": _dateOfBirth!.toDate(),
+        "gender": _gender,
+        "occupation": "$_sectorç$_occupation",
+        // $_sectorç$_occupation'
+        "profession": _occupation?.split('ç')[1],
+        "isPep": _isPep == null ? null : (_isPep! ? 'true' : 'false'),
+        "sourceOfIncome": _sourceOfFund?.split('ç')[1],
+        "sourceOfIncomeText": _sourceOfFund,
+        "maritalStatus": _maritalStatus,
+        "pregnancyDueDate": _expectedDeliveryDate?.toDate(),
+        "clearPregnancyDueDate": _pregnancyStatus == 'yes',
+        "stateOfOrigin": _stateOfOrigin,
+        "photoUrl": _photoUrl,
+        "idCardImgUrl": _controller('idCardUrl').text.trim(),
+        "utilityImgUrl": _controller('utilityUrl').text.trim(),
+        "signatureUrl": _controller('signatureUrl').text.trim(),
+        "bankName": _bank?['bankName'],
+        "accountNumber": _controller('accountNo').text.trim(),
+        // "employerAddress": "12 Marina Road, Lagos",
+        // "currentLifeCover": 0,
+        // "netWorth": 5000000,
+        // "reasonForLifeCover": "Family protection",
+        "sourceOfFund": _sourceOfFund,
+        // "employer": "Acme Ltd",
+        // "annualIncomeBand": "3M-5M",
+        // "taxNumber": "TIN123456",
+        "designation": "$_sectorç$_occupation",
+        "address": _controller('address').text.trim(),
+        "idDetails": {
+          "number": _controller('idNumber').text.trim(),
+          "type": (_idType ?? IdDetailsTypeEnum.nimc).name,
+          "expiry": _formatDate(DateTime.now().add(const Duration(days: 365))),
+        },
+      };
+      if (message?['isProfileUpdate'] == true) {
+        payload['employer'] = _controller('employer').text.trim();
+        payload['employerAddress'] = _controller('employerAddress').text.trim();
+        payload['gender'] =
+            payload['gender'] == RegisterUserProfileRequestGenderEnum.male
+            ? UpdateCustomerAndInsuredPersonRequestGenderEnum.male
+            : UpdateCustomerAndInsuredPersonRequestGenderEnum.female;
+      }
+      if (message?['isProfileUpdate'] != true) {
+        await GeneralRepository().registerCustomerProfile(
+          payload: payload as Map<String, dynamic>,
+        );
+        // logining in
+        final response = await GeneralRepository().logUserIn(
+          _controller('email').text.trim(),
+          password,
+        );
+        await AuthStorageService().saveToken(
+          jsonEncode({
+            'token': response?.token,
+            'expiry': response?.expiry,
+            'refreshToken': response?.refreshToken,
+            'refreshExpiry': response?.refreshExpiry,
+          }),
+        );
+        var cUser = await GeneralRepository().getLoggedInUser();
+        message?['user'] = {
+          "userId": cUser!.userId!,
+          "name": cUser!.name!,
+          "email": cUser.email!,
+          "phone": cUser.phone!,
+        };
+      } else {
+        payload['customerId'] = message?['profile']?['customer']?['customerId'];
+        payload['personId'] = message?['profile']?['person']?['personId'];
+        setState(() {
+          _isSubmitting = false;
+        });
+        await GeneralRepository().updateCustomerProfile(
+          payload: payload as Map<String, dynamic>,
+        );
+      }
+      final selection = await checkIfUserHasSelectedProfile(context);
+      final selectedProfile = selectedProfileMessageData(selection);
+      message?.addAll(selectedProfile!);
+      await saveMessage(context, message!);
+      if (message?['policy']?['type'] != null) {
+        createPolicy(context);
+      } else {
+        context.go(AppRoutes.home);
+      }
+    } catch (e) {
+      print(e);
+      await showAppThemedBottomSheet(
+        context,
+        theme: AppBottomSheetTheme.error,
+        title: 'Error creating customer profile',
+        message: 'Please try again',
+        primaryActionLabel: 'OK',
       );
-      context.go(AppRoutes.selectProfile);
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Registration failed: $error')));
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
+      setState(() {
+        _isSubmitting = false;
+      });
+    }
+  }
+
+  void checkFormErrors() {
+    // Returns a Set of all FormFieldState objects that failed validation
+    final invalidFields = _formKey.currentState?.validateGranularly();
+
+    if (invalidFields != null && invalidFields.isNotEmpty) {
+      for (final field in invalidFields) {
+        // Print the error message
+        print('Error: ${field.errorText}');
+
+        // Print the current invalid value
+        print('Value: ${field.value}');
+
+        // Access the widget itself (e.g., to check its Key)
+        print('Key: ${field.widget.key}');
+      }
+    } else {
+      print('All fields are valid!');
     }
   }
 
@@ -614,15 +1259,15 @@ class _SignupScreenState extends State<SignupScreen> {
               'Tell us about yourself',
               style: TextStyle(
                 color: AppColors.textColor,
-                fontSize: 26,
+                fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 20),
             if (_isNINverified == false) ...[
               _field(
                 'idNumber',
-                'ID number',
+                'NIMC/NIN number',
                 keyboardType: TextInputType.number,
                 // validator: (value){return value!.length != 11 ? 'NIN must be Eleven Digits':null;}
                 validator: (value) =>
@@ -665,6 +1310,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 style: TextStyle(color: AppColors.mutedColor, fontSize: 14),
               ),
               const SizedBox(height: 24),
+
               _section(
                 title: 'Personal details',
                 icon: Icons.person_outline_rounded,
@@ -712,6 +1358,15 @@ class _SignupScreenState extends State<SignupScreen> {
                   //   'Phone number',
                   //   keyboardType: TextInputType.phone,
                   // ),
+                  if (message?['isProfileUpdate'] != true) ...[
+                    _field(
+                      'email',
+                      'Email address',
+                      keyboardType: TextInputType.emailAddress,
+                      validator: _emailValidator,
+                    ),
+                    const SizedBox(height: 14),
+                  ],
                   DropdownButtonFormField<String>(
                     isExpanded: true,
                     initialValue: _sector,
@@ -746,7 +1401,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           final occupation = value as Map<String, dynamic>;
                           return DropdownMenuItem<String>(
                             value:
-                                '${occupation['value'].toString()}ç${occupation['title'].toString()}',
+                                '${occupation['title'].toString()}ç${occupation['value'].toString()}',
                             child: Text(
                               occupation['title'].toString(),
                               maxLines: 1,
@@ -783,7 +1438,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     items: SourceOfWealth.values
                         .map(
                           (source) => DropdownMenuItem<String>(
-                            value: '${source.value}ç${source.title}',
+                            value: '${source.title}ç${source.value}',
                             child: Text(
                               source.title,
                               maxLines: 1,
@@ -842,6 +1497,39 @@ class _SignupScreenState extends State<SignupScreen> {
                     validator: (value) =>
                         value == null ? 'Select Marital Status' : null,
                   ),
+                  if (_gender == CustomerPersonalGenderEnum.female) ...[
+                    DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      initialValue: _pregnancyStatus,
+                      decoration: _decoration('Are you pregnant?'),
+                      items: [
+                        DropdownMenuItem<String>(
+                          value: 'no',
+                          child: Text('No'),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: 'yes',
+                          child: Text('Yes'),
+                        ),
+                      ],
+                      onChanged: (value) =>
+                          setState(() => _pregnancyStatus = value),
+                      validator: (value) =>
+                          value == null ? 'Select Pregnancy Status' : null,
+                    ),
+                    const SizedBox(height: 14),
+                    if (_pregnancyStatus == 'yes') ...[
+                      AppDateField(
+                        label: 'Expected Delivery Date',
+                        value: _expectedDeliveryDate,
+                        initialDate: DateTime.now(),
+                        firstDate: DateTime.now(),
+                        lastDate: DateTime.now().add(const Duration(days: 280)),
+                        onChanged: (date) =>
+                            setState(() => _expectedDeliveryDate = date),
+                      ),
+                    ],
+                  ],
                   const SizedBox(height: 14),
                   DropdownButtonFormField<bool>(
                     isExpanded: true,
@@ -870,6 +1558,36 @@ class _SignupScreenState extends State<SignupScreen> {
                     onChanged: (value) => setState(() => _isPep = value),
                     validator: (value) =>
                         value == null ? 'Select PEP Status' : null,
+                  ),
+                  const SizedBox(height: 14),
+                  DropdownButtonFormField<String>(
+                    isExpanded: true,
+                    initialValue: _stateOfOrigin,
+                    decoration: _decoration('State of Origin'),
+                    items: _states
+                        .map(
+                          (state) => DropdownMenuItem<String>(
+                            value: state,
+                            child: Text(
+                              state,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: _isLoadingLocations
+                        ? null
+                        : (value) {
+                            setState(() {
+                              _stateOfOrigin = value;
+                              // _lgaOfResidenceId = null;
+                            });
+                            // _controller('state').text = value ?? '';
+                            // _controller('city').clear();
+                          },
+                    validator: (value) =>
+                        value == null ? 'Select your state of residence' : null,
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
@@ -959,8 +1677,11 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
                     ),
                   const SizedBox(height: 14),
+
                   _field('address', 'Address'),
                   _proofOfAddressUpload(),
+                  _ninDocumentUpload(),
+                  _signatureUpload(),
                 ],
               ),
               _section(
@@ -1001,14 +1722,18 @@ class _SignupScreenState extends State<SignupScreen> {
                   // ),
                   DropdownMenu<Map<String, dynamic>>(
                     initialSelection: _bank,
-                    enableSearch: true, // Enables the search input field
-                    enableFilter:
-                        true, // Filters items in real-time as you type
-                    requestFocusOnTap:
-                        true, // Automatically opens the keyboard on tap
+                    enableSearch: true,
+                    // Enables the search input field
+                    enableFilter: true,
+                    // Filters items in real-time as you type
+                    requestFocusOnTap: true,
+                    // Automatically opens the keyboard on tap
                     label: const Text('Select Bank'),
                     onSelected: (value) {
-                      setState(() => _bank = value);
+                      setState(() {
+                        _bank = value;
+                        _verifyAccountDetails();
+                      });
                     },
                     expandedInsets: EdgeInsets.zero,
                     dropdownMenuEntries: NIBSS_BANKS.map((bank) {
@@ -1021,14 +1746,15 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                   const SizedBox(height: 14),
                   _field(
-                    'accontNo',
+                    'accountNo',
                     'Account Number',
                     keyboardType: TextInputType.number,
                     validator: (value) => value!.length != 10
                         ? 'Account number must be ten digits'
                         : null,
-                    onBlur: _verifyAccountDetails,
+                    onBlur: (value) => _verifyAccountDetails(),
                   ),
+                  if (_isBankVerified) Text(_accountName),
                   // AppDateField(
                   //   label: 'ID expiry date',
                   //   value: _idExpiry,
@@ -1047,47 +1773,69 @@ class _SignupScreenState extends State<SignupScreen> {
                   // ),
                 ],
               ),
+              if (message?['isProfileUpdate'] == true) ...[
+                _section(
+                  title: 'Employer Details',
+                  icon: Icons.business_outlined,
+                  children: [
+                    _field('employer', 'Name of Employer'),
+                    _field('employerAddress', 'Employer\'s Address'),
+                  ],
+                ),
+              ],
               const SizedBox(height: 8),
-
-              _section(
-                title: 'Account details',
-                icon: Icons.lock_outline_rounded,
-                children: [
-                  _field(
-                    'email',
-                    'Email address',
-                    keyboardType: TextInputType.emailAddress,
-                    validator: _emailValidator,
-                  ),
-                  _field(
-                    'password',
-                    'Password',
-                    obscureText: _obscurePassword,
-                    validator: _passwordValidator,
-                    suffixIcon: IconButton(
-                      onPressed: () =>
-                          setState(() => _obscurePassword = !_obscurePassword),
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
+              if (message?['isProfileUpdate'] != true)
+                _section(
+                  title: 'Account details',
+                  icon: Icons.lock_outline_rounded,
+                  children: [
+                    _field(
+                      'email',
+                      'Email address',
+                      keyboardType: TextInputType.emailAddress,
+                      validator: _emailValidator,
+                    ),
+                    _field(
+                      'password',
+                      'Password',
+                      obscureText: _obscurePassword,
+                      validator: _passwordValidator,
+                      suffixIcon: IconButton(
+                        onPressed: () => setState(
+                          () => _obscurePassword = !_obscurePassword,
+                        ),
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
                       ),
                     ),
-                  ),
-                  _field(
-                    'confirmPassword',
-                    'Confirm password',
-                    obscureText: true,
-                    validator: (value) {
-                      final error = _passwordValidator(value);
-                      if (error != null) return error;
-                      return value == _controller('password').text
-                          ? null
-                          : 'Passwords do not match';
-                    },
-                  ),
-                ],
-              ),
+                    _field(
+                      'confirmPassword',
+                      'Confirm password',
+                      obscureText: _obscureConfirmPassword,
+                      suffixIcon: IconButton(
+                        onPressed: () => setState(
+                          () => _obscureConfirmPassword =
+                              !_obscureConfirmPassword,
+                        ),
+                        icon: Icon(
+                          _obscureConfirmPassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                      ),
+                      validator: (value) {
+                        final error = _passwordValidator(value);
+                        if (error != null) return error;
+                        return value == _controller('password').text
+                            ? null
+                            : 'Passwords do not match';
+                      },
+                    ),
+                  ],
+                ),
               SizedBox(
                 height: 54,
                 child: FilledButton(
@@ -1108,7 +1856,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           ),
                         )
                       : const Text(
-                          'Create account',
+                          'Proceed',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -1122,7 +1870,6 @@ class _SignupScreenState extends State<SignupScreen> {
       ),
     );
   }
-
 
   Widget _section({
     required String title,
@@ -1148,7 +1895,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 title,
                 style: const TextStyle(
                   color: AppColors.textColor,
-                  fontSize: 17,
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1212,66 +1959,148 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  void _verifyAccountDetails(String accountNumber) {
-    if (_bank?['nipcode'] != null) {
+  void _verifyAccountDetails() {
+    // return;
+    setState(() {
+      _isSubmitting = false;
+    });
+    if (_bank?['nipcode'] != null &&
+        _controller('accountNo').text.trim().length == 10) {
       GeneralRepository()
-          .verifyAccountDetails(accountNumber, _bank?['nipcode'] ?? '')
+          .verifyAccountDetails(
+            _controller('accountNo').text.trim(),
+            _bank?['nipcode'] ?? '',
+          )
           ?.then((value) {
-            print(value);
+            // print(value['data']['accountName']);
+            if (value?['data']?['accountName'] != null) {
+              var counter = 0;
+              if (value['data']['accountName']
+                  .toString()
+                  .toUpperCase()
+                  .contains(
+                    _controller('firstName').text
+                        .trim()
+                        .toUpperCase()
+                        .split(' ')[0],
+                  )) {
+                ++counter;
+              }
+              if (value['data']['accountName']
+                  .toString()
+                  .toUpperCase()
+                  .contains(
+                    _controller('lastName').text.trim().toUpperCase(),
+                  )) {
+                ++counter;
+              }
+              if (_controller('firstName').text
+                      .trim()
+                      .toUpperCase()
+                      .split(' ')[1]
+                      .length >
+                  0) {
+                if (value['data']['accountName']
+                    .toString()
+                    .toUpperCase()
+                    .contains(
+                      _controller('firstName').text
+                          .trim()
+                          .toUpperCase()
+                          .split(' ')[1],
+                    )) {
+                  ++counter;
+                }
+              }
+              if (counter > 1) {
+                setState(() {
+                  _accountName = value['data']['accountName'];
+                  _isBankVerified = true;
+                  _bank = value['data'];
+                });
+              } else {
+                AppTheme.showAppThemedBottomSheet(
+                  context,
+                  theme: AppBottomSheetTheme.error,
+                  title: 'Account Verification Failed',
+                  message: 'The account number does not match the name on the ID. Please try again.',
+                );
+                setState(() {
+                  _isBankVerified = false;
+                  _bank = null;
+                  _controller('accountNo').clear();
+                });
+              }
+            } else {
+              AppTheme.showAppThemedBottomSheet(
+                context,
+                theme: AppBottomSheetTheme.error,
+                title: 'Account Verification Failed',
+                message: 'Error verifying account details. Please try again.',
+              );
+              setState(() {
+                _isBankVerified = false;
+                _bank = null;
+                _controller('accountNo').clear();
+              });
+            }
           });
     }
   }
 }
 
-class _NinPhoneConfirmationSheet extends StatefulWidget {
-  const _NinPhoneConfirmationSheet({
-    required this.idNumberDisplay,
-    required this.registeredPhone,
-    required this.normalizePhone,
-  });
+class _NinOtpConfirmationSheet extends StatefulWidget {
+  const _NinOtpConfirmationSheet({required this.registeredPhone});
 
-  final String idNumberDisplay;
   final String registeredPhone;
-  final String Function(String?) normalizePhone;
 
   @override
-  State<_NinPhoneConfirmationSheet> createState() =>
-      _NinPhoneConfirmationSheetState();
+  State<_NinOtpConfirmationSheet> createState() =>
+      _NinOtpConfirmationSheetState();
 }
 
-class _NinPhoneConfirmationSheetState
-    extends State<_NinPhoneConfirmationSheet> {
+class _NinOtpConfirmationSheetState extends State<_NinOtpConfirmationSheet> {
   final _formKey = GlobalKey<FormState>();
-  final _phoneController = TextEditingController();
+  final _otpController = TextEditingController();
   String? _errorMessage;
   bool _isVerifying = false;
 
   @override
   void dispose() {
-    _phoneController.dispose();
+    _otpController.dispose();
     super.dispose();
   }
 
-  void _confirm() {
+  Future<void> _confirm() async {
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
-
-    final entered = widget.normalizePhone(_phoneController.text);
-    final expected = widget.normalizePhone(widget.registeredPhone);
-
-    if (entered.isEmpty || expected.isEmpty || entered != expected) {
-      setState(() {
-        _errorMessage =
-            'This phone number does not match the one linked to your ID.';
-      });
-      return;
-    }
 
     setState(() {
       _errorMessage = null;
       _isVerifying = true;
     });
-    Navigator.of(context).pop(true);
+
+    try {
+      final response = await GeneralRepository().verifyOTP(
+        token: _otpController.text.trim(),
+        phone: widget.registeredPhone,
+      );
+      if (!mounted) return;
+      if (response == null) {
+        setState(() {
+          _errorMessage = 'The OTP is invalid or has expired.';
+        });
+        return;
+      }
+      Navigator.of(context).pop(true);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'Unable to verify the OTP. Please try again.';
+      });
+    } finally {
+      if (mounted) setState(() => _isVerifying = false);
+    }
   }
 
   @override
@@ -1325,7 +2154,7 @@ class _NinPhoneConfirmationSheetState
                 ),
                 const SizedBox(height: 15),
                 const Text(
-                  'Confirm ID ownership',
+                  'Confirm ID Ownership',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.textColor,
@@ -1336,13 +2165,15 @@ class _NinPhoneConfirmationSheetState
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'To confirm you are the owner of NIN enter the Phone Number registered with this ID: ${maskPhoneNumber(widget.registeredPhone)}.',
+                  'Enter the OTP sent to the phone number registered with this ID: ${maskPhoneNumber(widget.registeredPhone)}.',
+                  textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 22),
                 TextFormField(
-                  controller: _phoneController,
-                  keyboardType: TextInputType.phone,
+                  controller: _otpController,
+                  keyboardType: TextInputType.number,
                   textInputAction: TextInputAction.done,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   onFieldSubmitted: (_) => _confirm(),
                   onChanged: (_) {
                     if (_errorMessage != null) {
@@ -1350,14 +2181,14 @@ class _NinPhoneConfirmationSheetState
                     }
                   },
                   validator: (value) {
-                    final digits = widget.normalizePhone(value);
-                    if (digits.length < 10) {
-                      return 'Enter the phone number linked to your ID';
+                    final token = value?.trim() ?? '';
+                    if (token.length < 4) {
+                      return 'Enter the OTP sent to your phone';
                     }
                     return null;
                   },
                   decoration: InputDecoration(
-                    labelText: 'Phone number on ID',
+                    labelText: 'OTP',
                     filled: true,
                     fillColor: Colors.white,
                     contentPadding: const EdgeInsets.symmetric(
@@ -1407,7 +2238,7 @@ class _NinPhoneConfirmationSheetState
                       ),
                     ),
                     child: const Text(
-                      'Confirm',
+                      'Verify OTP',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,

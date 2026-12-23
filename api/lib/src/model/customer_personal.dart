@@ -15,6 +15,7 @@ part 'customer_personal.g.dart';
 /// Properties:
 /// * [firstName] 
 /// * [lastName] 
+/// * [email] 
 /// * [dateOfBirth] 
 /// * [gender] 
 /// * [phone] 
@@ -26,6 +27,9 @@ abstract class CustomerPersonal  {
 
   @BuiltValueField(wireName: r'lastName')
   String? get lastName;
+
+  @BuiltValueField(wireName: r'email')
+  String? get email;
 
   @BuiltValueField(wireName: r'dateOfBirth')
   Date? get dateOfBirth;
@@ -67,6 +71,13 @@ class _$CustomerPersonalSerializer implements PrimitiveSerializer<CustomerPerson
       yield r'lastName';
       yield serializers.serialize(
         object.lastName,
+        specifiedType: const FullType(String),
+      );
+    }
+    if (object.email != null) {
+      yield r'email';
+      yield serializers.serialize(
+        object.email,
         specifiedType: const FullType(String),
       );
     }
@@ -177,6 +188,14 @@ class _$$CustomerPersonalSerializer implements PrimitiveSerializer<$CustomerPers
           ) as String?;
           if (valueDes == null) continue;
           result.lastName = valueDes;
+          break;
+        case r'email':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.email = valueDes;
           break;
         case r'dateOfBirth':
           final valueDes = serializers.deserialize(

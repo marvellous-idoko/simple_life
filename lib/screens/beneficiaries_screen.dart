@@ -8,6 +8,7 @@ import 'package:simple_life/Bloc__state/general_bloc.dart';
 import 'package:simple_life/colors/app_colors.dart';
 import 'package:simple_life/repositories/general_repository.dart';
 import 'package:simple_life/utils/utils.dart';
+import 'package:simple_life/widgets/app_themed_bottom_sheet.dart';
 import 'package:uuid/uuid.dart';
 
 
@@ -257,53 +258,13 @@ class _BeneficiariesScreenState extends State<BeneficiariesScreen> {
   }
 
   Future<void> _showBeneficiaryInfo() {
-    return showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        icon: Container(
-          width: 52,
-          height: 52,
-          decoration: const BoxDecoration(
-            color: Color(0xFFFFECEB),
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(Icons.people_outline_rounded, color: _brandRed),
-        ),
-        title: const Text(
-          'Who is a beneficiary?',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: _textColor,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        content: const Text(
+    return showAppThemedBottomSheet(
+      context,
+      theme: AppBottomSheetTheme.info,
+      title: 'Who is a beneficiary?',
+      message:
           'A beneficiary is the person you nominate to receive the benefits from your policy. You can add more than one person and decide the percentage each person receives.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: _mutedColor, fontSize: 14, height: 1.5),
-        ),
-        actionsPadding: const EdgeInsets.fromLTRB(22, 4, 22, 22),
-        actions: [
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: FilledButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              style: FilledButton.styleFrom(
-                backgroundColor: _brandRed,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(13),
-                ),
-              ),
-              child: const Text('Got it'),
-            ),
-          ),
-        ],
-      ),
+      okLabel: 'Got it',
     );
   }
 }

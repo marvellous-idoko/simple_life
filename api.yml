@@ -12940,6 +12940,35 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /claim/{claimId}/policy/{eskaPolicyId}:
+    parameters:
+      - $ref: "#/components/parameters/ClaimIdParam"
+      - $ref: "#/components/parameters/EskaPolicyIdParam"
+    post:
+      description: Create a Claim
+      operationId: createClaim
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ClaimNotice"
+                  - type: object
+                    properties:
+                      state:
+                        type: string
+      responses:
+        "200":
+          description: Ok
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
   /claim/{claimId}/policy/{eskaPolicyId}/life:
     parameters:
       - $ref: "#/components/parameters/ClaimIdParam"
@@ -13109,7 +13138,575 @@ paths:
           $ref: "#/components/responses/NotAuthorized"
         "404":
           $ref: "#/components/responses/NotFound"
+
+  /claim/{claimId}/claim-interest/{eskaInterestSerial}:
+    parameters:
+      - $ref: "#/components/parameters/ClaimIdParam"
+      - $ref: "#/components/parameters/EskaInterestSerialParam"
+    post:
+      description: Create Claim Interest
+      operationId: createClaimInterest
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Ok
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /user/biometric-login:
+    post:
+      description: Log a user in with Biometric
+      operationId: logUserBiometricIn
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                identity:
+                  type: string
+                  format: email or phone
+                password:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthToken"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /user/bank-account:
+    post:
+      description: Register Bank Account
+      operationId: registerBankAccount
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BankAccount"
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+    get:
+      description: Get User Bank Accounts
+      operationId: getUserBankAccounts
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BankAccount"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+    delete:
+      description: Delete User Bank Account
+      operationId: deleteBankAccount
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bankAccountId:
+                  type: string
+      responses:
+        "200":
+          description: OK
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
           
+  /policy/{eskaPolicyId}/{amount}/percentage/{claimId}:
+    parameters:
+      - $ref: "#/components/parameters/EskaPolicyIdParam"
+      - $ref: "#/components/parameters/WithdrawalAmountParam"
+      - $ref: "#/components/parameters/ClaimIdParam"
+    get:
+      description: Get Policy Withdrawal Amount Percentage
+      operationId: getPolicyWithdrawalAmountPercentage
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  percentage:
+                    type: number
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  
+  /claimant/{claimantId}/cost:
+    parameters:
+      - $ref: "#/components/parameters/ClaimantIdParam"
+    patch:
+      description: Add Claimant Cost
+      operationId: addClaimantCost
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimantCost"
+      responses:
+        "200":
+          description: Ok
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    get:
+      description: Get Claimant Cost Amount
+      operationId: getClaimantCostAmount
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  amount:
+                    type: number
+                  date:
+                    type: string
+                    format: date
+      responses:
+        "200":
+          description: Ok
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  
+  /claim/{claimId}/motor-driver/license:
+    parameters:
+      - $ref: "#/components/parameters/ClaimIdParam"
+    post:
+      description: Upload License of Driver
+      operationId: uploadDriverLicense
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Upload"
+      responses:
+        "200":
+          description: Ok
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    get:
+      description: Get License of Driver
+      operationId: getDriverLicense
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Ok
+          content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    driverLicenseId:
+                      type: string
+                    claimId:
+                      type: string
+                    uploadBy:
+                      type: string
+                    driverLicenseImage:
+                      type: string
+                    date:
+                      type: string
+                      format: date
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /query-attachment/{queryDomainId}:
+    parameters:
+      - $ref: "#/components/parameters/QueryDomainIdParam"
+    post:
+      description: Upload a supporting document
+      operationId: uploadAttachment
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Upload"
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    get:
+      description: Get Attachments
+      operationId: getAttachments
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    url:
+                      type: string
+                    uploadDate:
+                      type: string
+                    uploadBy:
+                      type: string
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+
+  /loss-cause/class/{eskaClassId}:
+    parameters:
+      - $ref: "#/components/parameters/EskaClassIdParam"
+    get:
+      description: Get Loss Causes
+      operationId: getLossCauses
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /loss-result/class/{eskaClassId}:
+    parameters:
+      - $ref: "#/components/parameters/EskaClassIdParam"
+    get:
+      description: Get Loss Result
+      operationId: getLossResult
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /policy/{eskaPolicyId}/account:
+    parameters:
+      - $ref: "#/components/parameters/EskaPolicyIdParam"
+    post:
+      description: Set an Account for Policy
+      operationId: setPolicyAccount
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bankAccountId:
+                  type: string
+      responses:
+        "200":
+          description: Ok
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    get:
+      description: Get an Account for Policy
+      operationId: getPolicyAccount
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BankAccount"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /campaign/enabled:
+    get:
+      description: Get Enabled Campaigns
+      operationId: getEnabledCampaigns
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    campaignId:
+                      type: string
+                    campaignName:
+                      type: string
+                    imageUrl:
+                      type: string
+                    actionUrl:
+                      type: string
+                    actionUrlType:
+                      type: string
+                      enum:
+                        - Local
+                        - External
+                    status:
+                      type: string
+                      enum:
+                        - Enabled
+                        - Disabled
+                    company:
+                      type: string
+                      enum:
+                        - Heirs Insurance
+                        - Heirs Life Assurance
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/NotAuthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /user/selected-customer-and-insured-person:
+    get:
+      description: 'Returns the customer and insured person marked `isSelected: true` for the authenticated user.'
+      operationId: getSelectedCustomerAndInsuredPerson
+      responses:
+        '200':
+          description: 'Selection state and profiles when present'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SelectedCustomerInsuredPersonResponse'
+        '401':
+          description: 'Missing or invalid JWT'
+      security:
+        -
+          bearerAuth: []
+  
+  /customer/{customerId}/insured-person/{personId}/selected:
+    patch:
+      
+        
+      description: 'Marks the given customer and insured person as selected (`isSelected: true`) and clears selection on other records owned by the user.'
+      operationId: selectCustomerAndInsuredPerson
+      parameters:
+        -
+          name: customerId
+          in: path
+          required: true
+          schema:
+            type: string
+        -
+          name: personId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 'Updated profiles with `isSelected: true`'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerInsuredPersonPairResponse'
+        '401':
+          description: 'Missing or invalid JWT'
+        '403':
+          description: 'User is not the creator of the resources'
+        '404':
+          description: 'Customer or insured person not found'
+      security:
+        -
+          bearerAuth: []
+  /customer/{customerId}/insured-person/{personId}:
+    put:
+      
+        
+      description: 'Updates customer and insured person profile fields and marks the pair as selected.'
+      operationId: updateCustomerAndInsuredPerson
+      parameters:
+        -
+          name: customerId
+          in: path
+          required: true
+          schema:
+            type: string
+        -
+          name: personId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCustomerAndInsuredPersonRequest'
+        required: true
+      responses:
+        '200':
+          description: 'Updated profiles (pair also marked selected)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerInsuredPersonPairResponse'
+        '401':
+          description: 'Missing or invalid JWT'
+        '403':
+          description: 'User is not the creator of the resources'
+        '404':
+          description: 'Customer or insured person not found'
+      security:
+        -
+          bearerAuth: []
+          
+  /user/register-profile:
+    post:
+      
+       
+        
+      description: 'Creates a user with password, an individual customer, and an insured person in one request. Initial customer and insured person are marked selected.'
+      operationId: registerUserProfile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterUserProfileRequest'
+        required: true
+      responses:
+        '200':
+          description: 'User, customer, and insured person created'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterUserProfileResponse'
+        '409':
+          description: 'Email or phone already registered'
+        '422':
+          description: 'Validation error (password mismatch, missing fields, etc.)'
+  /user/fcm-token:
+    patch:
+      
+       
+      description: 'Stores the FCM device token for the authenticated user (push notifications).'
+      operationId: updateUserFcmToken
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateFcmTokenRequest'
+        required: true
+      responses:
+        '200':
+          description: 'Token saved'
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: 'Missing or invalid JWT'
+        '422':
+          description: 'Missing, empty, or invalid fcmToken'
+      security:
+        -
+          bearerAuth: []
+
+
 components:
   securitySchemes:
     bearerAuth:
@@ -13233,6 +13830,9 @@ components:
           type: string
         lastName:
           type: string
+        email:
+          type: string
+          format: email
         dateOfBirth:
           type: string
           format: date
@@ -13402,12 +14002,17 @@ components:
           type: string
 
     Customer:
+      description: Individual customer profile
       allOf:
         - $ref: "#/components/schemas/CustomerPersonal"
         - type: object
           properties:
             customerId:
               type: string
+              format: uuid
+            policyHolderId:
+              type: string
+              format: uuid
             idCardImgUrl:
               type: string
               format: uri
@@ -13418,95 +14023,33 @@ components:
               $ref: "#/components/schemas/Address"
             idDetails:
               $ref: "#/components/schemas/IdDetails"
-          required:
-            - customerId
-
-    AgentInvitation:
-      type: object
-      properties:
-        agentSubmissionId:
-          type: string
-        firstName:
-          type: string
-        lastName:
-          type: string
-        email:
-          type: string
-        phone:
-          type: string
-        primaryCompany:
-          type: string
-          enum:
-            - Heirs Life Assurance
-            - Heirs Insurance
-        hilBranch:
-          type: string
-        hlaBranch:
-          type: string
-        position:
-          type: string
-          enum:
-            - FA
-            - UM
-            - BRO
-            - SBRO
-        lineManagerId:
-          type: number
-
-    AgentSubmission:
-      allOf:
-        - $ref: "#/components/schemas/CustomerPersonal"
-        - type: object
-          properties:
-            maidenName:
+            type:
               type: string
-            stateOfOrigin:
+              enum:
+                - individual
+            bvn:
+              type: string
+            accountNumber:
+              type: string
+              description: Bank account number
+            bankName:
+              type: string
+            isPep:
+              type: string
+              description: PEP declaration; may be empty when not set
+            sourceOfIncome:
+              type: integer
+            sourceOfIncomeText:
               type: string
             maritalStatus:
-              type: string
-              enum:
-                - single
-                - married
-                - divorce
-                - widowed
-            agency:
-              type: string
-              enum:
-                - partTime
-                - fullTime
-            qualification:
-              type: string
-              enum:
-                - SSCE
-                - BSC
-                - OND
-                - HND
-                - MSC
-                - PDG
-            residentAddress:
-              $ref: "#/components/schemas/Address"
-            officeAddress:
-              $ref: "#/components/schemas/Address"
-
-    Guarantor:
-      type: object
-      properties:
-        firstName:
-          type: string
-        surname:
-          type: string
-        middleName:
-          type: string
-        maidenName:
-          type: string
-        relationship:
-          type: string
-        phone:
-          type: string
-        email:
-          type: string
-        address:
-          $ref: "#/components/schemas/Address"
+              type: integer
+            profession:
+              type: integer
+            isSelected:
+              type: boolean
+          required:
+            - customerId
+            - type
 
     MotorPremium:
       type: object
@@ -13532,7 +14075,7 @@ components:
           type: string
           description: CBN Bank Code
         accountNumber:
-          type: number
+          type: string
           description: Account Number
         accountHolder:
           type: string
@@ -13561,45 +14104,6 @@ components:
           enum:
             - enable
             - disable
-
-    EskaAgent:
-      type: object
-      properties:
-        level:
-          type: string
-        levelId:
-          type: number
-        name:
-          type: string
-        lineManagerId:
-          type: number
-        id:
-          type: string
-        eskaCustomerId:
-          type: string
-
-    AgentLicense:
-      type: object
-      properties:
-        licenseNumber:
-          type: string
-        insuranceAgency:
-          type: string
-          enum:
-            - part-time
-            - full-time
-        ciinRegNumber:
-          type: string
-        arianRegNumber:
-          type: string
-        issueDate:
-          type: string
-        expiryDate:
-          type: string
-        bvn:
-          type: number
-        accountHolder:
-          type: string
 
     MotorDocument:
       type: object
@@ -15434,6 +15938,396 @@ components:
           type: string
         qty:
           type: integer
+    CustomerInsuredPersonPairResponse:
+      type: object
+      properties:
+        customer:
+          $ref: '#/components/schemas/Customer'
+        insuredPerson:
+          $ref: '#/components/schemas/InsuredPerson'
+      required:
+        - customer
+        - insuredPerson
+    SelectedCustomerInsuredPersonResponse:
+      type: object
+      properties:
+        hasSelection:
+          type: boolean
+        customer:
+          oneOf:
+            -
+              $ref: '#/components/schemas/Customer'
+            -
+              type: 'null'
+        insuredPerson:
+          oneOf:
+            -
+              $ref: '#/components/schemas/InsuredPerson'
+            -
+              type: 'null'
+      required:
+        - hasSelection
+    User:
+      type: object
+      properties:
+        userId:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+    UpdateCustomerAndInsuredPersonRequest:
+      type: object
+      description: 'Shared customer + insured person profile update body (PUT /customer/{customerId}/insured-person/{personId})'
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum:
+            - male
+            - female
+        occupation:
+          type: string
+        phone:
+          type: string
+        bvn:
+          type: string
+        idCardImgUrl:
+          type: string
+          format: uri
+        utilityImgUrl:
+          type: string
+          format: uri
+        photoUrl:
+          type: string
+          format: uri
+        signatureUrl:
+          type: string
+          format: uri
+        bankStatementUrl:
+          type: string
+          format: uri
+        financialQuestionnaireUrl:
+          type: string
+          format: uri
+        employerAddress:
+          type: string
+        currentLifeCover:
+          type: integer
+        netWorth:
+          type: integer
+        reasonForLifeCover:
+          type: string
+        sourceOfFund:
+          type: string
+        employer:
+          type: string
+        annualIncomeBand:
+          type: string
+        stateOfOrigin:
+          type: string
+        taxNumber:
+          type: string
+        designation:
+          type: string
+        pregnancyDueDate:
+          type: string
+          format: date
+        clearPregnancyDueDate:
+          type: boolean
+        profession:
+          type: integer
+          description: 'Eska profession lookup ID; default 4145'
+        maritalStatus:
+          type: integer
+          description: 'Eska marital status lookup ID; default 2'
+        sourceOfIncome:
+          type: integer
+          description: 'Eska source of income code (5000–5007); default 5001'
+        sourceOfIncomeText:
+          type: string
+        isPep:
+          type: string
+        address:
+          $ref: '#/components/schemas/Address'
+        idDetails:
+          $ref: '#/components/schemas/IdDetails'
+        accountNumber:
+          type: string
+        accountbankNameNumber:
+          type: string
+      required:
+        - firstName
+        - lastName
+        - dateOfBirth
+        - gender
+        - occupation
+        - phone
+    RegisterUserProfileRequest:
+      type: object
+      properties:
+        identity:
+          type: string
+          format: email
+          description: 'Email; alias: email'
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+          description: 'Display name; defaults to firstName + lastName'
+        firstName:
+          type: string
+        lastName:
+          type: string
+        password:
+          type: string
+          format: password
+        confirmPassword:
+          type: string
+          format: password
+        phone:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum:
+            - male
+            - female
+        occupation:
+          type: string
+        bvn:
+          type: string
+        accountNumber:
+          type: string
+        accountbankNameNumber:
+          type: string
+        idCardImgUrl:
+          type: string
+          format: uri
+        utilityImgUrl:
+          type: string
+          format: uri
+        photoUrl:
+          type: string
+          format: uri
+        signatureUrl:
+          type: string
+          format: uri
+        bankStatementUrl:
+          type: string
+          format: uri
+        financialQuestionnaireUrl:
+          type: string
+          format: uri
+        employerAddress:
+          type: string
+        currentLifeCover:
+          type: integer
+        netWorth:
+          type: integer
+        reasonForLifeCover:
+          type: string
+        sourceOfFund:
+          type: string
+        employer:
+          type: string
+        annualIncomeBand:
+          type: string
+        stateOfOrigin:
+          type: string
+        taxNumber:
+          type: string
+        designation:
+          type: string
+        pregnancyDueDate:
+          type: string
+          format: date
+        clearPregnancyDueDate:
+          type: boolean
+        profession:
+          type: integer
+          description: 'Eska profession lookup ID; default 4145'
+        maritalStatus:
+          type: integer
+          description: 'Eska marital status lookup ID; default 2'
+        sourceOfIncome:
+          type: integer
+          description: 'Eska source of income code (5000–5007); default 5001'
+        sourceOfIncomeText:
+          type: string
+        isPep:
+          type: string
+        address:
+          $ref: '#/components/schemas/Address'
+        idDetails:
+          $ref: '#/components/schemas/IdDetails'
+        insuredPerson:
+          $ref: '#/components/schemas/InsuredPersonSupplementaryInput'
+          description: 'Same supplementary fields may be sent nested; merged with top-level keys'
+      required:
+        - firstName
+        - lastName
+        - password
+        - confirmPassword
+        - phone
+        - gender
+        - occupation
+        - dateOfBirth
+    RegisterUserProfileResponse:
+      type: object
+      properties:
+        userId:
+          type: string
+        customerId:
+          type: string
+        personId:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+        customer:
+          $ref: '#/components/schemas/Customer'
+        insuredPerson:
+          $ref: '#/components/schemas/InsuredPerson'
+      required:
+        - userId
+        - customerId
+        - personId
+        - user
+        - customer
+        - insuredPerson
+    UpdateFcmTokenRequest:
+      type: object
+      properties:
+        fcmToken:
+          type: string
+          description: 'Firebase Cloud Messaging device token'
+          maxLength: 4096
+      required:
+        - fcmToken
+
+    InsuredPersonSupplementaryInput:
+      type: object
+      description: 'Optional insured-person fields accepted at top level or under `insuredPerson` on register/update'
+      properties:
+        photoUrl:
+          type: string
+          format: uri
+        signatureUrl:
+          type: string
+          format: uri
+        bankStatementUrl:
+          type: string
+          format: uri
+        financialQuestionnaireUrl:
+          type: string
+          format: uri
+        employerAddress:
+          type: string
+        currentLifeCover:
+          type: integer
+        netWorth:
+          type: integer
+        reasonForLifeCover:
+          type: string
+        sourceOfFund:
+          type: string
+        employer:
+          type: string
+        annualIncomeBand:
+          type: string
+        stateOfOrigin:
+          type: string
+        taxNumber:
+          type: string
+        designation:
+          type: string
+        pregnancyDueDate:
+          type: string
+          format: date
+        clearPregnancyDueDate:
+          type: boolean
+    InsuredPerson:
+      description: 'Matches InsuredPerson::data() (CustomerPersonal + extension)'
+      allOf:
+        -
+          $ref: '#/components/schemas/CustomerPersonal'
+        -
+          type: object
+          properties:
+            personId:
+              type: string
+            creatorId:
+              type: string
+            dob:
+              type: string
+              format: date
+            bvn:
+              type: string
+            photoUrl:
+              type: string
+            signatureUrl:
+              type: string
+            bankStatementUrl:
+              type: string
+                
+            financialQuestionnaireUrl:
+              type: string
+                
+            employerAddress:
+              type: string
+                
+            currentLifeCover:
+              type: integer
+                
+            netWorth:
+              type: integer
+                
+            reasonForLifeCover:
+              type: string
+                
+            sourceOfFund:
+              type: string
+                
+            employer:
+              type: string
+                
+            pregnancyDueDate:
+              type: string
+                
+              format: date
+            annualIncomeBand:
+              type: string
+                
+            stateOfOrigin:
+              type: string
+                
+            taxNumber:
+              type: string
+                
+            designation:
+              type: string
+                
+            health:
+              oneOf:
+                -
+                  $ref: '#/components/schemas/HealthForm'
+                -
+                  type: string
+            isSelected:
+              type: boolean
+  
   examples:
     CustomerPersonal:
       value:
@@ -15443,6 +16337,40 @@ components:
         gender: male
         phone: 0809278265353
         occupation: Software Architect
+    CustomerIndividual:
+      value:
+        firstName: marvellous
+        lastName: idoko
+        email: idokomarvelous1@gmail.com
+        customerId: 0e30bcb6-0deb-427c-9fc8-0b88873116c5
+        policyHolderId: 0e30bcb6-0deb-427c-9fc8-0b88873116c5
+        phone: "07061253489"
+        dateOfBirth: "1998-06-27"
+        occupation: Computer Scientist
+        gender: male
+        type: individual
+        bvn: "22373164659"
+        accountNumber: "2111654790"
+        bankName: ""
+        isPep: ""
+        sourceOfIncome: 18
+        sourceOfIncomeText: ""
+        maritalStatus: 2
+        profession: 18
+        address:
+          address: 29 ogundele street lagos
+          city: ""
+          state: ""
+          street: ""
+          streetNumber: ""
+          country: ""
+          postCode: ""
+        idDetails:
+          number: "22373164629"
+          type: nimc
+          expiry: "2025-11-20"
+        idCardImgUrl: https://hilmiddlewaretest.blob.core.windows.net/idcard/6a9c7e9a-d5f9-4c47-8ac0-84d33803bc8c
+        utilityImgUrl: https://hilmiddlewaretest.blob.core.windows.net/utility/97923e8d-37c8-4599-98ad-622fee1896c6
     CompanyCustomer:
       value:
         name: Abba & King Systems LLC
@@ -16923,7 +17851,7 @@ components:
         type: string
         maxLength: 36
       example: 04748b6c-83b3-46a5-870c-bac83b3310ca
-
+  
   responses:
     BadRequest:
       description: Bad request

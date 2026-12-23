@@ -3,9 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:openapi/openapi.dart';
 import 'package:simple_life/Bloc__state/general_bloc.dart';
+import 'package:simple_life/app_routes.dart';
 import 'package:simple_life/colors/app_colors.dart';
 import 'package:simple_life/repositories/general_repository.dart';
 import 'package:simple_life/utils/utils.dart';
+import 'package:simple_life/widgets/app_themed_bottom_sheet.dart';
 
 class MotorPolicyDetails extends StatefulWidget {
   const MotorPolicyDetails({super.key});
@@ -57,11 +59,11 @@ class _MotorPolicyDetailsState extends State<MotorPolicyDetails> {
                       children: [
                         _PolicyOverviewCard(policy: policy),
                         const SizedBox(height: 16),
-                        _PolicyActions(policy: policy),
+                        _PolicyActions(policy: policy, message: message),
                         const SizedBox(height: 20),
                         // _PolicyHolderCard(policy: policy, profile: profile),
                         // const SizedBox(height: 16),
-                        _buildVehicleDetails(policy),
+                        _buildVehicleDetails(policy, message),
                       ],
                     ),
                   ),
@@ -88,7 +90,10 @@ class _MotorPolicyDetailsState extends State<MotorPolicyDetails> {
     );
   }
 
-  Widget _buildVehicleDetails(Map<String, dynamic> policy) {
+  Widget _buildVehicleDetails(
+    Map<String, dynamic> policy,
+    Map<String, dynamic> message,
+  ) {
     final future = _motorDetailsFuture;
     if (future == null) return _VehicleDetailsCard(policy: policy);
 
@@ -105,7 +110,10 @@ class _MotorPolicyDetailsState extends State<MotorPolicyDetails> {
           if (details != null && details.isNotEmpty)
             'motorDetails': details.first,
         };
-        print(vehiclePolicy);
+        if (details != null && details.isNotEmpty) {
+          message['currentlyViewedPolicy']['motor'] = details.first;
+          saveMessage(context, message);
+        }
         return _VehicleDetailsCard(policy: vehiclePolicy);
       },
     );
@@ -349,7 +357,6 @@ class _DarkDetail extends StatelessWidget {
 
   final String label;
   final String value;
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -376,9 +383,10 @@ class _DarkDetail extends StatelessWidget {
 }
 
 class _PolicyActions extends StatelessWidget {
-  const _PolicyActions({required this.policy});
+   _PolicyActions({required this.policy, required this.message});
 
   final Map<String, dynamic> policy;
+   Map<String, dynamic> message;
 
   @override
   Widget build(BuildContext context) {
@@ -404,7 +412,7 @@ class _PolicyActions extends StatelessWidget {
             label: 'Make a\nClaim',
             color: AppColors.primary,
             background: const Color(0xFFFFE8E6),
-            onTap: () => _comingSoon(context, 'Claims'),
+            onTap: () => _startClaim(context),
           ),
         ),
         const SizedBox(width: 9),
@@ -414,30 +422,100 @@ class _PolicyActions extends StatelessWidget {
             label: 'Download\nDocuments',
             color: const Color(0xFF13B8D5),
             background: const Color(0xFFE7F9FC),
-            onTap: () => _showDocuments(context),
+            onTap: () => _showDocuments(context, policy),
           ),
         ),
-        const SizedBox(width: 9),
-        Expanded(
-          child: _ActionTile(
-            icon: Icons.photo_outlined,
-            label: 'Add\nPhotos',
-            color: const Color(0xFF9A6B4E),
-            background: const Color(0xFFF7F1ED),
-            onTap: () => _comingSoon(context, 'Photo upload'),
-          ),
-        ),
+        // const SizedBox(width: 9),
+        // Expanded(
+        //   child: _ActionTile(
+        //     icon: Icons.photo_outlined,
+        //     label: 'Add\nPhotos',
+        //     color: const Color(0xFF9A6B4E),
+        //     background: const Color(0xFFF7F1ED),
+        //     onTap: () => _comingSoon(context, 'Photo upload'),
+        //   ),
+        // ),
       ],
     );
   }
 
-  Future<void> _showDocuments(BuildContext context) {
+  Future<void> _startClaim(BuildContext context) async {
+    final proceed = await showAppThemedBottomSheet(
+      context,
+      theme: AppBottomSheetTheme.info,
+      title: 'Documents required for claims',
+      message:
+          'Please have the following ready before you continue:\n\n'
+          '• Valid means of identification\n'
+          '• Driver\'s licence of the person driving at the time\n'
+          '• Police report (where applicable)\n'
+          '• Clear photos or video of the vehicle and damage\n'
+          '• Repair estimate or invoice (if available)\n\n'
+          'You may be asked to upload these during the claim process.',
+      primaryActionLabel: 'Proceed',
+    );
+    if (!context.mounted || !proceed) return;
+
+    message['claim'] = {
+      ...message['claim'],
+      // ...(message['claim'] as Map<String, dynamic>? ?? {} Map<String, dynamic>? ?? {}),
+      "serial": message['currentlyViewedPolicy']['motor']['serial'],
+      'policyId': policy['id'],
+      'classId': policy['classId'],
+      'policyName': policy['policyName'],
+      'class': 'motor',
+    };
+
+    
+    final detail = [
+      {
+        'key': 'serial',
+        'value': message['currentlyViewedPolicy']['motor']['serial'],
+      },
+      {
+        'key': 'phone',
+        'value': message['user']['phone'] ?? '0',
+      },
+    ];
+    
+    message['claimant'] = {
+      ...message['claimant'],
+      // ...(message['claimant'] as Map<String, dynamic>? ?? {}),
+      'claimantName': message['currentlyViewedPolicy']['policyHolder'],
+      'details': detail,
+    };
+    saveMessage(context, message);
+    
+    message['insured'] = message['currentlyViewedPolicy']['motor']['motorValue'];
+    message['type'] = detail;
+    saveMessage(context, message);
+    message['claimantCost'] = {
+      'amount': message['currentlyViewedPolicy']['motor']['motorValue'],
+      'provider': message['user']['name'],
+      'description': 'cost',
+      'date': DateTime.now().toIso8601String().split('T')[0],
+      'providerType':'Customer',
+    };
+    saveMessage(context, message);
+    
+    // let currentRoute = this.router.routerState.snapshot.url.split('/')[1];
+    // if (currentRoute == 'motor-policy') {
+    //   this.message.claim = { ...this.message.claim, class: 'motor' };
+    //   this.data.changeMessage(this.message);
+    // } else {
+    //   this.message.claim = { ...this.message.claim, class: 'biker' };
+    //   this.data.changeMessage(this.message);
+    // }
+    context.push(AppRoutes.makeClaim);
+  }
+
+  Future<void> _showDocuments(BuildContext context, Map<String, dynamic> policy) {
     return showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) => const _DocumentsSheet(),
+      builder: (sheetContext) => _DocumentsSheet(policy),
     );
   }
 }
@@ -587,18 +665,9 @@ class _VehicleDetailsCard extends StatelessWidget {
   const _VehicleDetailsCard({required this.policy});
 
   final Map<String, dynamic> policy;
-
   @override
   Widget build(BuildContext context) {
-    final motor = _map(
-      _firstNonNull([
-        policy['motor'],
-        policy['vehicle'],
-        policy['motorDetails'],
-      ]),
-    );
-
-
+    final motor = _map(policy['motorDetails']);
     return _DetailsCard(
       title: 'Vehicle Details',
       imagePath: _returnImage(motor['type']),
@@ -609,42 +678,33 @@ class _VehicleDetailsCard extends StatelessWidget {
         ),
         _InfoCell(
           label: 'Make & Model',
-          value: [motor['make'], motor['model']].where((value) => value != '—').join(' ').trim(),
+          value: [
+            motor['make'],
+            motor['model'],
+          ].where((value) => value != '—').join(' ').trim(),
         ),
-        _InfoCell(
-          label: 'Year of Production',
-          value: motor['year'].toString()
-        ),
-        _InfoCell(
-          label: 'Usage',
-          value: motor['use'],
-        ),
-        _InfoCell(
-          label: 'Type',
-          value: motor['type'],
-        ),
-        _InfoCell(
-          label: 'Chassis Number',
-          value: motor['chassis'],
-        ),
+        _InfoCell(label: 'Year of Production', value: motor['year'].toString()),
+        _InfoCell(label: 'Usage', value: motor['use']),
+        _InfoCell(label: 'Type', value: motor['type']),
+        _InfoCell(label: 'Chassis Number', value: motor['chassis']),
       ],
     );
   }
 
   String _returnImage(String type) {
-  switch (type.trim()) {
-    case 'Saloon':
-      return 'assets/images/car_insurance.png';
-    case 'SUV':
-      return 'assets/images/SUV.png';
-    case 'Light Truck':
-      return 'assets/images/Howo-Box-Light-Truck.png';
-    case 'Heavy Duty Truck':
-      return 'assets/images/Donfeng-truck.jpg';
-    default:
-      return 'assets/images/car_insurance.png';
+    switch (type.trim()) {
+      case 'Saloon':
+        return 'assets/images/car_insurance.png';
+      case 'SUV':
+        return 'assets/images/SUV.png';
+      case 'Light Truck':
+        return 'assets/images/Howo-Box-Light-Truck.png';
+      case 'Heavy Duty Truck':
+        return 'assets/images/Donfeng-truck.jpg';
+      default:
+        return 'assets/images/car_insurance.png';
+    }
   }
-}
 }
 
 class _DetailsCard extends StatelessWidget {
@@ -753,7 +813,11 @@ class _InfoCell extends StatelessWidget {
 }
 
 class _DocumentsSheet extends StatelessWidget {
-  const _DocumentsSheet();
+  // var policy;
+
+  final Map<String, dynamic> policy;
+
+  const _DocumentsSheet(this.policy);
 
   @override
   Widget build(BuildContext context) {
@@ -795,18 +859,18 @@ class _DocumentsSheet extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-                _DocumentRow(
-                  label: 'Download Policy Document',
-                  color: AppColors.primary,
-                  background: const Color(0xFFFFE8E6),
-                  onTap: () => _comingSoon(context, 'Policy document download'),
-                ),
-                const SizedBox(height: 12),
+                // _DocumentRow(
+                //   label: 'Download Policy Document',
+                //   color: AppColors.primary,
+                //   background: const Color(0xFFFFE8E6),
+                //   onTap: () => _comingSoon(context, 'Policy document download'),
+                // ),
+                // const SizedBox(height: 12),
                 _DocumentRow(
                   label: 'Download Certificate',
                   color: const Color(0xFF31B978),
                   background: const Color(0xFFE4F8EC),
-                  onTap: () => _comingSoon(context, 'Certificate download'),
+                  onTap: () => openMotorCertificate(context, policy['id'].toString()),
                 ),
               ],
             ),
@@ -815,6 +879,16 @@ class _DocumentsSheet extends StatelessWidget {
       ),
     );
   }
+
+  Future<void> openMotorCertificate(BuildContext context, String s) async {
+    final data = await GeneralRepository().getMotorCertificate(policy['id']);
+    print("policy statement data $data");
+    if (data != null) {
+      handleCertificateResponse(context: context, responseData: data['data'], policyClass: 'motor');
+    }
+  }
+
+  
 }
 
 class _DocumentRow extends StatelessWidget {
@@ -912,6 +986,7 @@ String _initials(String name) {
   if (words.isEmpty) return 'SL';
   return words.take(2).map((word) => word[0].toUpperCase()).join();
 }
+
 
 String _policyStatus(Map<String, dynamic> policy) {
   final expiry = DateTime.tryParse(

@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:openapi/openapi.dart';
-import 'package:pay_with_paystack/pay_with_paystack.dart';
+import 'package:pay_with_paystack/pay_with_paystack.dart' hide Customer;
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,10 +13,35 @@ import 'package:simple_life/app_constants.dart/app_constants.dart';
 import 'package:simple_life/screens/register_general_protection_screen.dart';
 import 'package:uuid/uuid.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:url_launcher/url_launcher.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 import '../services/general_storage.dart';
 
-import 'dart:convert';
+const _openLocalFileChannel = MethodChannel(
+  'com.example.simple_life/open_local_file',
+);
+
+/// Opens a file on disk with the system viewer (PDF app, etc.).
+Future<void> openLocalFile(
+  String path, {
+  String mimeType = 'application/pdf',
+}) async {
+  if (Platform.isAndroid) {
+    await _openLocalFileChannel.invokeMethod<void>('open', {
+      'path': path,
+      'mimeType': mimeType,
+    });
+    return;
+  }
+  final result = await OpenFilex.open(path);
+  if (result.type != ResultType.done && result.type != ResultType.noAppToOpen) {
+    throw Exception(result.message);
+  }
+}
+
 
 Future<bool> isExpired(String value) async {
   final message = await GeneralStorageService().getMessage();
@@ -677,6 +702,7 @@ payWithPaystack(
               timeout: const Duration(seconds: 120),
             ),
           );
+
           await PayWithPayStack().now(
             context: context,
             customerEmail: email,
@@ -690,7 +716,6 @@ payWithPaystack(
                   final tranx = await GeneralRepository().getPaymentStatus(
                     payId,
                   );
-                  debugPrint('Payment status: ${tranx?.data}');
                   if (!context.mounted) return;
                   final paid = tranx?.data?.status == true;
                   await showAppThemedBottomSheet(
@@ -699,8 +724,11 @@ payWithPaystack(
                         ? AppBottomSheetTheme.success
                         : AppBottomSheetTheme.warning,
                     title: paid ? 'Payment successful' : 'Payment pending',
-                    message: paid ? 'Your payment has been confirmed.' : 'We received your payment but policy activation is still processing. Check back shortly.',
+                    message: paid ? 'Your payment has been confirmed.' : 'We received your payment but policy activation is still processing.',
                   );
+                  await loadPolicies(context);
+                  if (!context.mounted) return;
+                  context.go(AppRoutes.myPolicies);
                 } catch (error, stack) {
                   debugPrint('Payment status error: $error\n$stack');
                   if (!context.mounted) return;
@@ -712,14 +740,28 @@ payWithPaystack(
                   );
                 }
               }();
-              print('[OK] Payment callback received for: ${data.reference}');
+              // print('[OK] Payment callback received for: ${data.reference}');
             },
             transactionNotCompleted: (String reason) {
               print('[FAIL] Payment not completed: $reason');
+              if (!context.mounted) return;
+               showAppThemedBottomSheet(
+                context,
+                theme: AppBottomSheetTheme.error,
+                title: 'Payment not completed',
+                message: 'Payment not completed: $reason',
+              );
             },
             transactionCancelled: () {
               print('[CANCELLED] User closed checkout without paying');
-            },
+              if (!context.mounted) return;
+               showAppThemedBottomSheet(
+                context,
+                theme: AppBottomSheetTheme.error,
+                title: 'Payment cancelled',
+                message: 'User closed checkout without paying.',
+              );
+              },
           );
 
           // final transactionRequest = PaystackTransactionRequest(
@@ -1204,13 +1246,40 @@ Future<Object?>? verifyAccountDetails(String accountNumber, String bankCode) {
   }
 }
 
-checkIfUserHasSelectedProfile() {
-  try {
-    return GeneralRepository().checkIfUserHasSelectedProfile();
-  } catch (e) {
-    print('Error verifying account details: $e');
-    return null;
+Future<SelectedCustomerInsuredPersonResponse?> checkIfUserHasSelectedProfile(BuildContext context) async {
+  try{
+    return await GeneralRepository().getSelectedCustomerAndInsuredPerson();
+  }catch(e){
+    print(e);
   }
+}
+
+Map<String, dynamic>? selectedProfileMessageData(
+  SelectedCustomerInsuredPersonResponse? selection,
+) {
+  final customer = selection?.customer;
+  if (selection?.hasSelection != true || customer == null) return null;
+
+  final customerJson = Map<String, dynamic>.from(
+    standardSerializers.serializeWith(Customer.serializer, customer) as Map,
+  );
+  final person = selection?.insuredPerson;
+  final personJson = person == null
+      ? null
+      : Map<String, dynamic>.from(
+          standardSerializers.serializeWith(
+            InsuredPerson.serializer,
+            person,
+          ) as Map,
+        );
+
+  return {
+    'selectedCustomer': customerJson,
+    'profile': {
+      'person': personJson,
+      'customer': {...customerJson, 'selectedProfile': true},
+    },
+  };
 }
 
 loadSelectedProfile() {
@@ -1323,3 +1392,132 @@ Future<PaymentData?> renewWithPaystack(
     return null;
   }
 }
+
+Future<void> openUrl(String destinationUrl) async {
+  final uri = Uri.parse(destinationUrl);
+
+  if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+    throw Exception('Could not launch $destinationUrl');
+  }
+}
+
+
+Future<void> handleCertificateResponse({
+  required BuildContext context,
+  required List<dynamic> responseData,
+  required String policyClass,
+}) async {
+  // 1. Check if the list is empty (replaces this.toastr.error)
+  if (responseData.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('There is no certificate uploaded for this policy yet'),
+        backgroundColor: Colors.red,
+      ),
+    );
+    return;
+  }
+
+  // 2. Get the device's temporary directory
+  final Directory tempDir = await getTemporaryDirectory();
+
+  // 3. Loop through the Base64 strings
+  for (int i = 0; i < responseData.length; i++) {
+    final String base64String = responseData[i].toString();
+
+    // Replaces atob() + Uint8Array conversion
+    final Uint8List bytes = base64Decode(base64String);
+
+    // Handle filename (adds an index if there are multiple files)
+    final String suffix = responseData.length > 1 ? '_${i + 1}' : '';
+    final String pdfName = '$policyClass Certificate$suffix.pdf';
+
+    // Save the bytes to a physical file on the device
+    final File file = File('${tempDir.path}/$pdfName');
+    await file.writeAsBytes(bytes);
+
+    try {
+      await openLocalFile(file.path);
+    } on PlatformException catch (e) {
+      if (!context.mounted) return;
+      final message = switch (e.code) {
+        'NO_APP' => 'No app on this device can open PDF files.',
+        'NOT_FOUND' => 'Certificate file was not found after saving.',
+        _ => e.message ?? 'Could not open certificate.',
+      };
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: Colors.red),
+      );
+    } on MissingPluginException {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Stop the app and run it again (full restart) to open certificates.',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+}
+
+loadPolicies(BuildContext context) async {
+  var message = context.read<GeneralBloc>().state.message;
+  var cPolicies = await GeneralRepository().getPolicies();
+  if (cPolicies == null) {
+    throw Exception('Unable to get policies');
+  } else {
+    var tempPolicies = [];
+    for (var policy in cPolicies) {
+      tempPolicies.add({
+        'policyName': policy.policyName,
+        'policyStatus': policy.policyStatus,
+        'policyHolder': policy.policyHolder,
+        'policyStartDate': policy.policyStartDate,
+        'policyExpiryDate': policy.policyExpiryDate,
+        'policyNumber': policy.policyNumber,
+        'paymentCycle': policy.paymentCycle,
+        'premium': policy.premium,
+        'issueDate': policy.issueDate,
+        // 'sumInsured': policy!.sumInsured,
+        'id': policy.id,
+        'underwritingUrl': policy.underwritingUrl,
+        'company': policy.company,
+        // 'currency': policy.currency,
+        "exchangeRate": policy.exchangeRate,
+        'customerId': policy.customerId,
+        'classId': policy.classId,
+      });
+    }
+    message['policies'] = tempPolicies;
+    message['policiesLastUpdated'] = DateTime.now().toIso8601String();
+    return await saveMessage(context, message);
+  }
+  
+}
+
+
+createPolicy( BuildContext context) async {
+  var message = context.read<GeneralBloc>().state.message;
+  if (lifePolicies.contains(message['policy']?['type'])) {
+        createLifePolicyDocument(context);
+      } else if (motorPolicies.contains(message['policy']?['type'])) {
+        if (!context.mounted) return;
+        context.push(AppRoutes.registerMotor);
+        return;
+      } else if ([
+        ...HomeOwnerPolicies,
+        ...BusinessProtectPolicies,
+        ...TenantProtectPolicies,
+      ].contains(message['policy']?['type'])) {
+        if (!context.mounted) return;
+        context.push(AppRoutes.registerProtectee);
+        return;
+      } else if (PersonalAccidentPolicies.contains(
+        message['policy']?['type'])) {
+        createPersonalAccidentDocument(context);
+      }
+}
+
+

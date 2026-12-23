@@ -6,6 +6,7 @@ import 'package:simple_life/app_routes.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:simple_life/colors/app_colors.dart';
 import 'package:simple_life/utils/utils.dart';
+import 'package:simple_life/widgets/prince_chat_avatar.dart';
 
 class AppBottomBar extends StatelessWidget {
   const AppBottomBar({
@@ -15,7 +16,7 @@ class AppBottomBar extends StatelessWidget {
   });
 
   static const _brandRed = AppColors.primary;
-  static const _inactiveColor = AppColors.mutedColor;
+  static const _inactiveColor = Color(0xFF9CA3AF);
 
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -23,21 +24,14 @@ class AppBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 82 + MediaQuery.paddingOf(context).bottom,
+      height: 100 + MediaQuery.paddingOf(context).bottom,
       padding: EdgeInsets.only(
-        left: 8,
-        right: 8,
+        left: 16,
+        right: 16,
         bottom: MediaQuery.paddingOf(context).bottom,
       ),
       decoration: const BoxDecoration(
         color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x12000000),
-            blurRadius: 18,
-            offset: Offset(0, -4),
-          ),
-        ],
       ),
       child: Row(
         children: [
@@ -59,7 +53,7 @@ class AppBottomBar extends StatelessWidget {
           ),
           Expanded(
             child: Transform.translate(
-              offset: const Offset(0, -16),
+              offset: const Offset(0, -24),
               child: _BuyItem(selected: false),
             ),
           ),
@@ -109,14 +103,15 @@ class _BottomItem extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: color, size: 23),
-          const SizedBox(height: 5),
+          Icon(icon, color: color, size: 28),
+          const SizedBox(height: 8),
           Text(
             label,
             style: TextStyle(
               color: color,
-              fontSize: 10,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+              fontSize: 14,
+              height: 22 / 14,
+              fontWeight: selected ? FontWeight.w500 : FontWeight.w300,
             ),
           ),
         ],
@@ -139,29 +134,29 @@ class _BuyItem extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 50,
-            height: 50,
-            decoration: const BoxDecoration(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
               color: AppBottomBar._brandRed,
               shape: BoxShape.circle,
-              boxShadow: [
+              border: Border.all(color: Colors.white, width: 2),
+              boxShadow: const [
                 BoxShadow(
-                  color: Color(0x42F22B22),
-                  blurRadius: 10,
-                  offset: Offset(0, 4),
+                  color: Color(0x26FE0000),
+                  blurRadius: 6,
+                  offset: Offset(0, 8),
                 ),
               ],
             ),
-            child: const Icon(Icons.add_rounded, color: Colors.white, size: 29),
+            child: const Icon(Icons.add_rounded, color: Colors.white, size: 24),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           Text(
             'Buy',
             style: TextStyle(
-              color: selected
-                  ? AppBottomBar._brandRed
-                  : AppBottomBar._inactiveColor,
-              fontSize: 10,
+              color: AppBottomBar._brandRed,
+              fontSize: 14,
+              height: 22 / 14,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -313,23 +308,21 @@ Future<void> _selectInsurance(
       message['profile']?['customer']?['selectedProfile'] == true;
   final isLifeInsurance = insuranceType == Company['HLA'];
   message['policy']?['company'] == insuranceType;
-  // Navigator.pop(dialogContext);
   await saveMessage(navigationContext, message);
-  print('hasSelectedProfile 324: $hasSelectedProfile');
   if (hasSelectedProfile == false) {
     // if (false == false) {
 
     if (navigationContext.mounted) {
-      navigationContext.go(AppRoutes.selectProfile);
+      navigationContext.push(AppRoutes.selectProfile);
     }
   } else {
     if (isLifeInsurance) {
       if (navigationContext.mounted) {
-        navigationContext.go(AppRoutes.lifeProducts);
+        navigationContext.push(AppRoutes.lifeProducts);
       }
     } else {
       if (navigationContext.mounted) {
-        navigationContext.go(AppRoutes.generalProducts);
+        navigationContext.push(AppRoutes.generalProducts);
       }
     }
   }
@@ -342,7 +335,7 @@ class _BuyMenuHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Row(
       children: [
-        _ProfileAvatar(),
+        PrinceChatAvatar(),
         SizedBox(width: 11),
         Expanded(
           child: Column(
@@ -373,27 +366,6 @@ class _BuyMenuHeader extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _ProfileAvatar extends StatelessWidget {
-  const _ProfileAvatar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 40,
-      height: 40,
-      padding: const EdgeInsets.all(2),
-      decoration: const BoxDecoration(
-        color: AppBottomBar._brandRed,
-        shape: BoxShape.circle,
-      ),
-      child: const CircleAvatar(
-        backgroundColor: Color(0xFFF1C6A8),
-        child: Icon(Icons.person_rounded, color: Color(0xFF513329), size: 27),
-      ),
     );
   }
 }

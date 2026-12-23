@@ -9,6 +9,7 @@ import 'package:simple_life/app_routes.dart';
 import 'package:simple_life/colors/app_colors.dart';
 import 'package:simple_life/repositories/general_repository.dart';
 import 'package:simple_life/utils/utils.dart';
+import 'package:simple_life/widgets/app_themed_bottom_sheet.dart';
 
 class SelectProfileScreen extends StatefulWidget {
   const SelectProfileScreen({super.key});
@@ -44,69 +45,16 @@ class _SelectProfileScreenState extends State<SelectProfileScreen> {
     });
   }
 
-  Future<void> _showSelfServiceNotice() {
-    return showDialog<void>(
-      context: context,
+  Future<void> _showSelfServiceNotice() async {
+
+    await showAppThemedBottomSheet(
+      context,
+      theme: AppBottomSheetTheme.info,
+      title: 'Select one profile',
+      message:
+          'This mobile app is a self-service application. Therefore, only one customer profile can be associated with a user. This is a one time activity and you will not be able to change the profile later.',
+      okLabel: 'Got it',
       barrierDismissible: false,
-      builder: (dialogContext) => PopScope(
-        canPop: false,
-        child: AlertDialog(
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.white,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          icon: Container(
-            width: 52,
-            height: 52,
-            decoration: const BoxDecoration(
-              color: Color(0xFFFFECEB),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.person_outline_rounded,
-              color: _brandRed,
-              size: 29,
-            ),
-          ),
-          title: const Text(
-            'Select one profile',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: _textColor,
-              fontSize: 21,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          content: const Text(
-            'This mobile app is a self-service application. Therefore, only one customer profile can be associated with a user. This is a one time activity and you will not be able to change the profile later.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: _mutedColor, fontSize: 14, height: 1.5),
-          ),
-          actionsPadding: const EdgeInsets.fromLTRB(22, 4, 22, 22),
-          actions: [
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: FilledButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                style: FilledButton.styleFrom(
-                  backgroundColor: _brandRed,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: const Text(
-                  'Got it',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -230,28 +178,42 @@ class _SelectProfileScreenState extends State<SelectProfileScreen> {
 
   Future<void> selectCustomerProfile() async {
     final selected = _selectedProfile;
+
     if (selected == null) return;
-    var encoder = const JsonEncoder.withIndent('  ');
-    // String prettyString = encoder.convert(_selectedProfile);
 
     final matchInsuredPerson = getMatchInsuredPerson();
+    final message = context.read<GeneralBloc>().state.message;
+  // message['selectedCustomer'] = selected.customerId;
+
+    final customerJson = Map<String, dynamic>.from(
+      standardSerializers.serializeWith(Customer.serializer, _selectedProfile) as Map,
+    );
+    final personJson = matchInsuredPerson is InsuredPersonResponse
+        ? Map<String, dynamic>.from(
+      standardSerializers.serializeWith(
+        InsuredPersonResponse.serializer,
+        matchInsuredPerson,
+      ) as Map,
+    ) : null;
+    message['profile'] = {
+      'person': personJson,
+      'customer': customerJson,
+    };
 
     if (isProfileComplete(selected)) {
       await markProfileAsSelected(selected, matchInsuredPerson);
     } else {
-      await showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Incomplete profile'),
-          content: const Text('Kindly update your profile to continue.'),
-          actions: [
-            TextButton(
-              onPressed: () => context.go('/profile/edit'),
-              child: const Text('OK'),
-            ),
-          ],
-        ),
+      final updateProfile = await showAppThemedBottomSheet(
+        context,
+        theme: AppBottomSheetTheme.info,
+        title: 'Incomplete profile',
+        message: 'Kindly update your profile to continue.',
+        primaryActionLabel: 'Update profile',
       );
+      if (!updateProfile || !mounted) return;
+      message['isProfileUpdate'] = true;
+      await saveMessage(context, message);
+      context.push(AppRoutes.signup);
     }
   }
 
@@ -278,24 +240,16 @@ class _SelectProfileScreenState extends State<SelectProfileScreen> {
     };
     await saveMessage(context, updatedMessage);
     // mark Customer as selected
-    // await GeneralRepository().markCustomerAsSelected(customer['customerId']);
+    
+
+    await GeneralRepository().selectCustomerAndInsuredPerson(customerId: customer.customerId, personId: person.personId);
+
+    final policyType = bloc.state.message['policy']?['type'];
+    final hasPolicyType = policyType != null && policyType.toString().trim().isNotEmpty;
     if (mounted)
-      if (bloc.state.message['policy']?['type'].toString().isNotEmpty == true) {
-        if (lifePolicies.contains(bloc.state.message['policy']?['type'])) {
-          createLifePolicyDocument(context);
-        } else if (motorPolicies.contains(
-          bloc.state.message['policy']?['type'],
-        )) {
-          context.push(AppRoutes.registerMotor);
-        } else if ([
-          ...HomeOwnerPolicies,
-          ...BusinessProtectPolicies,
-          ...TenantProtectPolicies,
-        ].contains(bloc.state.message['policy']?['type'])) {
-          context.push(AppRoutes.registerProtectee);
-        }
+      if (hasPolicyType) {
+        createPolicy(context);
       } else {
-        print(bloc.state.message['isFromlogin']);
         if (bloc.state.message['isFromlogin'] == true)
           context.go(AppRoutes.home);
         else
@@ -311,7 +265,6 @@ class _SelectProfileScreenState extends State<SelectProfileScreen> {
   Object? getMatchInsuredPerson() {
     var customerName =
         '${_selectedProfile?.firstName} ${_selectedProfile?.lastName}';
-
     for (final insuredPerson in _insuredPersons!) {
       if (customerName.toLowerCase().contains(
             insuredPerson.firstName.toLowerCase(),
@@ -322,7 +275,6 @@ class _SelectProfileScreenState extends State<SelectProfileScreen> {
           DateTime.parse(insuredPerson.dateOfBirth.toString()).isAtSameMomentAs(
             DateTime.parse(_selectedProfile?.dateOfBirth.toString() ?? ''),
           )) {
-        print(insuredPerson);
         return insuredPerson;
       }
     }

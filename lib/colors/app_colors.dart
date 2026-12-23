@@ -10,4 +10,5 @@ abstract class AppColors {
   static const Color ligthBg = Color(0xFFF3F4F6);
   static const Color backgroundColor = Color(0xFFFCFCFD);
   static const Color backgroundMuted = Color(0xFFF3F4F6);
+  static const Color fieldBorderColor = Color(0xFFE5E7EC);
 }

@@ -1,9 +1,10 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:built_collection/src/list.dart';
 import 'package:built_value/serializer.dart';
 import 'package:dio/dio.dart'
-    show Response, DioException, Dio, Options, Headers;
+    show Response, DioException, Dio, Options, Headers, FormData, MultipartFile;
 import 'package:flutter/foundation.dart';
 import 'package:openapi/openapi.dart';
 import 'package:pay_with_paystack/model/payment_data.dart';
@@ -143,7 +144,7 @@ class GeneralRepository {
       final response = await ApiClient().api.getPolicies();
       return response.data?.toList();
     } on DioException catch (error) {
-      print('Error response: ${error.response?.data} getPolicies');
+      print('Error response: ${error} getPolicies');
       rethrow;
     }
   }
@@ -532,6 +533,38 @@ class GeneralRepository {
     if (value == 'male') return CustomerPersonalGenderEnum.male;
     if (value == 'female') return CustomerPersonalGenderEnum.female;
     return null;
+  }
+
+  RegisterUserProfileRequestGenderEnum? _parseRegisterUserGender(dynamic raw) {
+    if (raw is RegisterUserProfileRequestGenderEnum) return raw;
+    final name = raw?.toString();
+    if (name == 'male') return RegisterUserProfileRequestGenderEnum.male;
+    if (name == 'female') return RegisterUserProfileRequestGenderEnum.female;
+    return null;
+  }
+
+  IdDetailsTypeEnum _parseIdDetailsType(dynamic raw) {
+    if (raw is IdDetailsTypeEnum) return raw;
+    final name = raw?.toString();
+    if (name != null && name.isNotEmpty) {
+      try {
+        return IdDetailsTypeEnum.valueOf(name);
+      } catch (_) {}
+    }
+    return IdDetailsTypeEnum.nimc;
+  }
+
+  int? _parseOptionalInt(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is int) return raw;
+    return int.tryParse(raw.toString().trim());
+  }
+
+  String? _parseIsPep(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is bool) return raw ? 'true' : 'false';
+    final text = raw.toString().trim();
+    return text.isEmpty ? null : text;
   }
 
   Date? _parseCustomerDate(dynamic raw) {
@@ -1726,11 +1759,8 @@ class GeneralRepository {
     String bankCode,
   ) async {
     try {
-      print('accountNumber ${accountNumber}');
-      print('nipcode ${bankCode}');
-      print('channel ${BusinessChannel.mobile.value}');
-
-      final response = await Dio().post(
+      final dio = Dio()..interceptors.add(LoadingInterceptor());
+      final response = await dio.post(
         'https://vas.heirsinsurance.com/nibssmandate/api/Mandate/verifyAccount',
         data: {
           'accountNo': accountNumber,
@@ -2152,10 +2182,7 @@ class GeneralRepository {
     }
   }
 
-  checkIfUserHasSelectedProfile() {}
-
   loadSelectedProfile() {}
-
   Future<GetBusinessProtectQuote200Response?> getTenantProtectBronzeQuote(
     Map<String, dynamic> data,
   ) async {
@@ -2935,7 +2962,7 @@ class GeneralRepository {
   }
 
   static const VAS = 'https://vas.heirsinsurance.com';
-
+  static const ESKABATCH = 'https://uat.services.heirslifeassurance.com/api/v1';
   Future<Map<String, dynamic>?> getVANByPolicyNumber(String policyNo) async {
     try {
       final dio = Dio()..interceptors.add(LoadingInterceptor());
@@ -3079,6 +3106,72 @@ class GeneralRepository {
     }
   }
 
+  getLossResult({required eskaClassId}) async {
+    try {
+      final response = await ApiClient().api.getLossResult(
+        eskaClassId: eskaClassId,
+      );
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  getLossCauses({required eskaClassId}) async {
+    try {
+      final response = await ApiClient().api.getLossCauses(
+        eskaClassId: eskaClassId,
+      );
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<void> createClaim({
+    required claimId,
+    required eskaPolicyId,
+    required body,
+  }) async {
+    try {
+      final response = await ApiClient().api.createClaim(
+        claimId: claimId,
+        eskaPolicyId: eskaPolicyId,
+        createClaimRequest: CreateClaimRequest(
+          (b) => b
+            ..state = body['state']
+            ..causeOfLoss = body['causeOfLoss']
+            ..causeOfLossValue = body['causeOfLossValue']
+            ..resultOfLoss = body['resultOfLoss']
+            ..resultOfLossValue = body['resultOfLossValue']
+            ..policyNumber = body['policyNumber']
+            ..policyName = body['policyName']
+            ..dateOfIncident = _parseCustomerDate(body['dateOfIncident'])
+            ..claimId = body['claimId']
+            ..description = body['description']
+            ..location = body['location'],
+        ),
+      );
+      return response.data;
+    } on DioException catch (error, stackTrace) {
+      final statusCode = error.response?.statusCode;
+      final responseData = error.response?.data;
+      debugPrint(
+        'registerLifeClaim failed\n'
+        'Status: $statusCode\n'
+        'Message: ${error.message}\n'
+        'Response: $responseData',
+      );
+      Error.throwWithStackTrace(error, stackTrace);
+    } catch (error, stackTrace) {
+      debugPrint(
+        'registerLifeClaim unexpected error: $error\n'
+        'Stack trace: $stackTrace',
+      );
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+  }
+
   Future<void> registerLifeClaim({
     required claimId,
     required eskaPolicyId,
@@ -3118,6 +3211,771 @@ class GeneralRepository {
         'Stack trace: $stackTrace',
       );
       Error.throwWithStackTrace(error, stackTrace);
+    }
+  }
+
+  Future<void> addGeneralClaimant({
+    required String claimId,
+    required String company,
+    required body,
+  }) async {
+    try {
+      final details = _parseClaimantDetails(body['details']);
+      print("kekk me  ${body}");
+      final claimant = $Claimant((b) {
+        b
+          ..claimantId = body['claimantId']?.toString()
+          ..claimantName = body['claimantName']?.toString()
+          ..responsibility = _parseClaimantResponsibility(
+            body['responsibility'],
+          )
+          ..claimantType = _parseClaimantClaimantType(body['claimantType'])
+          ..claimType = _parseClaimantClaimType(body['claimType']);
+        if (details != null) {
+          b.details.replace(details);
+        }
+      });
+      await ApiClient().api.addClaimant(
+        claimId: claimId,
+        company: company,
+        claimant: claimant,
+      );
+    } on DioException catch (error, stackTrace) {
+      final statusCode = error.response?.statusCode;
+      final responseData = error.response?.data;
+      debugPrint(
+        'registerLifeClaim failed\n'
+        'Status: $statusCode\n'
+        'Message: ${error.message}\n'
+        'Response: $responseData',
+      );
+      Error.throwWithStackTrace(error, stackTrace);
+    } catch (error, stackTrace) {
+      debugPrint(
+        'registerLifeClaim unexpected error: $error\n'
+        'Stack trace: $stackTrace',
+      );
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+  }
+
+  ClaimantResponsibilityEnum? _parseClaimantResponsibility(Object? raw) {
+    final value = raw?.toString().trim();
+    if (value == null || value.isEmpty) return null;
+    switch (value.toLowerCase()) {
+      case 'us':
+        return ClaimantResponsibilityEnum.us;
+      case 'others':
+        return ClaimantResponsibilityEnum.others;
+      case 'shared':
+        return ClaimantResponsibilityEnum.shared;
+      default:
+        return null;
+    }
+  }
+
+  ClaimantClaimantTypeEnum? _parseClaimantClaimantType(Object? raw) {
+    final value = raw?.toString().trim();
+    if (value == null || value.isEmpty) return null;
+    switch (value) {
+      case 'Insured':
+        return ClaimantClaimantTypeEnum.insured;
+      case 'Third Party':
+        return ClaimantClaimantTypeEnum.thirdParty;
+      case 'Beneficiary':
+        return ClaimantClaimantTypeEnum.beneficiary;
+      case 'Loss Adjuster':
+        return ClaimantClaimantTypeEnum.lossAdjuster;
+      default:
+        return null;
+    }
+  }
+
+  ClaimantClaimTypeEnum? _parseClaimantClaimType(Object? raw) {
+    final value = raw?.toString().trim();
+    if (value == null || value.isEmpty) return null;
+    return switch (value) {
+      'Material' => ClaimantClaimTypeEnum.material,
+      'Bodily' => ClaimantClaimTypeEnum.bodily,
+      'Total Loss' => ClaimantClaimTypeEnum.totalLoss,
+      'Death' => ClaimantClaimTypeEnum.death,
+      'Others' => ClaimantClaimTypeEnum.others,
+      'Policy Cancellation' => ClaimantClaimTypeEnum.policyCancellation,
+      'Surrender' => ClaimantClaimTypeEnum.surrender,
+      'Policy Loan' => ClaimantClaimTypeEnum.policyLoan,
+      'Policy Withdrawal' => ClaimantClaimTypeEnum.policyWithdrawal,
+      'Policy Maturity' => ClaimantClaimTypeEnum.policyMaturity,
+      'Partial Maturity' => ClaimantClaimTypeEnum.partialMaturity,
+      'Vehicle Damage' => ClaimantClaimTypeEnum.totalLoss,
+      'Theft' => ClaimantClaimTypeEnum.others,
+      'Towing Service' => ClaimantClaimTypeEnum.others,
+      _ => null,
+    };
+  }
+
+  BuiltList<ClaimantDetailsInner>? _parseClaimantDetails(Object? raw) {
+    if (raw is! List) return null;
+    final items = <ClaimantDetailsInner>[];
+    for (final entry in raw) {
+      if (entry is! Map) continue;
+      items.add(
+        ClaimantDetailsInner(
+          (b) => b
+            ..key = entry['key']?.toString()
+            ..value = entry['value']?.toString(),
+        ),
+      );
+    }
+    if (items.isEmpty) return null;
+    return BuiltList<ClaimantDetailsInner>(items);
+  }
+
+  Future<void> addClaimant({
+    required String claimId,
+    required String company,
+    required Claimant claimant,
+  }) async {
+    try {
+      await ApiClient().api.addClaimant(
+        claimId: claimId,
+        company: company,
+        claimant: claimant,
+      );
+    } on DioException catch (error, stackTrace) {
+      final statusCode = error.response?.statusCode;
+      final responseData = error.response?.data;
+      debugPrint(
+        'addClaimant failed\n'
+        'Status: $statusCode\n'
+        'Message: ${error.message}\n'
+        'Response: $responseData',
+      );
+      Error.throwWithStackTrace(error, stackTrace);
+    } catch (error, stackTrace) {
+      debugPrint(
+        'addClaimant unexpected error: $error\n'
+        'Stack trace: $stackTrace',
+      );
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+  }
+
+  Future<void> updateClaimStatus({
+    required String claimId,
+    required String company,
+    required UpdateClaimStatusRequestStatusEnum status,
+  }) async {
+    try {
+      await ApiClient().api.updateClaimStatus(
+        claimId: claimId,
+        company: company,
+        updateClaimStatusRequest: UpdateClaimStatusRequest(
+          (b) => b..status = status,
+        ),
+      );
+    } on DioException catch (error, stackTrace) {
+      final statusCode = error.response?.statusCode;
+      final responseData = error.response?.data;
+      debugPrint(
+        'updateClaimStatus failed\n'
+        'Status: $statusCode\n'
+        'Message: ${error.message}\n'
+        'Response: $responseData',
+      );
+      Error.throwWithStackTrace(error, stackTrace);
+    } catch (error, stackTrace) {
+      debugPrint(
+        'updateClaimStatus unexpected error: $error\n'
+        'Stack trace: $stackTrace',
+      );
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+  }
+
+  Future<void> finalizeClaimSubmission({
+    required claimId,
+    required company,
+  }) async {
+    try {
+      final response = await ApiClient().api.finalizeClaimSubmission(
+        claimId: claimId,
+        company: company,
+      );
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<BuiltList<BankAccount>?> getUserBankAccounts() async {
+    try {
+      final response = await ApiClient().api.getUserBankAccounts();
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  setPolicyAccount({required eskaPolicyId, required body}) async {
+    try {
+      final response = await ApiClient().api.setPolicyAccount(
+        eskaPolicyId: eskaPolicyId,
+        deleteBankAccountRequest: DeleteBankAccountRequest(
+          (b) => b..bankAccountId = body['bankAccountId'],
+        ),
+      );
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<BuiltList<GetPolicyPremiums200ResponseInner>?> getPolicyPremiums({
+    required policyNumber,
+  }) async {
+    try {
+      final response = await ApiClient().api.getPolicyPremiums(
+        policyNumber: policyNumber,
+      );
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<void> registerBankAccount({required BankAccount bankAccount}) async {
+    try {
+      final response = await ApiClient().api.registerBankAccount(
+        bankAccount: bankAccount,
+      );
+      return response.data;
+    } on DioException catch (error, stackTrace) {
+      final statusCode = error.response?.statusCode;
+      final responseData = error.response?.data;
+      debugPrint(
+        'registerBankAccount failed\n'
+        'Status: $statusCode\n'
+        'Message: ${error.message}\n'
+        'Response: $responseData',
+      );
+      Error.throwWithStackTrace(error, stackTrace);
+    } catch (error, stackTrace) {
+      print(error);
+      print(stackTrace);
+    }
+  }
+
+  Future<GetPolicyWithdrawalAmountPercentage200Response?>
+  getPolicyWithdrawalAmountPercentage({
+    required eskaPolicyId,
+    required double amount,
+    required claimId,
+  }) async {
+    try {
+      final response = await ApiClient().api
+          .getPolicyWithdrawalAmountPercentage(
+            eskaPolicyId: eskaPolicyId,
+            amount: amount,
+            claimId: claimId,
+          );
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<void> addClaimantCost({
+    required String claimantId,
+    required Map<String, dynamic> body,
+  }) async {
+    try {
+      print("jdj");
+
+      final response = await ApiClient().api.addClaimantCost(
+        claimantId: claimantId,
+        claimantCost: ClaimantCost(
+          (b) => b
+            ..amount = body['amount']
+            ..provider = body['provider']
+            ..description = body['description']
+            ..date = body['date']
+            ..providerType = ClaimantCostProviderTypeEnum.customer,
+        ),
+      );
+      return response.data;
+    } on DioException catch (error) {
+      print('Error response: ${error.response?.data}');
+      rethrow;
+    }
+  }
+
+  Future<void> uploadDriversLicense(
+    String claimId,
+    String driversLicense,
+  ) async {
+    try {
+      final response = await ApiClient().api.uploadDriverLicense(
+        claimId: claimId,
+        upload: $Upload(
+          (b) => b
+            ..url = driversLicense
+            ..use = UploadUseEnum.driverLicense,
+        ),
+      );
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<void> uploadAttachment({
+    required String queryDomainId,
+    required String url,
+    required UploadUseEnum use,
+  }) async {
+    try {
+      final response = await ApiClient().api.uploadAttachment(
+        queryDomainId: queryDomainId,
+        upload: $Upload(
+          (b) => b
+            ..url = url
+            ..use = use,
+        ),
+      );
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<void> createClaimInterest({
+    required claimId,
+    required eskaInterestSerial,
+  }) async {
+    try {
+      final response = await ApiClient().api.createClaimInterest(
+        claimId: claimId,
+        eskaInterestSerial: eskaInterestSerial,
+      );
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<bool> getPolicyDocumentIsAccepted(String policyNumber) async {
+    try {
+      final dio = Dio()..interceptors.add(LoadingInterceptor());
+      final response = await dio.get(
+        '$ESKABATCH/life/policy/marked-as-acknowledged/$policyNumber',
+      );
+      final data = response.data;
+      if (data is Map) {
+        return data['isAcknowledged'];
+      }
+      return false;
+    } catch (e) {
+      print('Error creating post: $e');
+      return false;
+    }
+  }
+
+  Future<dynamic> acknowledgePolicyDocument(String policyNumber) async {
+    try {
+      final dio = Dio()..interceptors.add(LoadingInterceptor());
+      final response = await dio.patch(
+        "$ESKABATCH/life/policy/marked-as-acknowledged/$policyNumber",
+        data: {
+          "policyNumber": policyNumber,
+          "channel": BusinessChannel.mobile.name,
+        },
+      );
+      return response.data;
+    } on DioException catch (error, stackTrace) {
+      final statusCode = error.response?.statusCode;
+      final responseData = error.response?.data;
+      debugPrint(
+        'acknowledgePolicyDocument failed\n'
+        'Status: $statusCode\n'
+        'Message: ${error.message}\n'
+        'Response: $responseData',
+      );
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+  }
+
+  getMotorCertificate(policyId) async {
+    try {
+      final dio = Dio()..interceptors.add(LoadingInterceptor());
+      final response = await dio.get(
+        "$ESKABATCH/general/download-motor-certificate/$policyId",
+      );
+      return response.data;
+    } on DioException catch (error, stackTrace) {
+      final statusCode = error.response?.statusCode;
+      final responseData = error.response?.data;
+      debugPrint(
+        'getMotorCertificate failed\n'
+        'Status: $statusCode\n'
+        'Message: ${error.message}\n'
+        'Response: $responseData',
+      );
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+  }
+
+  Future<List<GetEnabledCampaigns200ResponseInner>>
+  getEnabledCampaigns() async {
+    try {
+      final response = await ApiClient().api.getEnabledCampaigns();
+      return response.data?.toList() ?? const [];
+    } on DioException catch (error) {
+      debugPrint('Error response: ${error.response?.data} getEnabledCampaigns');
+      rethrow;
+    }
+  }
+
+  verifyAccount(accountNumber, nipcode) async {
+    try {
+      final dio = Dio()..interceptors.add(LoadingInterceptor());
+      final response = await dio.post(
+        "$VAS/NIBSSMANDATE/api/Mandate/verifyAccount",
+        data: {
+          'accountNo': accountNumber,
+          'nipCode': nipcode,
+          'channel': BusinessChannel.mobile.name,
+        },
+      );
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<JsonObject?> updateUserFcmToken({required String fcmToken}) async {
+    try {
+      final response = await ApiClient().api.updateUserFcmToken(
+        updateFcmTokenRequest: UpdateFcmTokenRequest(
+          (b) => b..fcmToken = fcmToken,
+        ),
+      );
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  selectCustomerAndInsuredPerson({
+    required String customerId,
+    required String personId,
+  }) async {
+    try {
+      final response = await ApiClient().api.selectCustomerAndInsuredPerson(
+        customerId: customerId,
+        personId: personId,
+      );
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<SelectedCustomerInsuredPersonResponse?>
+  getSelectedCustomerAndInsuredPerson() async {
+    try {
+      final response = await ApiClient().api
+          .getSelectedCustomerAndInsuredPerson();
+      return response.data;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<void> createOTP({
+    required String email,
+    required String name,
+    required String phone,
+  }) async {
+    try {
+      final dio = Dio()..interceptors.add(LoadingInterceptor());
+      await dio.post(
+        "$ESKABATCH/cx/customerOTP",
+        data: {'email': email, 'name': name, 'phone': phone},
+      );
+    } catch (e) {
+      print(e);
+      rethrow;
+    }
+  }
+
+  Future<dynamic> verifyOTP({
+    required String token,
+    required String phone,
+  }) async {
+    try {
+      final dio = Dio()..interceptors.add(LoadingInterceptor());
+      final response = await dio.post(
+        "$ESKABATCH/cx/validateOTP",
+        data: {'token': token, 'phone': phone},
+      );
+      return response.data;
+    } catch (e) {
+      print(e);
+      rethrow;
+    }
+
+    // return this.http.post(`${environment.eskaBatch}cx/validateOTP`,
+    //   data,
+    //   this.httpClientHeaders()
+    // )
+    //   .pipe(map((r: any) => r = r.newData))
+  }
+
+  Future<String> uploadFile({
+    // required Uint8List bytes,
+    required String fileName,
+    required MultipartFile file,
+  }) async {
+    try {
+      final dio = Dio()..interceptors.add(LoadingInterceptor());
+      final payload = FormData.fromMap({
+        'file': file,
+        // 'file': MultipartFile.fromBytes(bytes, filename: fileName),
+      });
+
+      final response = await dio.post<dynamic>(
+        '$ESKABATCH/general/uploadImg',
+        data: payload,
+      );
+      final data = response.data;
+      final imageUrl = data is Map ? data['imageUrl']?.toString().trim() : null;
+      if (imageUrl == null || imageUrl.isEmpty) {
+        throw const FormatException(
+          'The upload response did not contain an imageUrl.',
+        );
+      }
+      return imageUrl;
+    } on DioException catch (error, stackTrace) {
+      final statusCode = error.response?.statusCode;
+      final responseData = error.response?.data;
+      debugPrint(
+        'uploadFile failed\n'
+        'Status: $statusCode\n'
+        'Message: ${error.message}\n'
+        'Response: $responseData',
+      );
+      print('Error uploading file: $error');
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+  }
+
+  Future<RegisterUserProfileResponse?> registerCustomerProfile({
+    required Map<String, dynamic> payload,
+  }) async {
+    try {
+      final idDetailsRaw = payload['idDetails'] as Map<String, dynamic>?;
+      final dateOfBirth = _parseCustomerDate(payload['dateOfBirth']);
+      if (dateOfBirth == null) {
+        throw ArgumentError('dateOfBirth is required for registerUserProfile');
+      }
+      final gender = _parseRegisterUserGender(payload['gender']);
+      if (gender == null) {
+        throw ArgumentError('gender is required for registerUserProfile');
+      }
+
+      final response = await ApiClient().api.registerUserProfile(
+        registerUserProfileRequest: RegisterUserProfileRequest(
+          (b) => b
+            ..identity = payload['identity']
+            ..email = payload['email']
+            ..name = payload['name']
+            ..firstName = payload['firstName']
+            ..lastName = payload['lastName']
+            ..password = payload['password']
+            ..confirmPassword = payload['confirmPassword']
+            ..phone = payload['phone']
+            ..dateOfBirth = dateOfBirth
+            ..gender = gender
+            ..occupation = payload['occupation']
+            ..profession = _parseOptionalInt(payload['profession'])
+            ..sourceOfIncome = _parseOptionalInt(payload['sourceOfIncome'])
+            ..sourceOfIncomeText = payload['sourceOfIncomeText']
+            ..isPep = _parseIsPep(payload['isPep'])
+            ..maritalStatus = _parseOptionalInt(payload['maritalStatus'])
+            ..stateOfOrigin = payload['stateOfOrigin']
+            ..accountNumber = payload['accountNumber']
+            ..accountbankNameNumber = payload['bankName']
+            // ..taxNumber = payload['taxNumber']
+            // ..employer = payload['employer']
+            // ..annualIncomeBand = payload['annualIncomeBand']
+            ..idCardImgUrl = payload['idCardImgUrl']
+            ..utilityImgUrl = payload['utilityImgUrl']
+            ..photoUrl = payload['photoUrl']
+            ..signatureUrl = payload['signatureUrl']
+            ..sourceOfFund = payload['sourceOfFund']
+            // ..employerAddress = payload['employerAddress']
+            // ..currentLifeCover = payload['currentLifeCover']
+            // ..netWorth = payload['netWorth']
+            // ..reasonForLifeCover = payload['reasonForLifeCover']
+            ..pregnancyDueDate = _parseCustomerDate(payload['pregnancyDueDate'])
+            ..clearPregnancyDueDate = payload['clearPregnancyDueDate']
+            ..designation = payload['designation'] ?? payload['occupation']
+            ..address.replace(
+              Address(
+                (a) => a
+                  ..address = payload['address']
+                  ..street = ''
+                  ..streetNumber = ''
+                  ..city = ''
+                  ..state = ''
+                  ..country = ''
+                  ..postCode = '',
+              ),
+            )
+            ..idDetails.replace(
+              IdDetails(
+                (id) => id
+                  ..number = idDetailsRaw?['number']?.toString() ?? ''
+                  ..expiry = idDetailsRaw?['expiry']?.toString() ?? ''
+                  ..type = _parseIdDetailsType(idDetailsRaw?['type']),
+              ),
+            ),
+        ),
+      );
+      return response.data;
+    } on DioException catch (e) {
+      final statusCode = e.response?.statusCode;
+      final responseData = e.response?.data;
+      debugPrint(
+        'registerCustomerProfile failed\n'
+        'Status: $statusCode\n'
+        'Message: ${e.message}\n'
+        'Response: $responseData',
+      );
+      print('Error registering customer profile: $e');
+      Error.throwWithStackTrace(e, e.stackTrace);
+    }
+  }
+
+  Future<void> updateCustomerPhoneAndOccupation({
+    required String customerId,
+    required String phone,
+    required String occupation,
+  }) async {
+    await ApiClient().api.updateCustomer(
+      customerId: customerId,
+      updateCustomerRequest: UpdateCustomerRequest(
+        (b) => b
+          ..phone = phone
+          ..occupation = occupation,
+      ),
+    );
+  }
+
+  Future<void> updateCustomerAddressLine({
+    required String customerId,
+    required String addressLine,
+  }) async {
+    await ApiClient().api.updateCustomerAddress(
+      customerId: customerId,
+      address: Address(
+        (a) => a
+          ..address = addressLine
+          ..street = ''
+          ..streetNumber = ''
+          ..city = ''
+          ..state = ''
+          ..country = ''
+          ..postCode = '',
+      ),
+    );
+  }
+
+  updateCustomerProfile({required Map<String, dynamic> payload}) async {
+    try {
+      final response = await ApiClient().api.updateCustomerAndInsuredPerson(
+        customerId: payload['customerId'],
+        personId: payload['personId'],
+        updateCustomerAndInsuredPersonRequest:
+            UpdateCustomerAndInsuredPersonRequest(
+              (b) => b
+                ..idDetails.replace(
+                  IdDetails(
+                    (id) => id
+                      ..number =
+                          payload['idDetails']['number']?.toString() ?? ''
+                      ..expiry =
+                          payload['idDetails']['expiry']?.toString() ?? ''
+                      ..type = _parseIdDetailsType(
+                        payload['idDetails']['type'],
+                      ),
+                  ),
+                )
+                ..firstName = payload['firstName']
+                ..lastName = payload['lastName']
+                ..phone = payload['phone']
+                ..dateOfBirth = _parseCustomerDate(payload['dateOfBirth'])
+                ..gender = payload['gender']
+
+                // _parseRegisterUserGender(
+                //   ,
+                // ) as UpdateCustomerAndInsuredPersonRequestGenderEnum?
+                ..dateOfBirth = _parseCustomerDate(payload['dateOfBirth'])!
+                ..occupation = payload['occupation']
+                ..employer = payload['employer']
+                // ..annualIncomeBand = payload['annualIncomeBand']
+                ..stateOfOrigin = payload['stateOfOrigin']
+                ..taxNumber = payload['taxNumber']
+                ..employerAddress = payload['employerAddress']
+                // ..currentLifeCover = payload['currentLifeCover']
+                // ..netWorth = payload['netWorth']
+                ..reasonForLifeCover = payload['reasonForLifeCover']
+                ..sourceOfFund = payload['sourceOfFund']
+                ..address.replace(
+                  Address(
+                    (a) => a
+                      ..address = payload['address']
+                      ..street = ''
+                      ..streetNumber = ''
+                      ..city = ''
+                      ..state = ''
+                      ..country = ''
+                      ..postCode = '',
+                  ),
+                )
+                ..accountNumber = payload['accountNumber']
+                ..accountbankNameNumber = payload['accountbankNameNumber']
+                ..pregnancyDueDate = _parseCustomerDate(
+                  payload['pregnancyDueDate'],
+                )
+                ..clearPregnancyDueDate = payload['clearPregnancyDueDate']
+                ..designation = payload['occupation']
+                ..photoUrl = payload['photoUrl']
+                ..signatureUrl = payload['signatureUrl']
+                ..idCardImgUrl = payload['idCardImgUrl']
+                ..utilityImgUrl = payload['utilityImgUrl']
+                ..stateOfOrigin = payload['stateOfOrigin']
+                ..profession = _parseOptionalInt(payload['profession'])
+                ..maritalStatus = _parseOptionalInt(payload['maritalStatus'])
+                ..sourceOfIncome = _parseOptionalInt(payload['sourceOfIncome'])
+                ..sourceOfIncomeText = payload['sourceOfIncomeText']
+                ..isPep = _parseIsPep(payload['isPep'])
+                ..employer = payload['employer']
+                ..employerAddress = payload['employerAddress'],
+            ),
+      );
+      return response.data;
+    } on DioException catch (e) {
+      print(e);
+      final statusCode = e.response?.statusCode;
+      final responseData = e.response?.data;
+      debugPrint(
+        'updateCustomerProfile failed\n'
+        'Status: $statusCode\n'
+        'Message: ${e.message}\n'
+        'Response: $responseData',
+      );
+      Error.throwWithStackTrace(e, e.stackTrace);
     }
   }
 }

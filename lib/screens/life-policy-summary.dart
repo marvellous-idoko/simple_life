@@ -345,17 +345,17 @@ class _LifePolicySummaryState extends State<LifePolicySummary> {
                 },
               ),
               const SizedBox(height: 16),
-              _PaymentMethodTile(
-                method: PaymentMethod.van.value,
-                selected: selectedMethod == PaymentMethod.van.value,
-                onTap: () {
-                  setSheetState(() => selectedMethod = PaymentMethod.van.value);
-                  Navigator.pop(
-                    context,
-                    selectedMethod
-                  );
-                },
-              ),
+              // _PaymentMethodTile(
+              //   method: PaymentMethod.van.value,
+              //   selected: selectedMethod == PaymentMethod.van.value,
+              //   onTap: () {
+              //     setSheetState(() => selectedMethod = PaymentMethod.van.value);
+              //     Navigator.pop(
+              //       context,
+              //       selectedMethod
+              //     );
+              //   },
+              // ),
             ],
           ),
         ),
@@ -365,17 +365,13 @@ class _LifePolicySummaryState extends State<LifePolicySummary> {
     message['policy']['payId'] = const Uuid().v4();
     message['policy']['paymentCode'] = (DateTime.now().millisecondsSinceEpoch ~/ 1000).toString();
     await saveMessage(context, message);
-    print(message['policy']);
     if (method == PaymentMethod.paystack.value) {
-      print(message);
       await payWithPaystack(
         context,
         message['policy']['document']['id'],
         message['policy']['payId'],
         message['policy']['paymentCode'],
         message['policy']['type'],
-
-        // message['policy']['pay']['referrer'],
       );
     } else if (method == PaymentMethod.van.value) {
       // await payWithFlutterwave(context, message['policy']['document']['id'], message['policy']['pay']['id'], message['policy']['pay']['paymentCode'], message['policy']['pay']['referrer']);

@@ -20,9 +20,6 @@ import 'package:openapi/src/model/add_life_entry_to_couple_document_request.dart
 import 'package:openapi/src/model/add_motor_to3rd_party_document_request.dart';
 import 'package:openapi/src/model/address.dart';
 import 'package:openapi/src/model/agent.dart';
-import 'package:openapi/src/model/agent_invitation.dart';
-import 'package:openapi/src/model/agent_license.dart';
-import 'package:openapi/src/model/agent_submission.dart';
 import 'package:openapi/src/model/aggregator_partner.dart';
 import 'package:openapi/src/model/allocation.dart';
 import 'package:openapi/src/model/allocations.dart';
@@ -57,29 +54,34 @@ import 'package:openapi/src/model/commission_rate.dart';
 import 'package:openapi/src/model/company_customer.dart';
 import 'package:openapi/src/model/company_partner.dart';
 import 'package:openapi/src/model/create3rd_party_document_request.dart';
+import 'package:openapi/src/model/create_claim_request.dart';
 import 'package:openapi/src/model/create_password_request.dart';
 import 'package:openapi/src/model/customer.dart';
 import 'package:openapi/src/model/customer_id_verification.dart';
 import 'package:openapi/src/model/customer_id_verification_data.dart';
 import 'package:openapi/src/model/customer_id_verification_error.dart';
 import 'package:openapi/src/model/customer_id.dart';
+import 'package:openapi/src/model/customer_insured_person_pair_response.dart';
 import 'package:openapi/src/model/customer_personal.dart';
 import 'package:openapi/src/model/customer_sanction_list_verification.dart';
 import 'package:openapi/src/model/damage_upload.dart';
 import 'package:openapi/src/model/death_cover.dart';
+import 'package:openapi/src/model/delete_bank_account_request.dart';
 import 'package:openapi/src/model/discount_rate.dart';
 import 'package:openapi/src/model/document.dart';
 import 'package:openapi/src/model/document_interests_inner.dart';
 import 'package:openapi/src/model/document_referral.dart';
 import 'package:openapi/src/model/driver.dart';
-import 'package:openapi/src/model/eska_agent.dart';
 import 'package:openapi/src/model/existing_policy.dart';
 import 'package:openapi/src/model/flutterwave_event.dart';
 import 'package:openapi/src/model/get3rd_party_quote_options200_response.dart';
 import 'package:openapi/src/model/get3rd_party_quote_options200_response_premium.dart';
+import 'package:openapi/src/model/get_attachments200_response_inner.dart';
 import 'package:openapi/src/model/get_business_protect_quote200_response.dart';
 import 'package:openapi/src/model/get_cargo_from_marine_cargo_document200_response.dart';
 import 'package:openapi/src/model/get_claimants200_response_inner.dart';
+import 'package:openapi/src/model/get_driver_license200_response.dart';
+import 'package:openapi/src/model/get_enabled_campaigns200_response_inner.dart';
 import 'package:openapi/src/model/get_house_from_home_protect_plus_document200_response.dart';
 import 'package:openapi/src/model/get_legacy_claim_status200_response.dart';
 import 'package:openapi/src/model/get_lgas200_response_inner.dart';
@@ -90,9 +92,9 @@ import 'package:openapi/src/model/get_owner_by_id200_response.dart';
 import 'package:openapi/src/model/get_payment_status200_response.dart';
 import 'package:openapi/src/model/get_paystack_key200_response.dart';
 import 'package:openapi/src/model/get_policy_premiums200_response_inner.dart';
+import 'package:openapi/src/model/get_policy_withdrawal_amount_percentage200_response.dart';
 import 'package:openapi/src/model/get_renter_by_id200_response.dart';
 import 'package:openapi/src/model/get_save_premium_quote200_response.dart';
-import 'package:openapi/src/model/guarantor.dart';
 import 'package:openapi/src/model/health_form.dart';
 import 'package:openapi/src/model/house_item.dart';
 import 'package:openapi/src/model/id_card_details.dart';
@@ -101,7 +103,10 @@ import 'package:openapi/src/model/individual_partner.dart';
 import 'package:openapi/src/model/individual_protection_document.dart';
 import 'package:openapi/src/model/individual_protection_document_basic.dart';
 import 'package:openapi/src/model/individual_savings_document.dart';
+import 'package:openapi/src/model/insured_person.dart';
+import 'package:openapi/src/model/insured_person_all_of_health.dart';
 import 'package:openapi/src/model/insured_person_response.dart';
+import 'package:openapi/src/model/insured_person_supplementary_input.dart';
 import 'package:openapi/src/model/interest_rate.dart';
 import 'package:openapi/src/model/is_password_login200_response.dart';
 import 'package:openapi/src/model/life_premium.dart';
@@ -139,6 +144,8 @@ import 'package:openapi/src/model/proposal_info.dart';
 import 'package:openapi/src/model/rating.dart';
 import 'package:openapi/src/model/register_life_claim_request.dart';
 import 'package:openapi/src/model/register_paystack_payment_request.dart';
+import 'package:openapi/src/model/register_user_profile_request.dart';
+import 'package:openapi/src/model/register_user_profile_response.dart';
 import 'package:openapi/src/model/register_user_without_password_request.dart';
 import 'package:openapi/src/model/remita_mandate.dart';
 import 'package:openapi/src/model/remove_claimant_request.dart';
@@ -149,6 +156,7 @@ import 'package:openapi/src/model/rider.dart';
 import 'package:openapi/src/model/rider_response.dart';
 import 'package:openapi/src/model/role.dart';
 import 'package:openapi/src/model/save_sum_assured_quote.dart';
+import 'package:openapi/src/model/selected_customer_insured_person_response.dart';
 import 'package:openapi/src/model/send_buy_action_to_customer_experience_request.dart';
 import 'package:openapi/src/model/sign_up_user_request.dart';
 import 'package:openapi/src/model/statement_premium.dart';
@@ -158,8 +166,11 @@ import 'package:openapi/src/model/travel_premium.dart';
 import 'package:openapi/src/model/uba_branch.dart';
 import 'package:openapi/src/model/uba_staff_referrer.dart';
 import 'package:openapi/src/model/update_claim_status_request.dart';
+import 'package:openapi/src/model/update_customer_and_insured_person_request.dart';
 import 'package:openapi/src/model/update_customer_request.dart';
+import 'package:openapi/src/model/update_fcm_token_request.dart';
 import 'package:openapi/src/model/upload.dart';
+import 'package:openapi/src/model/user.dart';
 import 'package:openapi/src/model/validate_otp_request.dart';
 import 'package:openapi/src/model/voucher.dart';
 
@@ -172,9 +183,6 @@ part 'serializers.g.dart';
   AddMotorTo3rdPartyDocumentRequest,
   Address,
   Agent,
-  AgentInvitation,
-  AgentLicense,
-  AgentSubmission,
   AggregatorPartner,
   Allocation,
   Allocations,
@@ -209,29 +217,34 @@ part 'serializers.g.dart';
   CompanyCustomer,
   CompanyPartner,
   Create3rdPartyDocumentRequest,
+  CreateClaimRequest,
   CreatePasswordRequest,
   Customer,
   CustomerIDVerification,
   CustomerIDVerificationData,
   CustomerIDVerificationError,
   CustomerId,
+  CustomerInsuredPersonPairResponse,
   CustomerPersonal,$CustomerPersonal,
   CustomerSanctionListVerification,
   DamageUpload,
   DeathCover,$DeathCover,
+  DeleteBankAccountRequest,
   DiscountRate,
   Document,
   DocumentInterestsInner,
   DocumentReferral,
   Driver,
-  EskaAgent,
   ExistingPolicy,
   FlutterwaveEvent,
   Get3rdPartyQuoteOptions200Response,
   Get3rdPartyQuoteOptions200ResponsePremium,
+  GetAttachments200ResponseInner,
   GetBusinessProtectQuote200Response,
   GetCargoFromMarineCargoDocument200Response,
   GetClaimants200ResponseInner,
+  GetDriverLicense200Response,
+  GetEnabledCampaigns200ResponseInner,
   GetHouseFromHomeProtectPlusDocument200Response,
   GetLegacyClaimStatus200Response,
   GetLgas200ResponseInner,
@@ -242,9 +255,9 @@ part 'serializers.g.dart';
   GetPaymentStatus200Response,
   GetPaystackKey200Response,
   GetPolicyPremiums200ResponseInner,
+  GetPolicyWithdrawalAmountPercentage200Response,
   GetRenterById200Response,
   GetSavePremiumQuote200Response,
-  Guarantor,
   HealthForm,
   HouseItem,
   IdCardDetails,
@@ -253,7 +266,10 @@ part 'serializers.g.dart';
   IndividualProtectionDocument,$IndividualProtectionDocument,
   IndividualProtectionDocumentBasic,
   IndividualSavingsDocument,
+  InsuredPerson,
+  InsuredPersonAllOfHealth,
   InsuredPersonResponse,
+  InsuredPersonSupplementaryInput,
   InterestRate,
   IsPasswordLogin200Response,
   LifePremium,
@@ -291,6 +307,8 @@ part 'serializers.g.dart';
   Rating,
   RegisterLifeClaimRequest,
   RegisterPaystackPaymentRequest,
+  RegisterUserProfileRequest,
+  RegisterUserProfileResponse,
   RegisterUserWithoutPasswordRequest,
   RemitaMandate,
   RemoveClaimantRequest,
@@ -301,6 +319,7 @@ part 'serializers.g.dart';
   RiderResponse,
   Role,
   SaveSumAssuredQuote,
+  SelectedCustomerInsuredPersonResponse,
   SendBuyActionToCustomerExperienceRequest,
   SignUpUserRequest,
   StatementPremium,
@@ -310,8 +329,11 @@ part 'serializers.g.dart';
   UBABranch,
   UBAStaffReferrer,
   UpdateClaimStatusRequest,
+  UpdateCustomerAndInsuredPersonRequest,
   UpdateCustomerRequest,
+  UpdateFcmTokenRequest,
   Upload,$Upload,
+  User,
   ValidateOTPRequest,
   Voucher,
 ])
@@ -349,8 +371,16 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<GetLgas200ResponseInner>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(BankAccount)]),
+        () => ListBuilder<BankAccount>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(GetClaimants200ResponseInner)]),
         () => ListBuilder<GetClaimants200ResponseInner>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(GetEnabledCampaigns200ResponseInner)]),
+        () => ListBuilder<GetEnabledCampaigns200ResponseInner>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CargoDocumentCargoesInner)]),
@@ -359,6 +389,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(num)]),
         () => ListBuilder<num>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(GetAttachments200ResponseInner)]),
+        () => ListBuilder<GetAttachments200ResponseInner>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(GetBusinessProtectQuote200Response)]),
